@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import '@/styles/tokens.css';
 import '@/styles/globals.css';
+import '@/styles/studio3d.css';
 
 export const metadata: Metadata = {
   title: 'Estéfano Zappa — AI-Native Frontend (Next.js/TS) & AWS Cloud Engineer',

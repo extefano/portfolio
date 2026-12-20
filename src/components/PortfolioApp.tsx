@@ -26,6 +26,7 @@ import { filterProjects, normalizeLens } from '@/lib/format';
 import { EngineeringMethodology } from './EngineeringMethodology';
 import { ExperienceSection } from './ExperienceSection';
 import { LiveLabModal } from './LiveLabModal';
+import { WorkstationStage3D } from './WorkstationStage3D';
 
 const LENSES: FocusLens[] = ['all', 'fintech', 'cloud', 'ai'];
 
@@ -114,7 +115,8 @@ export function PortfolioApp() {
           </a>
 
           <nav className="nav-links" aria-label="Main navigation">
-            <a href="#projects">{locale === 'es' ? 'Proyectos & Live Lab' : 'Projects & Live Lab'}</a>
+            <a href="#studio-3d">{locale === 'es' ? 'Estudio 3D' : '3D Studio'}</a>
+            <a href="#projects">{locale === 'es' ? 'Catálogo' : 'Catalog'}</a>
             <a href="#methodology">{locale === 'es' ? 'Claude Code & Calidad' : 'Claude Code & Quality'}</a>
             <a href="#experience">{locale === 'es' ? 'Experiencia' : 'Experience'}</a>
             <a href="#contact">{locale === 'es' ? 'Contacto' : 'Contact'}</a>
@@ -188,9 +190,9 @@ export function PortfolioApp() {
               <p className="hero-lead">{lensCopy.lead[locale]}</p>
 
               <div className="hero-cta-row">
-                <a href="#projects" className="btn btn-primary">
+                <a href="#studio-3d" className="btn btn-primary">
                   <Play size={15} />
-                  {locale === 'es' ? 'Explorar Live Lab (17 proyectos)' : 'Explore Live Lab (17 projects)'}
+                  {locale === 'es' ? 'Explorar PCs 3D (17 proyectos)' : 'Explore 3D PCs (17 projects)'}
                 </a>
                 <Link href={cvHref} className="btn btn-secondary">
                   <FileText size={15} />
@@ -254,6 +256,13 @@ export function PortfolioApp() {
             </aside>
           </div>
         </section>
+
+        {/* Interactive 3D Hardware Workstation Stage */}
+        <WorkstationStage3D
+          projects={visibleProjects}
+          locale={locale}
+          onExpandLiveLab={setActiveProject}
+        />
 
         {/* Curated Catalog + Live Lab */}
         <section id="projects" className="section">

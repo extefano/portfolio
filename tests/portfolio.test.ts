@@ -75,3 +75,12 @@ test('Gaston Automotores filters and financing calculator work accurately', () =
   assert.ok(quote.monthlyPayment > 1300 && quote.monthlyPayment < 1500);
   assert.equal(formatCurrency(24500, 'USD'), 'US$ 24,500');
 });
+
+test('3D workstation stage maps all 17 projects across 5 distinct hardware chassis', async () => {
+  const { getProjectHardware } = await import('../src/lib/hardware');
+  const chassisSet = new Set(PROJECTS.map((p) => getProjectHardware(p).chassis));
+  assert.deepEqual(
+    Array.from(chassisSet).sort(),
+    ['ipad-pro', 'macbook-pro', 'pro-terminal', 'rack-console', 'studio-display'],
+  );
+});

@@ -1,0 +1,438 @@
+/* ==========================================================================
+   3D Hardware Workstation Stage + Apple Liquid Glass Controls
+   Inspired by Apple HIG + ui-ux-pro-max-skill (liquid-glass & reduced-motion)
+   ========================================================================== */
+
+.studio-section {
+  padding: 56px 0 64px;
+  border-bottom: 1px solid var(--border-subtle);
+  overflow: hidden;
+}
+
+.studio-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.wheel-hint-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  background: var(--bg-material);
+  backdrop-filter: saturate(180%) blur(18px);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+html[data-theme='dark'] .wheel-hint-pill {
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+/* 3D Cover-Flow Stage */
+.stage-3d-viewport {
+  position: relative;
+  width: 100%;
+  min-height: 510px;
+  perspective: 1500px;
+  perspective-origin: 50% 46%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  padding: 18px 0 36px;
+}
+
+.stage-3d-track {
+  position: relative;
+  width: 100%;
+  height: 455px;
+  transform-style: preserve-3d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stage-3d-slot {
+  position: absolute;
+  width: min(650px, 88vw);
+  transform-style: preserve-3d;
+  transition:
+    transform 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 380ms ease;
+  will-change: transform, opacity;
+}
+
+.stage-3d-slot.is-neighbor {
+  cursor: pointer;
+}
+
+.stage-3d-slot.is-neighbor:hover {
+  filter: brightness(1.04);
+}
+
+/* Soft ambient studio floor reflection */
+.device-floor-shadow {
+  width: 72%;
+  height: 22px;
+  margin: 14px auto 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.24) 0%, rgba(0, 0, 0, 0) 72%);
+  pointer-events: none;
+}
+
+html[data-theme='dark'] .device-floor-shadow {
+  background: radial-gradient(ellipse at center, rgba(10, 132, 255, 0.18) 0%, rgba(0, 0, 0, 0) 72%);
+}
+
+/* --------------------------------------------------------------------------
+   Shared Screen Glass Surface inside every 3D Hardware Chassis
+   -------------------------------------------------------------------------- */
+.device-screen-glass {
+  position: relative;
+  width: 100%;
+  height: 332px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.device-screen-glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 38%);
+}
+
+.screen-chrome-bar {
+  height: 32px;
+  padding: 0 12px;
+  background: var(--bg-canvas);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.traffic-lights {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tl-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.tl-red { background: #ff5f57; }
+.tl-yellow { background: #febc2e; }
+.tl-green { background: #28c840; }
+
+.screen-url-pill {
+  flex: 1;
+  max-width: 300px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.screen-body-preview {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  overflow: hidden;
+}
+
+.screen-body-live {
+  flex: 1;
+  overflow: auto;
+  background: var(--bg-canvas);
+  position: relative;
+}
+
+.screen-live-iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #ffffff;
+  display: block;
+}
+
+/* --------------------------------------------------------------------------
+   1. Apple Studio Display 5K (Fintech & Full-Stack)
+   -------------------------------------------------------------------------- */
+.chassis-studio-display .bezel-frame {
+  padding: 12px;
+  border-radius: 18px;
+  background: linear-gradient(160deg, #27272a 0%, #111113 100%);
+  border: 2px solid #d4d4d8;
+  box-shadow:
+    0 24px 54px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.chassis-studio-display .stand-neck {
+  width: 84px;
+  height: 36px;
+  margin: 0 auto;
+  background: linear-gradient(180deg, #b8b8be 0%, #e4e4e7 55%, #a1a1aa 100%);
+  clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%);
+}
+
+.chassis-studio-display .stand-foot {
+  width: 170px;
+  height: 7px;
+  margin: 0 auto;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #a1a1aa 0%, #f4f4f5 50%, #a1a1aa 100%);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+}
+
+/* --------------------------------------------------------------------------
+   2. MacBook Pro 16" Space Black (Product & Web Apps)
+   -------------------------------------------------------------------------- */
+.chassis-macbook-pro .bezel-frame {
+  position: relative;
+  padding: 12px 12px 14px;
+  border-radius: 18px 18px 4px 4px;
+  background: linear-gradient(160deg, #1f1f23 0%, #0d0d0f 100%);
+  border: 2px solid #52525b;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.26);
+}
+
+.chassis-macbook-pro .macbook-notch {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 84px;
+  height: 11px;
+  border-radius: 0 0 8px 8px;
+  background: #0d0d0f;
+  z-index: 4;
+}
+
+.chassis-macbook-pro .macbook-base {
+  width: 108%;
+  margin-left: -4%;
+  height: 18px;
+  border-radius: 2px 2px 14px 14px;
+  background: linear-gradient(180deg, #d4d4d8 0%, #a1a1aa 58%, #71717a 100%);
+  position: relative;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22);
+}
+
+.chassis-macbook-pro .macbook-base::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 78px;
+  height: 5px;
+  border-radius: 0 0 6px 6px;
+  background: #52525b;
+}
+
+/* --------------------------------------------------------------------------
+   3. DataCenter Rack 4U Console (AWS Cloud & Infra)
+   -------------------------------------------------------------------------- */
+.chassis-rack-console .bezel-frame {
+  padding: 14px 20px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #272b33 0%, #16191f 100%);
+  border: 2px solid #4b5563;
+  box-shadow:
+    0 24px 52px rgba(0, 0, 0, 0.30),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.rack-status-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: #cbd5e1;
+  letter-spacing: 0.05em;
+}
+
+.rack-leds {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rack-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #30d158;
+  box-shadow: 0 0 8px rgba(48, 209, 88, 0.75);
+}
+
+.rack-led.amber {
+  background: #ff9f0a;
+  box-shadow: 0 0 8px rgba(255, 159, 10, 0.75);
+}
+
+/* --------------------------------------------------------------------------
+   4. Pro Display XDR + AI Terminal Workstation (Claude Code & MCP)
+   -------------------------------------------------------------------------- */
+.chassis-pro-terminal .bezel-frame {
+  padding: 10px;
+  border-radius: 14px;
+  background: #0a0a0c;
+  border: 3px solid #71717a;
+  box-shadow:
+    0 24px 56px rgba(0, 0, 0, 0.28),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+.chassis-pro-terminal .pro-stand {
+  width: 64px;
+  height: 30px;
+  margin: 0 auto;
+  background: linear-gradient(90deg, #71717a 0%, #e4e4e7 50%, #71717a 100%);
+  border-radius: 0 0 4px 4px;
+}
+
+.chassis-pro-terminal .pro-base {
+  width: 150px;
+  height: 6px;
+  margin: 0 auto;
+  border-radius: 3px;
+  background: #a1a1aa;
+}
+
+/* --------------------------------------------------------------------------
+   5. iPad Pro 13" Landscape (Mobile & Consultora Pro)
+   -------------------------------------------------------------------------- */
+.chassis-ipad-pro .bezel-frame {
+  padding: 16px;
+  border-radius: 26px;
+  background: #18181b;
+  border: 2px solid #a1a1aa;
+  box-shadow:
+    0 24px 52px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.chassis-ipad-pro .device-screen-glass {
+  border-radius: 14px;
+}
+
+/* --------------------------------------------------------------------------
+   Apple Liquid Glass Floating Dock & Controls
+   -------------------------------------------------------------------------- */
+.liquid-glass-dock {
+  margin: 12px auto 0;
+  max-width: 760px;
+  padding: 8px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-material);
+  backdrop-filter: saturate(190%) blur(24px);
+  -webkit-backdrop-filter: saturate(190%) blur(24px);
+  border: 1px solid var(--border-subtle);
+  box-shadow:
+    var(--shadow-md),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+html[data-theme='dark'] .liquid-glass-dock {
+  box-shadow:
+    var(--shadow-md),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.dock-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.dock-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border-radius: var(--radius-pill);
+  border: 0;
+  background: var(--border-strong);
+  transition: width 220ms ease, background 220ms ease;
+}
+
+.dock-dot.active {
+  width: 24px;
+  background: var(--accent-blue);
+}
+
+/* Reduced transparency fallback (ui-ux-pro-max Liquid Glass requirement) */
+@media (prefers-reduced-transparency: reduce) {
+  .liquid-glass-dock,
+  .wheel-hint-pill,
+  .site-header,
+  .modal-header {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--bg-surface) !important;
+  }
+}
+
+/* Reduced motion fallback (ui-ux-pro-max UX accessibility requirement) */
+@media (prefers-reduced-motion: reduce) {
+  .stage-3d-slot {
+    transition: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .stage-3d-viewport {
+    min-height: 460px;
+  }
+
+  .stage-3d-track {
+    height: 420px;
+  }
+
+  .device-screen-glass {
+    height: 300px;
+  }
+}
