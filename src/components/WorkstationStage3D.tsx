@@ -4,10 +4,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
+  Lock,
   Maximize2,
   Mouse,
-  Power,
-  PowerOff,
+  Unlock,
 } from 'lucide-react';
 import type { Locale, ProjectRecord } from '@/data/types';
 import { getProjectHardware } from '@/lib/hardware';
@@ -25,7 +25,8 @@ interface WorkstationStage3DProps {
 
 export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: WorkstationStage3DProps) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [poweredOnId, setPoweredOnId] = useState<string | null>(null);
+  const [settledProjectId, setSettledProjectId] = useState<string | null>(projects[0]?.id ?? null);
+  const [scrollLockedInScreen, setScrollLockedInScreen] = useState(false);
   const [tilt, setTilt] = useState<{ rx: number; ry: number }>({ rx: 0, ry: 0 });
   const stageRef = useRef<HTMLDivElement | null>(null);
   const lastWheelTsRef = useRef<number>(0);
@@ -33,36 +34,45 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
   // Reset index when focus lens / filters reorder the project list
   useEffect(() => {
     setActiveIndex(0);
-    setPoweredOnId(null);
+    setScrollLockedInScreen(false);
+    setSettledProjectId(projects[0]?.id ?? null);
   }, [projects]);
 
   const safeIndex = Math.min(activeIndex, Math.max(projects.length - 1, 0));
   const activeProject = projects[safeIndex] ?? null;
 
+  // Automatically boot the live running UI inside the centered 3D PC after 350ms settle
+  useEffect(() => {
+    if (!activeProject) return;
+    if (settledProjectId === activeProject.id) return;
+    const timer = window.setTimeout(() => {
+      setSettledProjectId(activeProject.id);
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [activeProject, settledProjectId]);
+
   const stepBy = useCallback(
     (delta: number) => {
-      setPoweredOnId(null);
+      setScrollLockedInScreen(false);
       setActiveIndex((prev) => Math.min(Math.max(prev + delta, 0), projects.length - 1));
     },
     [projects.length],
   );
 
-  // Smart non-passive wheel listener: spins 3D PCs smoothly, releases scroll at boundaries or when live screen is active
+  // Smart non-passive wheel listener: spins 3D PCs smoothly, releases scroll at boundaries or when locked inside screen
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
 
     const handleWheel = (e: WheelEvent) => {
       if (projects.length <= 1) return;
-      // If user powered on the live screen inside the PC, let them scroll inside the app freely
-      if (poweredOnId !== null) return;
+      if (scrollLockedInScreen) return;
 
       const dominantDelta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       if (Math.abs(dominantDelta) < 12) return;
 
       const direction = dominantDelta > 0 ? 1 : -1;
 
-      // Never trap scroll: at first PC scrolling up or last PC scrolling down, let page scroll normally
       if (direction === -1 && safeIndex === 0) return;
       if (direction === 1 && safeIndex === projects.length - 1) return;
 
@@ -77,10 +87,10 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
 
     el.addEventListener('wheel', handleWheel, { passive: false });
     return () => el.removeEventListener('wheel', handleWheel);
-  }, [projects.length, poweredOnId, safeIndex, stepBy]);
+  }, [projects.length, scrollLockedInScreen, safeIndex, stepBy]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (poweredOnId !== null) {
+    if (scrollLockedInScreen) {
       if (tilt.rx !== 0 || tilt.ry !== 0) setTilt({ rx: 0, ry: 0 });
       return;
     }
@@ -88,8 +98,8 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
     setTilt({
-      rx: Number((-ny * 7).toFixed(2)),
-      ry: Number((nx * 9).toFixed(2)),
+      rx: Number((-ny * 5).toFixed(2)),
+      ry: Number((nx * 6).toFixed(2)),
     });
   };
 
@@ -107,6 +117,7 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
           src={project.demoMode.route}
           title={project.title}
           className="screen-live-iframe"
+          style={{ pointerEvents: scrollLockedInScreen ? 'auto' : 'auto' }}
         />
       );
     }
@@ -140,21 +151,25 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
         <div className="studio-header">
           <div>
             <p className="eyebrow">
-              {locale === 'es' ? 'Estudio 3D Interactivo · 5 Estaciones de Hardware' : 'Interactive 3D Studio · 5 Hardware Stations'}
+              {locale === 'es' ? 'Estudio 3D Interactivo · UI/UX Real en Vivo' : 'Interactive 3D Studio · Live Real UI/UX'}
             </p>
             <h2 className="section-title">
               {locale === 'es'
-                ? 'Recorré cada proyecto en su propia PC 3D'
-                : 'Explore each project on its own 3D workstation'}
+                ? 'Probá cada sitio real funcionando en su PC 3D'
+                : 'Experience every live app running inside its 3D PC'}
             </h2>
           </div>
 
           <div className="wheel-hint-pill">
             <Mouse size={15} style={{ color: 'var(--accent-blue)' }} />
             <span>
-              {locale === 'es'
-                ? 'Girá la ruedita del mouse acá para rotar entre PCs'
-                : 'Scroll mouse wheel here to cycle 3D PCs'}
+              {scrollLockedInScreen
+                ? locale === 'es'
+                  ? 'Scroll bloqueado dentro de la PC · Tocá "Soltar" para girar'
+                  : 'Scroll locked inside PC · Click "Release" to cycle'
+                : locale === 'es'
+                  ? 'Girá la ruedita acá para pasar de PC · Clic para usar'
+                  : 'Scroll wheel here to cycle PCs · Click inside to use'}
             </span>
           </div>
         </div>
@@ -179,20 +194,18 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
             if (Math.abs(offset) > 2) return null;
 
             const isCenter = offset === 0;
-            const isPowered = isCenter && poweredOnId === project.id;
+            const isLiveMounted = isCenter && settledProjectId === project.id;
             const hw = getProjectHardware(project);
 
-            const translateX = offset * 440;
-            const translateZ = isCenter ? 40 : -Math.abs(offset) * 190;
+            const translateX = offset * 470;
+            const translateZ = isCenter ? 45 : -Math.abs(offset) * 195;
             const rotateY = isCenter ? tilt.ry : offset > 0 ? -36 : 36;
             const rotateX = isCenter ? tilt.rx : 0;
-            const scale = isCenter ? 1 : Math.abs(offset) === 1 ? 0.78 : 0.6;
-            const opacity = isCenter ? 1 : Math.abs(offset) === 1 ? 0.62 : 0.25;
+            const scale = isCenter ? 1 : Math.abs(offset) === 1 ? 0.76 : 0.58;
+            const opacity = isCenter ? 1 : Math.abs(offset) === 1 ? 0.6 : 0.22;
             const zIndex = 20 - Math.abs(offset) * 5;
 
-            const urlBarText =
-              project.liveUrl ??
-              `ssh://extefano@${project.slug}.local`;
+            const urlBarText = project.liveUrl ?? `ssh://extefano@${project.slug}.local`;
 
             return (
               <div
@@ -205,7 +218,7 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
                 }}
                 onClick={() => {
                   if (!isCenter) {
-                    setPoweredOnId(null);
+                    setScrollLockedInScreen(false);
                     setActiveIndex(idx);
                   }
                 }}
@@ -236,31 +249,50 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
                       <span className="screen-url-pill">{urlBarText}</span>
 
                       {isCenter && (
-                        <div style={{ display: 'inline-flex', gap: 6 }}>
+                        <div style={{ display: 'inline-flex', gap: 4 }}>
+                          <button
+                            type="button"
+                            className={`btn btn-sm ${scrollLockedInScreen ? 'btn-primary' : 'btn-ghost'}`}
+                            style={{ minHeight: 24, padding: '0 8px', fontSize: '0.68rem' }}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setScrollLockedInScreen((v) => !v);
+                            }}
+                          >
+                            {scrollLockedInScreen ? <Unlock size={11} /> : <Lock size={11} />}
+                            {scrollLockedInScreen
+                              ? locale === 'es'
+                                ? 'Soltar'
+                                : 'Release'
+                              : locale === 'es'
+                                ? 'Interactuar'
+                                : 'Interact'}
+                          </button>
                           <button
                             type="button"
                             className="btn btn-ghost btn-sm"
-                            style={{ minHeight: 24, padding: '0 8px', fontSize: '0.7rem' }}
+                            style={{ minHeight: 24, padding: '0 8px', fontSize: '0.68rem' }}
                             onClick={(e) => {
                               e.stopPropagation();
-                              setPoweredOnId(isPowered ? null : project.id);
+                              onExpandLiveLab(project);
                             }}
+                            aria-label="Expandir Live Lab"
                           >
-                            {isPowered ? <PowerOff size={12} /> : <Power size={12} />}
-                            {isPowered
-                              ? locale === 'es'
-                                ? 'Apagar'
-                                : 'Standby'
-                              : locale === 'es'
-                                ? 'Encender'
-                                : 'Power On'}
+                            <Maximize2 size={11} />
                           </button>
                         </div>
                       )}
                     </div>
 
-                    {isPowered ? (
-                      <div className="screen-body-live">{renderLiveScreenContent(project)}</div>
+                    {isLiveMounted ? (
+                      <div
+                        className="screen-body-live"
+                        onClick={() => {
+                          if (!scrollLockedInScreen) setScrollLockedInScreen(true);
+                        }}
+                      >
+                        {renderLiveScreenContent(project)}
+                      </div>
                     ) : (
                       <div className="screen-body-preview">
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
@@ -269,61 +301,21 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
                             {project.year}
                           </span>
                         </div>
-
-                        <div>
-                          <h3 style={{ margin: 0, fontSize: '1.22rem', fontWeight: 700, letterSpacing: '-0.025em' }}>
-                            {project.title}
-                          </h3>
-                          <p style={{ margin: '6px 0 0', fontSize: '0.84rem', color: 'var(--ink-secondary)', lineHeight: 1.45 }}>
-                            {project.subtitle[locale]}
-                          </p>
+                        <h3 style={{ margin: 0, fontSize: '1.16rem', fontWeight: 700, letterSpacing: '-0.025em' }}>
+                          {project.title}
+                        </h3>
+                        <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--ink-secondary)' }}>
+                          {project.subtitle[locale]}
+                        </p>
+                        <div style={{ marginTop: 'auto', fontSize: '0.78rem', color: 'var(--accent-blue)', fontWeight: 600 }}>
+                          {isCenter
+                            ? locale === 'es'
+                              ? 'Iniciando entorno interactivo en vivo...'
+                              : 'Booting live interactive UI...'
+                            : locale === 'es'
+                              ? 'Clic o girá la ruedita para abrir esta PC'
+                              : 'Click or scroll wheel to focus this PC'}
                         </div>
-
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14 }}>
-                          {project.metrics.slice(0, 3).map((m) => (
-                            <div key={m.label.es}>
-                              <div className="tabular" style={{ fontWeight: 700, fontSize: '0.92rem' }}>
-                                {m.value}
-                              </div>
-                              <div style={{ fontSize: '0.7rem', color: 'var(--ink-muted)' }}>{m.label[locale]}</div>
-                            </div>
-                          ))}
-                        </div>
-
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
-                          {project.stack.slice(0, 5).map((t) => (
-                            <span key={t} className="tag">
-                              {t}
-                            </span>
-                          ))}
-                        </div>
-
-                        {isCenter && (
-                          <div style={{ marginTop: 'auto', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                            <button
-                              type="button"
-                              className="btn btn-primary btn-sm"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setPoweredOnId(project.id);
-                              }}
-                            >
-                              <Power size={13} />
-                              {locale === 'es' ? 'Usar en esta PC' : 'Run on this PC'}
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-secondary btn-sm"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onExpandLiveLab(project);
-                              }}
-                            >
-                              <Maximize2 size={13} />
-                              {locale === 'es' ? 'Expandir Live Lab' : 'Expand Live Lab'}
-                            </button>
-                          </div>
-                        )}
                       </div>
                     )}
                   </div>
@@ -367,9 +359,9 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
 
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
             <div style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--ink-primary)' }}>
-              {activeHardware.modelName}{' '}
+              {activeHardware.modelName} · {activeProject.title.split('—')[0]?.trim()}{' '}
               <span className="mono tabular" style={{ color: 'var(--ink-muted)', fontWeight: 500 }}>
-                · {String(safeIndex + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
+                ({String(safeIndex + 1).padStart(2, '0')}/{String(projects.length).padStart(2, '0')})
               </span>
             </div>
             <div className="dock-dots" role="tablist" aria-label="Select 3D workstation">
@@ -382,7 +374,7 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
                   aria-label={p.title}
                   className={`dock-dot ${i === safeIndex ? 'active' : ''}`}
                   onClick={() => {
-                    setPoweredOnId(null);
+                    setScrollLockedInScreen(false);
                     setActiveIndex(i);
                   }}
                 />

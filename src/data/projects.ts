@@ -34,12 +34,12 @@ export const PROJECTS: ProjectRecord[] = [
     },
     stack: ['Next.js 16', 'TypeScript', 'React 19', 'Supabase RLS', 'USDC Escrow', 'Stellar / Hedera', 'Vitest', 'AGENTS.md'],
     lensRelevance: { fintech: 100, ai: 88, cloud: 72 },
-    liveUrl: '/demos/muunar',
+    liveUrl: 'https://muunar-ui-139698052913.us-west2.run.app',
     repoUrl: 'https://github.com/extefano/Ideathon-neatech',
     secondaryRepoUrl: 'https://github.com/extefano/Ideathon-neatech-hedera',
     demoMode: {
-      kind: 'internal-route',
-      route: '/demos/muunar',
+      kind: 'live-iframe',
+      url: 'https://muunar-ui-139698052913.us-west2.run.app',
     },
     metrics: [
       { label: { es: 'Redes Escrow', en: 'Escrow Networks' }, value: 'Stellar + Hedera' },
@@ -80,11 +80,11 @@ export const PROJECTS: ProjectRecord[] = [
     },
     stack: ['Next.js 16', 'TypeScript', 'React 19', 'Prisma 7', 'PostgreSQL', 'CLAUDE.md', 'Vitest', 'Capacitor'],
     lensRelevance: { fintech: 98, ai: 94, cloud: 74 },
-    liveUrl: 'https://paciscor.vercel.app',
+    liveUrl: 'https://paciscore-ui-139698052913.us-west2.run.app',
     isPrivateRepo: true,
     demoMode: {
       kind: 'live-iframe',
-      url: 'https://paciscor.vercel.app',
+      url: 'https://paciscore-ui-139698052913.us-west2.run.app',
     },
     metrics: [
       { label: { es: 'Quality Gates', en: 'Quality Gates' }, value: '8 en <60s' },
@@ -170,11 +170,11 @@ export const PROJECTS: ProjectRecord[] = [
     },
     stack: ['Next.js 15', 'TypeScript', 'React 19', 'Radix UI', 'Zod', 'Supabase', 'Google Maps API', 'Vitest'],
     lensRelevance: { fintech: 95, ai: 72, cloud: 68 },
-    liveUrl: 'https://telav.vercel.app',
+    liveUrl: 'https://valet-ui-139698052913.us-west2.run.app',
     isPrivateRepo: true,
     demoMode: {
       kind: 'live-iframe',
-      url: 'https://telav.vercel.app',
+      url: 'https://valet-ui-139698052913.us-west2.run.app',
     },
     metrics: [
       { label: { es: 'Framework', en: 'Framework' }, value: 'Next.js 15' },
@@ -501,9 +501,9 @@ export const PROJECTS: ProjectRecord[] = [
     },
     stack: ['TypeScript', 'React', 'Vite', 'Firebase', 'Firestore Rules', 'Vercel'],
     lensRelevance: { fintech: 78, ai: 66, cloud: 58 },
-    liveUrl: 'https://final-dsi-ten.vercel.app',
+    liveUrl: '/demos/estudio-dsi/index.html',
     repoUrl: 'https://github.com/extefano/final-DSI',
-    demoMode: { kind: 'live-iframe', url: 'https://final-dsi-ten.vercel.app' },
+    demoMode: { kind: 'internal-route', route: '/demos/estudio-dsi/index.html' },
     metrics: [
       { label: { es: 'Stack', en: 'Stack' }, value: 'TS + Firebase' },
       { label: { es: 'Deploy', en: 'Deploy' }, value: 'Live Vercel' },

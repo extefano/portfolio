@@ -34,12 +34,12 @@ export const LENS_COPY: Record<
       en: 'I build Next.js interfaces and Cloud systems with agentic engineering discipline.',
     },
     lead: {
-      es: 'Estudiante de Ingeniería en Sistemas (UTN), pasante de Infraestructura en Ecom Chaco y becario de investigación en MCP/IA. Combino Claude Code + Spec-Driven Development, TypeScript estricto y arquitectura AWS para entregar software auditable y listo para producción.',
-      en: 'Systems Engineering student at UTN, Infrastructure Intern at Ecom Chaco, and MCP/AI Research Fellow. I combine Claude Code + Spec-Driven Development, strict TypeScript, and AWS architecture to ship auditable, production-ready software.',
+      es: 'Personal de Sistemas en la Dirección General de Catastro y Cartografía de Corrientes (PostgreSQL/PostGIS, SIG e infraestructura), estudiante de Ingeniería en Sistemas (UTN), becario de investigación en MCP/IA y ex-pasante de DataCenter en Ecom Chaco. Combino Claude Code + SDD, TypeScript estricto y AWS Cloud para entregar software auditable.',
+      en: 'Systems Engineer at the Provincial Cadastre & Cartography Directorate of Corrientes (PostgreSQL/PostGIS, GIS & infrastructure), UTN Systems Engineering student, MCP/AI Research Fellow, and former DataCenter Intern at Ecom Chaco. I combine Claude Code + SDD, strict TypeScript, and AWS Cloud to ship auditable software.',
     },
     cvSummary: {
-      es: 'Ingeniero en Sistemas en formación (UTN FRRe) especializado en desarrollo Frontend con Next.js/TypeScript asistido por Claude Code (SDD/TDD y quality gates), integración de servidores MCP y arquitectura Cloud AWS/Infraestructura (Ecom Chaco).',
-      en: 'Systems Engineering candidate (UTN FRRe) focused on Next.js/TypeScript Frontend engineering with Claude Code (SDD/TDD & quality gates), MCP server integration, and AWS Cloud/Infrastructure operations (Ecom Chaco).',
+      es: 'Personal de Sistemas en la Dirección General de Catastro y Cartografía de Corrientes e Ingeniero en Sistemas en formación (UTN FRRe). Especializado en Frontend Next.js/TypeScript con Claude Code (SDD/TDD y quality gates), bases de datos PostgreSQL/PostGIS, servidores MCP y arquitectura Cloud AWS/Infraestructura (ex Ecom Chaco).',
+      en: 'Systems Engineer at the Provincial Cadastre & Cartography Directorate of Corrientes and Systems Engineering candidate (UTN FRRe). Focused on Next.js/TypeScript Frontend with Claude Code (SDD/TDD & quality gates), PostgreSQL/PostGIS, MCP servers, and AWS Cloud/Infrastructure (formerly Ecom Chaco).',
     },
   },
   fintech: {
@@ -197,6 +197,29 @@ export const QUALITY_GATES: QualityGate[] = [
 
 export const EXPERIENCES: ExperienceItem[] = [
   {
+    id: 'catastro-corrientes',
+    role: {
+      es: 'Personal de Sistemas — Infraestructura, Desarrollo & SIG',
+      en: 'Systems Engineer — Infrastructure, Software & GIS',
+    },
+    organization: 'Dirección General de Catastro y Cartografía de la Provincia de Corrientes',
+    location: 'Corrientes, Argentina',
+    period: { es: 'Nov 2026 – Actualidad', en: 'Nov 2026 – Present' },
+    focusTags: ['cloud', 'fintech', 'ai'],
+    bullets: {
+      es: [
+        'Administración de sistemas, servidores y redes internas del organismo asegurando continuidad operativa y seguridad de servicios críticos.',
+        'Desarrollo y mantenimiento de software interno, scripts de automatización y optimización de bases de datos relacionales y espaciales (PostgreSQL, PostGIS y SQL).',
+        'Gestión y modernización de sistemas geoespaciales y cartográficos (SIG, QGIS y mapas digitales) para procesos catastrales provinciales.',
+      ],
+      en: [
+        'Administer institutional systems, servers, and internal networks ensuring operational continuity and security across critical services.',
+        'Develop and maintain internal software, automation scripts, and relational/spatial databases (PostgreSQL, PostGIS, and SQL).',
+        'Manage and modernize geospatial and cartographic platforms (GIS, QGIS, and digital mapping workflows) for provincial cadastral operations.',
+      ],
+    },
+  },
+  {
     id: 'ecom-chaco',
     role: {
       es: 'Pasante Área Infraestructura y DataCenter',
@@ -204,17 +227,17 @@ export const EXPERIENCES: ExperienceItem[] = [
     },
     organization: 'Ecom Chaco S.A.',
     location: 'Resistencia, Chaco',
-    period: { es: 'Jun 2025 – Actualidad', en: 'Jun 2025 – Present' },
+    period: { es: 'Jun 2025 – Oct 2026', en: 'Jun 2025 – Oct 2026' },
     focusTags: ['cloud'],
     bullets: {
       es: [
         'Operación y hardening de redes empresariales con Fortinet FortiGate, MikroTik, VPNs Site-to-Site y virtualización VMware manteniendo 99.9% de disponibilidad.',
-        'Automatización operativa con Bash, PowerShell, Python y Docker, reduciendo en >60% tareas repetitivas de inventariado (Net-Scanner) y monitoreo de energía crítica.',
+        'Automatización operativa con Bash, PowerShell, Python y Docker, reduciendo en >60% tareas repetitivas de inventariado (Net-Scanner) y monitoreo de energía crítica (UPS SRT 10000).',
         'Estandarización de entornos reproducibles en Docker/PostgreSQL con tiempos de aprovisionamiento menores a 2 minutos.',
       ],
       en: [
-        'Operate and harden enterprise networks using Fortinet FortiGate, MikroTik, Site-to-Site VPNs, and VMware virtualization at 99.9% uptime.',
-        'Built Bash, PowerShell, Python, and Docker automation cutting repetitive inventory (Net-Scanner) and critical power monitoring overhead by >60%.',
+        'Operated and hardened enterprise networks using Fortinet FortiGate, MikroTik, Site-to-Site VPNs, and VMware virtualization at 99.9% uptime.',
+        'Built Bash, PowerShell, Python, and Docker automation cutting repetitive inventory (Net-Scanner) and critical power monitoring (UPS SRT 10000) overhead by >60%.',
         'Standardized reproducible Docker/PostgreSQL environments reducing environment spin-up times to under 2 minutes.',
       ],
     },
