@@ -61,15 +61,24 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
   useEffect(() => {
     setActiveIndex(0);
     setIsFullscreen(false);
-    setSettledProjectId(isInView ? (projects[0]?.id ?? null) : null);
+    const first = projects[0];
+    const isReducedMotion =
+      typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const canAutoBootFirst =
+      isInView && !isReducedMotion && first && first.demoMode.kind !== 'live-iframe';
+    setSettledProjectId(canAutoBootFirst ? first.id : null);
   }, [projects, isInView]);
 
   const safeIndex = Math.min(activeIndex, Math.max(projects.length - 1, 0));
   const activeProject = projects[safeIndex] ?? null;
 
-  // Automatically boot the live running UI inside the centered 3D PC after 320ms settle
+  // Auto-boot lightweight local demos/simulators after 320ms settle; external live-iframe demos stay click-to-boot
   useEffect(() => {
     if (!isInView || !activeProject) return;
+    if (activeProject.demoMode.kind === 'live-iframe') return;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
     if (settledProjectId === activeProject.id) return;
     const timer = window.setTimeout(() => {
       setSettledProjectId(activeProject.id);

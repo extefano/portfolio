@@ -384,7 +384,7 @@ export const PROJECTS: ProjectRecord[] = [
     demoMode: { kind: 'ups-telemetry-sim' },
     metrics: [
       { label: { es: 'Capacidad UPS', en: 'UPS Capacity' }, value: '10 kVA SRT' },
-      { label: { es: 'Disponibilidad', en: 'Uptime Target' }, value: '99.9%' },
+      { label: { es: 'Protocolo', en: 'Protocol' }, value: 'SNMP v2c' },
       { label: { es: 'Vista Demo', en: 'Demo Mode' }, value: 'Telemetría Viva' },
     ],
   },

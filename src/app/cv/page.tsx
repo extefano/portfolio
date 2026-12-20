@@ -3,7 +3,7 @@
 import { Suspense, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { ArrowLeft, Globe, Printer } from 'lucide-react';
+import { ArrowLeft, Download, Globe, Printer } from 'lucide-react';
 import { EDUCATION, EXPERIENCES, LENS_COPY, PROFILE } from '@/data/profile';
 import { PROJECTS } from '@/data/projects';
 import type { FocusLens, Locale } from '@/data/types';
@@ -40,19 +40,29 @@ function DynamicCvContent() {
             <button
               key={item}
               type="button"
+              aria-pressed={lens === item}
               className={`lens-pill ${lens === item ? 'active' : ''}`}
               onClick={() => setLens(item)}
             >
               {LENS_COPY[item].label[locale]}
             </button>
           ))}
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setLocale((l) => (l === 'es' ? 'en' : 'es'))}>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={() => setLocale((l) => (l === 'es' ? 'en' : 'es'))}
+            aria-label={locale === 'es' ? 'Cambiar idioma' : 'Toggle language'}
+          >
             <Globe size={14} />
             {locale.toUpperCase()}
           </button>
-          <button type="button" className="btn btn-primary btn-sm" onClick={() => window.print()}>
+          <a href="/Estefano-Zappa-CV.pdf" download className="btn btn-primary btn-sm">
+            <Download size={14} />
+            {locale === 'es' ? 'Descargar PDF (ATS)' : 'Download PDF (ATS)'}
+          </a>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => window.print()}>
             <Printer size={14} />
-            {locale === 'es' ? 'Imprimir / Guardar PDF' : 'Print / Save PDF'}
+            {locale === 'es' ? 'Imprimir vista' : 'Print view'}
           </button>
         </div>
       </div>
@@ -80,11 +90,11 @@ function DynamicCvContent() {
             <span>·</span>
             <span>{PROFILE.email}</span>
             <span>·</span>
-            <span>{PROFILE.whatsappDisplay}</span>
-            <span>·</span>
             <span>github.com/extefano</span>
             <span>·</span>
             <span>linkedin.com/in/estefanozappa</span>
+            <span>·</span>
+            <span>estefano-zappa.cloud.run</span>
           </div>
         </header>
 

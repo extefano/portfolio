@@ -4,13 +4,11 @@ export const PROFILE = {
   fullName: 'Estéfano Zappa',
   handle: 'extefano',
   email: 'zappaestefano1@gmail.com',
-  whatsappNumber: '5493794140223',
-  whatsappDisplay: '+54 9 379 414-0223',
   location: 'Corrientes / Resistencia, Argentina (UTC-3)',
   githubUrl: 'https://github.com/extefano',
   linkedinUrl: 'https://www.linkedin.com/in/estefanozappa/',
-  englishLevel: 'B2 (Upper-Intermediate · US Eastern aligned)',
-  university: 'UTN — Facultad Regional Resistencia (Ingeniería en Sistemas de Información)',
+  englishLevel: 'B2 — working proficiency (overlap horario US Eastern · UTC-3)',
+  university: 'UTN — Facultad Regional Resistencia (Estudiante avanzado de Ing. en Sistemas)',
 } as const;
 
 export const LENS_COPY: Record<
@@ -26,171 +24,165 @@ export const LENS_COPY: Record<
   all: {
     label: { es: 'Perfil Completo', en: 'Full Profile' },
     kicker: {
-      es: 'AI-Native Frontend · TypeScript & Next.js · AWS Cloud · UTN Systems Engineering',
-      en: 'AI-Native Frontend · TypeScript & Next.js · AWS Cloud · UTN Systems Engineering',
+      es: 'Frontend Next.js & TypeScript · AWS Cloud & Docker · Estudiante avanzado de Ing. en Sistemas (UTN)',
+      en: 'Next.js & TypeScript Frontend · AWS Cloud & Docker · Senior Systems Engineering Student (UTN)',
     },
     headline: {
-      es: 'Construyo interfaces Next.js y sistemas Cloud con disciplina de ingeniería agéntica.',
-      en: 'I build Next.js interfaces and Cloud systems with agentic engineering discipline.',
+      es: 'Desarrollo aplicaciones Next.js/TypeScript e infraestructura AWS verificable en producción.',
+      en: 'I build Next.js/TypeScript applications and production AWS cloud infrastructure.',
     },
     lead: {
-      es: 'Personal de Sistemas en la Dirección General de Catastro y Cartografía de Corrientes (PostgreSQL/PostGIS, SIG e infraestructura), estudiante de Ingeniería en Sistemas (UTN), becario de investigación en MCP/IA y ex-pasante de DataCenter en Ecom Chaco. Combino Claude Code + SDD, TypeScript estricto y AWS Cloud para entregar software auditable.',
-      en: 'Systems Engineer at the Provincial Cadastre & Cartography Directorate of Corrientes (PostgreSQL/PostGIS, GIS & infrastructure), UTN Systems Engineering student, MCP/AI Research Fellow, and former DataCenter Intern at Ecom Chaco. I combine Claude Code + SDD, strict TypeScript, and AWS Cloud to ship auditable software.',
+      es: 'Personal de Sistemas en la Dirección General de Catastro y Cartografía de Corrientes (PostgreSQL/PostGIS, SIG y redes), estudiante avanzado de Ing. en Sistemas (UTN-FRRe), becario de investigación en MCP/IA y ex-pasante de Infraestructura en Ecom Chaco S.A. Trabajo con TypeScript estricto, AWS, Docker, PostgreSQL y workflows con Claude Code.',
+      en: 'Systems Specialist at the Provincial Cadastre & Cartography Directorate of Corrientes (PostgreSQL/PostGIS, GIS & networks), senior Systems Engineering student (UTN-FRRe), MCP/AI Research Fellow, and former Infrastructure Intern at Ecom Chaco S.A. Focused on strict TypeScript, AWS, Docker, PostgreSQL, and Claude Code workflows.',
     },
     cvSummary: {
-      es: 'Personal de Sistemas en la Dirección General de Catastro y Cartografía de Corrientes e Ingeniero en Sistemas en formación (UTN FRRe). Especializado en Frontend Next.js/TypeScript con Claude Code (SDD/TDD y quality gates), bases de datos PostgreSQL/PostGIS, servidores MCP y arquitectura Cloud AWS/Infraestructura (ex Ecom Chaco).',
-      en: 'Systems Engineer at the Provincial Cadastre & Cartography Directorate of Corrientes and Systems Engineering candidate (UTN FRRe). Focused on Next.js/TypeScript Frontend with Claude Code (SDD/TDD & quality gates), PostgreSQL/PostGIS, MCP servers, and AWS Cloud/Infrastructure (formerly Ecom Chaco).',
+      es: 'Personal de Sistemas en la Dirección General de Catastro y Cartografía de Corrientes y estudiante avanzado de Ingeniería en Sistemas (UTN FRRe). Especializado en Frontend Next.js/TypeScript, pipelines Cloud en AWS (Lambda, S3, SSM/OIDC, EC2 Docker), bases de datos PostgreSQL/PostGIS, servidores MCP y automatización con CI/CD.',
+      en: 'Systems Specialist at the Provincial Cadastre & Cartography Directorate of Corrientes and senior Systems Engineering student (UTN FRRe). Focused on Next.js/TypeScript Frontend, AWS Cloud pipelines (Lambda, S3, OIDC/SSM, EC2 Docker), PostgreSQL/PostGIS, MCP servers, and CI/CD automation.',
     },
   },
   fintech: {
     label: { es: 'Fintech & Frontend', en: 'Fintech & Frontend' },
     kicker: {
-      es: 'Next.js 15/16 · TypeScript Estricto · Claude Code Workflow · UI de Precisión',
-      en: 'Next.js 15/16 · Strict TypeScript · Claude Code Workflow · Precision UI',
+      es: 'Next.js 15/16 · TypeScript Estricto · React 19 · Claude Code & Testing',
+      en: 'Next.js 15/16 · Strict TypeScript · React 19 · Claude Code & Testing',
     },
     headline: {
-      es: 'Frontend Next.js & TypeScript diseñado para entornos donde el detalle no puede fallar.',
-      en: 'Next.js & TypeScript Frontend engineered for products where precision cannot break.',
+      es: 'Frontend Next.js & TypeScript con validación estricta para flujos críticos.',
+      en: 'Next.js & TypeScript Frontend with strict validation for critical flows.',
     },
     lead: {
-      es: 'Trabajo todos los días con Claude Code, CLAUDE.md, AGENTS.md y 8 quality gates (typecheck sin any, ESLint 0 warnings, Vitest, a11y). Me enfoco en leer y auditar cada patrón, diseñar componentes custom limpios y cuidar flujos críticos financieros (escrow USDC, multi-moneda ARS/USD y estados deterministas).',
-      en: 'I ship daily with Claude Code, CLAUDE.md, AGENTS.md, and 8 quality gates (zero-any strict TS, ESLint 0 warnings, Vitest, a11y). I focus on critically reviewing AI-assisted code, crafting clean custom components, and safeguarding financial flows (USDC escrow, multi-currency ARS/USD, deterministic UI state).',
+      es: 'Trabajo diariamente con TypeScript estricto (sin any), React 19, Claude Code + CLAUDE.md, ESLint y tests automatizados. Experiencia construyendo flujos con escrow USDC (Muunar sobre Supabase RLS), marketplaces con Prisma/HeroUI (Paciscore) y cotizadores multi-moneda ARS/USD.',
+      en: 'I ship daily with strict TypeScript (zero any), React 19, Claude Code + CLAUDE.md, ESLint, and automated tests. Built USDC escrow flows (Muunar on Supabase RLS), Prisma/HeroUI marketplaces (Paciscore), and ARS/USD multi-currency tools.',
     },
     cvSummary: {
-      es: 'Desarrollador Frontend orientado a Fintech (Next.js 15/16, React 19, TypeScript estricto) con flujo diario en Claude Code, SDD/TDD y 8 quality gates. Experiencia construyendo sistemas con escrow USDC, catálogos multi-moneda y librerías de componentes custom sobre Radix UI/Supabase.',
-      en: 'Fintech-oriented Frontend Developer (Next.js 15/16, React 19, strict TypeScript) shipping with Claude Code, SDD/TDD, and 8 quality gates. Built production apps with USDC escrow flows, multi-currency catalogs, and custom Radix UI/Supabase component systems.',
+      es: 'Desarrollador Frontend orientado a Fintech (Next.js 15/16, React 19, TypeScript estricto) con flujo diario en Claude Code, SDD/TDD y CI automatizado. Experiencia en escrow USDC (Supabase RLS), marketplaces full-stack (Prisma/HeroUI) y catálogos multi-moneda.',
+      en: 'Fintech-oriented Frontend Developer (Next.js 15/16, React 19, strict TypeScript) shipping with Claude Code, SDD/TDD, and automated CI. Built USDC escrow flows (Supabase RLS), full-stack marketplaces (Prisma/HeroUI), and multi-currency catalogs.',
     },
   },
   cloud: {
     label: { es: 'Cloud & AWS', en: 'Cloud & AWS' },
     kicker: {
-      es: 'AWS Lambda · S3 Medallion · SSM/OIDC CI/CD · Docker · DataCenter 99.9%',
-      en: 'AWS Lambda · S3 Medallion · SSM/OIDC CI/CD · Docker · DataCenter 99.9%',
+      es: 'AWS Lambda · S3 Medallion · OIDC + SSM CI/CD · Docker · PostgreSQL · Linux',
+      en: 'AWS Lambda · S3 Medallion · OIDC + SSM CI/CD · Docker · PostgreSQL · Linux',
     },
     headline: {
-      es: 'Arquitectura AWS end-to-end, pipelines Medallion y automatización de infraestructura.',
-      en: 'End-to-end AWS architecture, Medallion pipelines, and infrastructure automation.',
+      es: 'Arquitectura AWS end-to-end, pipelines de datos y automatización de infraestructura.',
+      en: 'End-to-end AWS architecture, data pipelines, and infrastructure automation.',
     },
     lead: {
-      es: 'Lideré la conexión completa en AWS del proyecto Olist Bootcamp 5.0 (EventBridge, Lambda Python 3.14, S3, SSM + OIDC sin SSH, EC2 Docker, PostgreSQL 16 DW, Caddy HTTPS y Amazon Bedrock). En Ecom Chaco opero FortiGate, MikroTik, VMware, Docker y automatización crítica.',
-      en: 'Architected the full AWS integration for Olist Bootcamp 5.0 (EventBridge, Python 3.14 Lambda, S3, keyless OIDC/SSM CI/CD, EC2 Docker, PostgreSQL 16 DW, Caddy HTTPS, and Amazon Bedrock). At Ecom Chaco I operate FortiGate, MikroTik, VMware, Docker, and critical automation.',
+      es: 'Lideré la arquitectura y conexión completa en AWS de Olist Bootcamp 5.0 (EventBridge, Lambda Python 3.14, S3 Medallion, despliegue keyless OIDC + AWS SSM sin SSH, EC2 Docker, PostgreSQL 16 DW, Caddy HTTPS y Amazon Bedrock). Experiencia en redes y servidores en Catastro Corrientes y Ecom Chaco S.A.',
+      en: 'Architected the full AWS integration for Olist Bootcamp 5.0 (EventBridge, Python 3.14 Lambda, S3 Medallion, keyless OIDC + AWS SSM deploys without SSH, EC2 Docker, PostgreSQL 16 DW, Caddy HTTPS, and Amazon Bedrock). Hands-on server and network ops at Catastro Corrientes and Ecom Chaco S.A.',
     },
     cvSummary: {
-      es: 'Ingeniero Cloud & Infraestructura en formación (UTN) con experiencia práctica en AWS (EventBridge, Lambda, S3 Medallion, EC2, SSM/OIDC, CloudWatch, SNS, Bedrock) y operación de DataCenter en Ecom Chaco (Fortinet, MikroTik, VMware, Docker, Kubernetes, 99.9% uptime).',
-      en: 'Cloud & Infrastructure Engineer in training (UTN) with hands-on AWS delivery (EventBridge, Lambda, S3 Medallion, EC2, OIDC/SSM, CloudWatch, SNS, Bedrock) and DataCenter operations at Ecom Chaco (Fortinet, MikroTik, VMware, Docker, Kubernetes, 99.9% uptime).',
+      es: 'Estudiante avanzado de Ing. en Sistemas (UTN) y Personal de Sistemas en Catastro Corrientes. Experiencia práctica en AWS (EventBridge, Lambda, S3 Medallion, EC2, OIDC/SSM, CloudWatch, SNS, Bedrock), PostgreSQL/PostGIS, Docker y operación de infraestructura en Ecom Chaco (FortiGate, MikroTik, VMware).',
+      en: 'Senior Systems Engineering student (UTN) and Systems Specialist at Catastro Corrientes. Hands-on AWS delivery (EventBridge, Lambda, S3 Medallion, EC2, OIDC/SSM, CloudWatch, SNS, Bedrock), PostgreSQL/PostGIS, Docker, and infrastructure ops at Ecom Chaco (FortiGate, MikroTik, VMware).',
     },
   },
   ai: {
     label: { es: 'Claude Code & MCP', en: 'Claude Code & MCP' },
     kicker: {
-      es: 'Claude Code Headless · Model Context Protocol · SDD & Harness Engineering',
-      en: 'Claude Code Headless · Model Context Protocol · SDD & Harness Engineering',
+      es: 'Claude Code Headless · Model Context Protocol (MCP) · Python · Docker · TDD',
+      en: 'Claude Code Headless · Model Context Protocol (MCP) · Python · Docker · TDD',
     },
     headline: {
-      es: 'Ingeniería asistida por IA: servidores MCP, code review headless y Spec-Driven Dev.',
-      en: 'AI-native engineering: MCP servers, headless code review, and Spec-Driven Dev.',
+      es: 'Servidores MCP, revisión automatizada de PRs con Claude Code y Spec-Driven Dev.',
+      en: 'MCP servers, automated PR review with Claude Code, and Spec-Driven Dev.',
     },
     lead: {
-      es: 'Construyo servidores MCP en Python/Docker para investigación científica en UTN (InfoStat y Jamovi), sistemas de revisión automática de PRs con Claude Code en modo headless (AnalyXer) y workflows cross-tool con CLAUDE.md, SDD, TDD y RTK.',
-      en: 'I build Python/Docker MCP servers for UTN research (InfoStat & Jamovi), automated PR review pipelines powered by headless Claude Code (AnalyXer), and cross-tool workflows using CLAUDE.md, SDD, TDD, and RTK.',
+      es: 'Desarrollo servidores MCP en Python/Docker para análisis estadístico científico en UTN (InfoStat y Jamovi), pipelines de revisión automática de PRs con Claude Code Headless en Docker sandbox (AnalyXer) y flujos TDD/SDD con CLAUDE.md.',
+      en: 'I build Python/Docker MCP servers for UTN statistical research (InfoStat & Jamovi), automated PR review pipelines powered by headless Claude Code in Docker sandboxes (AnalyXer), and TDD/SDD workflows with CLAUDE.md.',
     },
     cvSummary: {
-      es: 'Desarrollador AI-Native & Becario de Investigación UTN (G.I.E.S.I.N.). Experiencia diseñando servidores MCP (Python/Docker), pipelines de code review automatizados con Claude Code headless, Spec-Driven Development y asistentes RAG con Amazon Bedrock.',
-      en: 'AI-Native Developer & UTN Research Fellow (G.I.E.S.I.N.). Built production MCP servers (Python/Docker), headless Claude Code PR review pipelines, Spec-Driven Development harnesses, and Amazon Bedrock AI assistants.',
+      es: 'Desarrollador Backend/AI & Becario de Investigación UTN (G.I.E.S.I.N.). Experiencia diseñando servidores MCP (Python/Docker), pipelines de code review automatizados con Claude Code headless, Spec-Driven Development y asistentes SQL sobre Amazon Bedrock.',
+      en: 'Backend/AI Developer & UTN Research Fellow (G.I.E.S.I.N.). Built Python/Docker MCP servers, headless Claude Code PR review pipelines, Spec-Driven Development harnesses, and Amazon Bedrock SQL assistants.',
     },
   },
 };
 
 export const HERO_METRICS = [
   {
-    value: '17',
-    label: { es: 'Proyectos curados y verificables', en: 'Curated, verifiable projects' },
+    value: '5 Casos',
+    label: {
+      es: 'Proyectos insignia + laboratorio de demos',
+      en: 'Flagship engineering cases + demo lab',
+    },
   },
   {
-    value: '8 Gates',
-    label: { es: 'CI/CD: TS, ESLint, Tests, a11y, Gitleaks', en: 'CI/CD: TS, ESLint, Tests, a11y, Gitleaks' },
+    value: 'CI Real',
+    label: {
+      es: 'GitHub Actions: TS, ESLint, Tests, Build y Gitleaks',
+      en: 'GitHub Actions: TS, ESLint, Tests, Build & Gitleaks',
+    },
   },
   {
-    value: '1.55M+',
-    label: { es: 'Filas procesadas en AWS Medallion', en: 'Rows processed in AWS Medallion' },
+    value: '1.55M filas',
+    label: {
+      es: 'Dataset Olist (Kaggle) en AWS S3 Medallion',
+      en: 'Olist (Kaggle) dataset in AWS S3 Medallion',
+    },
   },
   {
-    value: '99.9%',
-    label: { es: 'Uptime en operación de infraestructura', en: 'Uptime in infrastructure ops' },
+    value: 'AWS + Linux',
+    label: {
+      es: 'Lambda, S3, EC2 Docker, OIDC/SSM y PostgreSQL',
+      en: 'Lambda, S3, EC2 Docker, OIDC/SSM & PostgreSQL',
+    },
   },
 ];
 
 export const QUALITY_GATES: QualityGate[] = [
   {
     id: 'typecheck',
-    name: 'Strict TypeScript',
-    command: 'tsc --noEmit',
+    name: 'Strict TypeScript (CI en este repo)',
+    command: 'npm run typecheck (tsc --noEmit)',
     purpose: {
-      es: 'Cero any y tipos de dominio verificados en compilación.',
-      en: 'Zero any and compile-time verified domain contracts.',
+      es: 'Cero any y tipos de dominio verificados en cada push vía GitHub Actions.',
+      en: 'Zero any and compile-time verified domain contracts on every push via GitHub Actions.',
     },
   },
   {
     id: 'lint',
-    name: 'Zero-Warning Lint',
-    command: 'eslint . --max-warnings=0',
+    name: 'ESLint 0 Warnings (CI en este repo)',
+    command: 'npm run lint (eslint --max-warnings=0)',
     purpose: {
-      es: 'Patrones consistentes de React Hooks y arquitectura.',
-      en: 'Consistent React Hooks and architecture patterns.',
+      es: 'Reglas de Next.js, React Hooks y accesibilidad ejecutadas automáticamente en CI.',
+      en: 'Next.js, React Hooks, and accessibility rules enforced automatically in CI.',
     },
   },
   {
     id: 'tests',
-    name: 'Automated Tests',
-    command: 'vitest run / node --test',
+    name: 'Tests Automatizados (CI en este repo)',
+    command: 'npm test (node --test + integridad de datos)',
     purpose: {
-      es: 'TDD sobre lógica financiera, filtros y transformaciones.',
-      en: 'TDD on financial logic, filters, and transformations.',
+      es: 'Verifica filtros, cálculos financieros, privacidad (sin PII) y validez de enlaces.',
+      en: 'Verifies filters, financial math, privacy guards (zero PII), and link integrity.',
     },
   },
   {
-    id: 'doctor',
-    name: 'React & Bundle Health',
-    command: 'react-doctor + next build',
+    id: 'build',
+    name: 'Build Estático & Bundle (CI en este repo)',
+    command: 'npm run build (next build export)',
     purpose: {
-      es: 'Sin anti-patrones de re-render ni fugas de cliente/servidor.',
-      en: 'No re-render anti-patterns or client/server leaks.',
+      es: 'Garantiza prerender limpio sin errores de hidratación ni rutas rotas.',
+      en: 'Guarantees clean static prerendering with zero broken routes or hydration errors.',
     },
   },
   {
     id: 'security',
-    name: 'Secrets & RLS Audit',
-    command: 'gitleaks + RLS policies',
+    name: 'Secret Scan (GitHub Actions)',
+    command: 'gitleaks/gitleaks-action@v2',
     purpose: {
-      es: 'Bloqueo de credenciales en git y aislamiento en Supabase/DB.',
-      en: 'Blocks leaked secrets in git and enforces DB RLS.',
-    },
-  },
-  {
-    id: 'a11y',
-    name: 'Lighthouse & a11y',
-    command: 'lhci autorun',
-    purpose: {
-      es: 'Accesibilidad, contraste y performance verificados.',
-      en: 'Verified accessibility, contrast, and performance.',
-    },
-  },
-  {
-    id: 'spec',
-    name: 'CLAUDE.md / SDD',
-    command: 'Spec → Plan → Harness',
-    purpose: {
-      es: 'Contexto canónico para agentes y lectura crítica humana.',
-      en: 'Canonical agent context paired with human code review.',
+      es: 'Bloqueo automático de credenciales o tokens en commits y Pull Requests.',
+      en: 'Automatically blocks leaked credentials or tokens in commits and Pull Requests.',
     },
   },
   {
     id: 'cd',
-    name: 'Keyless CI/CD',
-    command: 'GitHub Actions OIDC',
+    name: 'Keyless OIDC + SSM (en Olist AWS)',
+    command: 'GitHub Actions OIDC → aws ssm send-command',
     purpose: {
-      es: 'Despliegue reproducible en AWS SSM, Vercel o Cloud Run.',
-      en: 'Reproducible deploys to AWS SSM, Vercel, or Cloud Run.',
+      es: 'Patrón implementado en tpi-bootcamp-devlight-5.0: despliegues sin llaves AWS ni puerto SSH.',
+      en: 'Pattern implemented in tpi-bootcamp-devlight-5.0: zero static AWS keys and zero open SSH ports.',
     },
   },
 ];
@@ -200,7 +192,7 @@ export const EXPERIENCES: ExperienceItem[] = [
     id: 'catastro-corrientes',
     role: {
       es: 'Personal de Sistemas — Infraestructura, Desarrollo & SIG',
-      en: 'Systems Engineer — Infrastructure, Software & GIS',
+      en: 'Systems Specialist — Infrastructure, Software & GIS',
     },
     organization: 'Dirección General de Catastro y Cartografía de la Provincia de Corrientes',
     location: 'Corrientes, Argentina',
@@ -208,14 +200,14 @@ export const EXPERIENCES: ExperienceItem[] = [
     focusTags: ['cloud', 'fintech', 'ai'],
     bullets: {
       es: [
-        'Administración de sistemas, servidores y redes internas del organismo asegurando continuidad operativa y seguridad de servicios críticos.',
-        'Desarrollo y mantenimiento de software interno, scripts de automatización y optimización de bases de datos relacionales y espaciales (PostgreSQL, PostGIS y SQL).',
-        'Gestión y modernización de sistemas geoespaciales y cartográficos (SIG, QGIS y mapas digitales) para procesos catastrales provinciales.',
+        'Administro servidores Linux/Windows y redes internas del organismo, manteniendo la continuidad operativa de servicios catastrales.',
+        'Desarrollo herramientas internas, scripts de automatización y consultas/índices sobre bases de datos relacionales y espaciales (PostgreSQL, PostGIS y SQL).',
+        'Mantengo y modernizo flujos de trabajo geoespaciales y cartográficos (SIG, QGIS y capas digitales provinciales).',
       ],
       en: [
-        'Administer institutional systems, servers, and internal networks ensuring operational continuity and security across critical services.',
-        'Develop and maintain internal software, automation scripts, and relational/spatial databases (PostgreSQL, PostGIS, and SQL).',
-        'Manage and modernize geospatial and cartographic platforms (GIS, QGIS, and digital mapping workflows) for provincial cadastral operations.',
+        'Administer institutional Linux/Windows servers and internal networks supporting provincial cadastral operations.',
+        'Build internal tools, automation scripts, and queries/indexes on relational and spatial databases (PostgreSQL, PostGIS, and SQL).',
+        'Maintain and modernize geospatial and cartographic workflows (GIS, QGIS, and provincial digital map layers).',
       ],
     },
   },
@@ -231,14 +223,14 @@ export const EXPERIENCES: ExperienceItem[] = [
     focusTags: ['cloud'],
     bullets: {
       es: [
-        'Operación y hardening de redes empresariales con Fortinet FortiGate, MikroTik, VPNs Site-to-Site y virtualización VMware manteniendo 99.9% de disponibilidad.',
-        'Automatización operativa con Bash, PowerShell, Python y Docker, reduciendo en >60% tareas repetitivas de inventariado (Net-Scanner) y monitoreo de energía crítica (UPS SRT 10000).',
-        'Estandarización de entornos reproducibles en Docker/PostgreSQL con tiempos de aprovisionamiento menores a 2 minutos.',
+        'Operé y apliqué hardening en redes empresariales con Fortinet FortiGate, MikroTik, VPNs Site-to-Site y virtualización VMware.',
+        'Automaticé el inventariado de subredes/firmware con PowerShell (Net-Scanner) y el monitoreo SNMP de UPS de 10 kVA con Python y alertas Telegram (Bot-UPS).',
+        'Estandaricé entornos reproducibles con Docker Compose y PostgreSQL reduciendo el aprovisionamiento local a menos de 2 minutos.',
       ],
       en: [
-        'Operated and hardened enterprise networks using Fortinet FortiGate, MikroTik, Site-to-Site VPNs, and VMware virtualization at 99.9% uptime.',
-        'Built Bash, PowerShell, Python, and Docker automation cutting repetitive inventory (Net-Scanner) and critical power monitoring (UPS SRT 10000) overhead by >60%.',
-        'Standardized reproducible Docker/PostgreSQL environments reducing environment spin-up times to under 2 minutes.',
+        'Operated and hardened enterprise networks using Fortinet FortiGate, MikroTik, Site-to-Site VPNs, and VMware virtualization.',
+        'Automated subnet/firmware inventory with PowerShell (Net-Scanner) and 10 kVA UPS SNMP alerting with Python + Telegram (Bot-UPS).',
+        'Standardized reproducible Docker Compose + PostgreSQL environments cutting local provisioning to under 2 minutes.',
       ],
     },
   },

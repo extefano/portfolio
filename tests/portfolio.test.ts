@@ -24,10 +24,13 @@ test('curated catalog contains all 17 verified projects with ES and EN copy', ()
   }
 });
 
-test('privacy and curation guard: no DNI or excluded personal/basic repos leak into data', () => {
+test('privacy and curation guard: no DNI, WhatsApp phone, or excluded personal/basic repos leak into data', () => {
   const serialized = JSON.stringify({ PROFILE, PROJECTS }).toLowerCase();
   const forbidden = [
     '4464053',
+    '5493794140223',
+    '414-0223',
+    '99.9%',
     'aylen',
     'fortinet4',
     'nkc2025',
@@ -83,4 +86,29 @@ test('3D workstation stage maps all 17 projects across 5 distinct hardware chass
     Array.from(chassisSet).sort(),
     ['ipad-pro', 'macbook-pro', 'pro-terminal', 'rack-console', 'studio-display'],
   );
+});
+
+test('data integrity: unique IDs, valid URLs, and required SEO/CV public assets exist', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+
+  const ids = PROJECTS.map((p) => p.id);
+  assert.equal(new Set(ids).size, ids.length, 'Project IDs must be unique');
+
+  for (const p of PROJECTS) {
+    if (p.repoUrl) {
+      assert.ok(p.repoUrl.startsWith('https://github.com/'), `Invalid repoUrl on ${p.id}`);
+    }
+    if (p.liveUrl) {
+      assert.ok(
+        p.liveUrl.startsWith('https://') || p.liveUrl.startsWith('/demos/'),
+        `Invalid liveUrl on ${p.id}: ${p.liveUrl}`,
+      );
+    }
+  }
+
+  const publicDir = path.join(process.cwd(), 'public');
+  for (const file of ['Estefano-Zappa-CV.pdf', 'og-image.png', 'robots.txt', 'sitemap.xml']) {
+    assert.ok(fs.existsSync(path.join(publicDir, file)), `Missing public asset: ${file}`);
+  }
 });
