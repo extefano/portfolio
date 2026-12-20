@@ -74,10 +74,17 @@ export function LiveLabModal({ project, locale, onClose }: LiveLabModalProps) {
             )}
 
             {project.demoMode.kind === 'internal-route' ? (
-              <Link href={project.demoMode.route} className="btn btn-primary btn-sm">
-                <ExternalLink size={14} />
-                {locale === 'es' ? 'Abrir pantalla completa' : 'Open full page'}
-              </Link>
+              project.demoMode.route.endsWith('.html') ? (
+                <a href={project.demoMode.route} target="_blank" rel="noreferrer" className="btn btn-primary btn-sm">
+                  <ExternalLink size={14} />
+                  {locale === 'es' ? 'Abrir pantalla completa' : 'Open full page'}
+                </a>
+              ) : (
+                <Link href={project.demoMode.route} className="btn btn-primary btn-sm">
+                  <ExternalLink size={14} />
+                  {locale === 'es' ? 'Abrir pantalla completa' : 'Open full page'}
+                </Link>
+              )
             ) : project.liveUrl ? (
               <a href={project.liveUrl} target="_blank" rel="noreferrer" className="btn btn-primary btn-sm">
                 <ExternalLink size={14} />

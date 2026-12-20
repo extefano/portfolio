@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a26">
+  <meta name="description" content="Trivia de ingeniería del GIESIN en la UTN Facultad Regional Resistencia.">
+  <title>Desafío GIESIN | UTN Resistencia</title>
+  <link rel="stylesheet" href="/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="/css/evento.css">
+  <script defer src="/vendor/katex/katex.min.js"></script>
+  <script type="module" src="/js/evento.mjs"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">GIESIN <span>UTN · Regional Resistencia</span></a>
+    <a id="ranking-link" class="primary" href="/ranking">Ranking</a>
+  </header>
+  <main>
+    <section id="welcome" class="welcome" aria-labelledby="welcome-title">
+      <div class="intro">
+        <p class="eyebrow">Noche de las Universidades</p>
+        <h1 id="welcome-title">Desafío<br>GIESIN<span>.</span></h1>
+        <p>Probá cuánto sabés de ingeniería y de la UTN Resistencia.</p>
+        <div class="hero-burst" aria-hidden="true"><span>60<span>s</span></span></div>
+      </div>
+      <form id="signup" class="card" novalidate>
+        <h2>Sumate al desafío</h2>
+        <p><span id="question-count"></span> preguntas, 60 segundos por pregunta y un comodín 50/50.</p>
+        <p class="small">Los aciertos rápidos, consecutivos y de mayor dificultad suman más puntos.</p>
+        <div class="prize-callout">
+          <span class="prize-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/>
+              <path d="M7 6H4a1 1 0 0 0-1 1v1a4 4 0 0 0 4 4M17 6h3a1 1 0 0 1 1 1v1a4 4 0 0 1-4 4"/>
+            </svg>
+          </span>
+          <div class="prize-copy">
+            <strong>¡Hay premios para los primeros lugares!</strong>
+            <p class="small">Los mejores puntajes del ranking se llevan premio.</p>
+          </div>
+        </div>
+        <label for="name">Nombre o nombre y apellido</label>
+        <input id="name" name="name" autocomplete="name" required maxlength="40" aria-invalid="false">
+        <label for="instagram">Instagram <span class="required-pill">Obligatorio</span></label>
+        <div class="instagram-field">
+          <input id="instagram" name="instagram" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="31" placeholder="@usuario" required aria-invalid="false" aria-describedby="instagram-help" data-error="instagram-error">
+          <div id="instagram-error" class="field-callout" hidden>
+            <div class="field-callout-card">
+              <span class="field-callout-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9.5"/>
+                  <path d="M12 7.5v5.2M12 16.3h.01"/>
+                </svg>
+              </span>
+              <div class="field-callout-body">
+                <strong id="instagram-error-title">¡Falta tu Instagram!</strong>
+                <span id="instagram-error-text">Es necesario para poder contactarte y otorgar los premios.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p id="instagram-help" class="small">Es obligatorio: lo necesitamos para contactarte y otorgar los premios.</p>
+        <p class="small">El ranking muestra tu nombre y tu puntaje en el grupo que elijas.</p>
+        <button id="start" type="submit" class="primary" disabled>Empezar a jugar <span aria-hidden="true">→</span></button>
+        <fieldset id="audience-picker" class="audience" hidden>
+          <legend id="audience-title" tabindex="-1">¿En qué grupo jugás?</legend>
+          <div class="audience-options">
+            <button type="submit" class="primary" name="audience" value="general"><span>Público general</span></button>
+            <button type="submit" class="primary" name="audience" value="ingenieria"><span>Estudiante de ingeniería</span></button>
+          </div>
+        </fieldset>
+        <p id="load-status" role="status" class="small" hidden></p>
+      </form>
+    </section>
+
+    <section id="game" class="card game" hidden aria-labelledby="question">
+      <div class="game-meta">
+        <span id="progress"></span>
+        <span><strong id="score">0</strong> pts</span>
+      </div>
+      <div class="clock">
+        <progress id="time-bar" max="60" value="60" aria-label="Tiempo restante"></progress>
+        <span id="seconds" aria-hidden="true">60 s</span>
+      </div>
+      <p id="question-block" class="question-block" hidden></p>
+      <div class="question-row">
+        <h1 id="question" tabindex="-1"></h1>
+        <div id="streak" class="streak-burst" hidden><span id="multiplier"></span></div>
+      </div>
+      <div id="options" class="options" role="group" aria-label="Opciones de respuesta"></div>
+      <p id="feedback" role="status"></p>
+      <div class="game-actions">
+        <button id="half" type="button" class="secondary">Comodín 50/50</button>
+        <button id="next" type="button" class="primary" hidden></button>
+      </div>
+    </section>
+
+    <section id="finish" class="card finish" hidden aria-labelledby="finish-title">
+      <h1 id="finish-title" tabindex="-1">¡Partida completa!</h1>
+      <p class="final-score"><strong id="final-score"></strong> pts</p>
+      <p id="summary"></p>
+      <p id="send-status" role="status"></p>
+      <div class="game-actions">
+        <button id="retry" class="secondary" hidden>Reintentar envío</button>
+        <button id="restart" class="primary">Nueva partida</button>
+      </div>
+    </section>
+
+    <section id="ranking" class="ranking-stage" hidden aria-labelledby="ranking-title">
+      <aside class="stand-panel stand-trivia" aria-labelledby="stand-trivia-title">
+        <div class="stand-head">
+          <p class="stand-eyebrow">¿Te animas al desafío?</p>
+          <h2 id="stand-trivia-title" class="stand-title">TRIVIA GIESIN 2026</h2>
+          <p class="stand-steps">
+            <span>Escaneá</span>
+            <span class="stand-dot" aria-hidden="true">·</span>
+            <span>Elegí tu categoría</span>
+            <span class="stand-dot" aria-hidden="true">·</span>
+            <span>Jugá</span>
+          </p>
+        </div>
+
+        <a class="qr-frame qr-frame-trivia" href="https://nocheuniversidades.vercel.app" target="_blank" rel="noopener noreferrer" aria-label="Abrir la Trivia GIESIN 2026 en nocheuniversidades.vercel.app">
+          <span class="qr-corner qr-corner-tl" aria-hidden="true"></span>
+          <span class="qr-corner qr-corner-tr" aria-hidden="true"></span>
+          <span class="qr-corner qr-corner-bl" aria-hidden="true"></span>
+          <span class="qr-corner qr-corner-br" aria-hidden="true"></span>
+          <span class="qr-scan-beam" aria-hidden="true"></span>
+          <img src="/assets/qr-evento.svg" alt="Código QR para jugar la Trivia GIESIN 2026" width="240" height="240" loading="lazy" decoding="async">
+          <span class="qr-caption">nocheuniversidades.vercel.app</span>
+        </a>
+
+        <div class="stand-categories">
+          <div class="stand-category">
+            <span class="stand-cat-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9.5"/>
+                <path d="M2.5 12h19M12 2.5a14.5 14.5 0 0 1 0 19M12 2.5a14.5 14.5 0 0 0 0 19"/>
+              </svg>
+            </span>
+            <strong>Público en General</strong>
+            <span>¡Participá y divertite!</span>
+          </div>
+          <div class="stand-category">
+            <span class="stand-cat-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m2 9.5 10-5 10 5-10 5-10-5Z"/>
+                <path d="M6 11.5v4.5c0 1.8 2.7 3 6 3s6-1.2 6-3v-4.5"/>
+                <path d="M22 9.5v6"/>
+              </svg>
+            </span>
+            <strong>Estudiantes FRRe</strong>
+            <span>¡Competí por un lugar en el podio y ganá premios!</span>
+          </div>
+        </div>
+
+        <div class="stand-prize">
+          <span class="stand-prize-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/>
+              <path d="M7 6H4a1 1 0 0 0-1 1v1a4 4 0 0 0 4 4M17 6h3a1 1 0 0 1 1 1v1a4 4 0 0 1-4 4"/>
+            </svg>
+          </span>
+          <strong>3 mejores estudiantes · 3 ganadores</strong>
+        </div>
+
+        <div class="stand-trivia-foot">
+          <p class="stand-ig-note">
+            <span class="stand-note-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="6" y="2.5" width="12" height="19" rx="2.2"/>
+                <path d="M11 18.5h2"/>
+              </svg>
+            </span>
+            <span>Conocé el ranking al finalizar la jornada en nuestro Instagram.</span>
+          </p>
+          <p class="stand-brand-line">GIESIN <span aria-hidden="true">|</span> La Noche de las Universidades 2026</p>
+        </div>
+      </aside>
+
+      <div class="card ranking">
+        <div class="ranking-header">
+          <p class="eyebrow">Desafío GIESIN</p>
+          <span class="live-pill" aria-hidden="true"><span class="live-dot"></span>En vivo</span>
+        </div>
+        <h1 id="ranking-title">Ranking del stand</h1>
+        <a class="mobile-ig-cta" href="https://www.instagram.com/giesinutn/" target="_blank" rel="noopener noreferrer">
+          <span class="mobile-ig-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="5"/>
+              <circle cx="12" cy="12" r="4"/>
+              <circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/>
+            </svg>
+          </span>
+          <span class="mobile-ig-copy">
+            <strong>Seguinos en Instagram</strong>
+            <span>@giesinutn</span>
+          </span>
+          <span class="mobile-ig-arrow" aria-hidden="true">→</span>
+        </a>
+        <p id="ranking-status" role="status"></p>
+        <div class="ranking-columns">
+          <section aria-labelledby="ranking-general-title">
+            <h2 id="ranking-general-title">Público general</h2>
+            <p id="empty-general" class="ranking-empty" hidden>Todavía no hay puntajes.</p>
+            <ol id="ranking-general" class="ranking-list" aria-labelledby="ranking-general-title"></ol>
+          </section>
+          <section aria-labelledby="ranking-ingenieria-title">
+            <h2 id="ranking-ingenieria-title">Estudiantes de ingeniería</h2>
+            <p id="empty-ingenieria" class="ranking-empty" hidden>Todavía no hay puntajes.</p>
+            <ol id="ranking-ingenieria" class="ranking-list" aria-labelledby="ranking-ingenieria-title"></ol>
+          </section>
+        </div>
+      </div>
+
+      <aside class="stand-panel stand-instagram" aria-labelledby="stand-instagram-title">
+        <div class="stand-head">
+          <p class="stand-eyebrow stand-eyebrow-ig">Instagram oficial</p>
+          <h2 id="stand-instagram-title" class="stand-title stand-title-ig">Seguinos en Instagram</h2>
+        </div>
+
+        <a class="ig-qr-shell" href="https://www.instagram.com/giesinutn/" target="_blank" rel="noopener noreferrer" aria-label="Abrir perfil de Instagram @giesinutn">
+          <span class="ig-qr-card">
+            <img src="/assets/qr-instagram.svg" alt="Código QR de Instagram @giesinutn" width="240" height="240" loading="lazy" decoding="async">
+            <span class="ig-handle">@GIESINUTN</span>
+          </span>
+        </a>
+
+        <div class="stand-ig-foot">
+          <strong class="stand-ig-org">GIESIN</strong>
+          <span class="stand-ig-event">Noche de las Universidades</span>
+          <span class="stand-ig-year">2026</span>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+</body>
+</html>

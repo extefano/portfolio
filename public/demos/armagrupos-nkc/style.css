@@ -1,0 +1,415 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Merriweather:ital,opsz,wght@0,18..144,300..900;1,18..144,300..900&display=swap');
+
+:root {
+    /* Antialiased font */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+
+    --color-primary: #2f6690;
+    --color-secondary: #FFF9EB;
+    --color-tertiary: #e1e1e1;
+    --color-button: #1c5271;
+    --color-button-hover: #16425b;
+    --color-text: #444444;
+    --color-border: #e1e1e1;
+    --color-white: #FFFFFF;
+    /* Tamaño responsivo para el select y sus opciones */
+    --select-font-size: clamp(14px, 2.2vw, 18px);
+}
+
+/* Estilos generales */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    height: 100dvh;
+    background-color: var(--color-secondary);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+button {
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+}
+
+button:hover {
+    transition: all 0.2s ease-in-out;
+}
+
+.main-content {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    background-color: var(--color-primary);
+    /* height: 100%; */
+    width: 100%;
+    height: 100dvh;
+}
+
+/* Banner */
+.header-banner {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 20px 0 0;
+    gap: 16px;
+}
+/* Limita el tamaño de la imagen dentro del header */
+.header-banner img {
+    max-height: 96px;
+    width: auto;
+    object-fit: contain;
+    display: block;
+}
+
+/* Sección de entrada */
+.input-section {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    padding: 64px;
+    background-color: var(--color-secondary);
+    /* border: 1px solid var(--color-text); */
+    box-shadow: 0 -2px 2px #00000024;
+    border-radius: 32px 32px 0 0;
+    /* padding: 20px; */
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+}
+
+.input-container {
+    width: 100%;
+    max-width: 600px;
+    display: flex;
+    flex-grow: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+}
+
+/* Títulos */
+.main-title {
+    font-size: clamp(28px, 5vw, 48px);
+    font-family: "Merriweather", serif;
+    font-weight: 900;
+    font-style: italic;
+    color: var(--color-white);
+}
+
+.section-title {
+    font-size: clamp(20px, 4.5vw, 36px);
+    font-weight: 700;
+    color: var(--color-primary);
+    margin: 10px 0;
+    text-align: center;
+}
+
+/* Contenedores de entrada y botón */
+.input-wrapper {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    width: 100%;
+    /* max-width: 600px; */
+    margin-top: 20px;
+}
+
+.top {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    /* max-width: 600px; */
+    margin-top: 20px;
+    flex-grow: 1;
+    overflow: hidden;
+}
+
+.bottom {
+    display: flex;
+    flex-direction: column;
+    gap:16px;
+}
+
+.name-list {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 8px;
+    overflow: auto;
+}
+
+.lista-amigos-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: white;
+    padding: 8px 32px;
+    border-radius: 16px;
+    font-weight: 500;
+    margin: 0;
+    flex-grow: 1;
+    height: fit-content;
+}
+
+.input-name {
+    width: 100%;
+    padding: 16px 32px;
+    border: 1px solid var(--color-border);
+    border-radius: 16px 0 0 16px;
+    font-size: 16px;
+}
+
+#resultado-card {
+    width: 100%;
+    display: none;
+    background-color: white;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    border-radius: 16px;
+    margin-top: 16px;
+    gap: 16px;
+}
+
+#resultado-title {
+    font-weight: 600;
+}
+
+#resultado {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    font-size: 1rem;
+    font-weight: normal;
+    color: black;
+    margin: 0;
+    gap: 8px;
+}
+
+.resultado-item {
+    display: flex;
+    justify-content: center;
+    flex-grow: 1;
+    font-size: 1rem;
+    margin: 0;
+    background-color: var(--color-tertiary);
+    padding: 8px 32px;
+    border-radius: 16px;
+}
+
+.button-container {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: 16px; /* Espacio entre botones */
+    justify-content: center;
+    align-items: center;
+}
+
+.button-clear {
+    background-color: var(--color-tertiary);
+    color: var(--color-text);
+    border-radius: 16px 16px 16px 16px;
+    width: 100%;
+    font-weight: normal;
+}
+
+.button-clear:hover {
+    background-color: #a1a1a1;
+}
+
+/* Select con estilo similar al botón clear */
+.team-size-select {
+    padding: 15px 30px;
+    width: 100%;
+    font-size: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    background-color: white;
+    color: var(--color-text);
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    outline: none;
+    background-image: url("data:image/svg+xml;utf8,<svg fill='%23444444' height='12' viewBox='0 0 24 24' width='12' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/></svg>");
+    background-repeat: no-repeat;
+    background-position: calc(100% - 8px) center;
+    background-size: 20px;
+}
+.team-size-select option {
+    font-size: 1rem; /* la mayoría de navegadores heredan al menú */
+    line-height: 1.6;
+}
+.team-size-select:hover {
+    /* background-color: #a1a1a1; */
+    outline: none;
+    
+}
+
+
+/* Estilos de entrada de texto */
+.input-title {
+    flex: 1;
+    padding: 10px 15px;
+    font-size: 16px;
+    border: 1px solid var(--color-border);
+    border-right: none;
+    border-radius: 16px 0 0 16px;
+    font-family: "Merriweather", serif;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+/* Estilos de botón */
+button {
+    padding: 15px 30px;
+    font-family: "Inter", sans-serif;
+    font-size: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+}
+
+.button-add {
+    background-color: var(--color-tertiary);
+    color: var(--color-text);
+    border-radius: 0 16px 16px 0;
+}
+.button-add:hover {
+    background-color: #a1a1a1;
+}
+
+/* Botón eliminar  */
+.button-delete {
+    font-size: 0.8rem;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    border-radius: 16px 16px 16px 16px;
+    background-color: white;
+    box-shadow: none;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.button-delete:hover {
+    background: var(--color-tertiary);
+}
+
+
+/* Listas */
+ul {
+    list-style-type: none;
+    color: var(--color-text);
+    font-family: "Inter", sans-serif;
+    font-size: 18px;
+    margin: 20px 0;
+        padding: 0;
+    }
+
+    ul li {
+        margin-bottom: 14px; /* Espacio entre ítems */
+        display: flex;
+        align-items: center;
+    }
+
+/* .result-list {
+    margin-top: 15px;
+    color: #05DF05;
+    font-size: 22px;
+    font-weight: bold;
+    text-align: center;
+} */
+
+.buttons {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    gap: 16px; /* Espacio entre botones */
+}
+
+/* Botón de sortear título */
+.button-draw {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    /* padding: 10px 40px; */
+    color: var(--color-white);
+    background-color: var(--color-button);
+    font-size: 16px;
+    gap: 8px;
+}
+
+.button-draw img {
+    width: 24px;
+}
+
+.button-draw:hover {
+    background-color: var(--color-button-hover);
+}
+
+/* Responsividad */
+@media (max-width: 768px) {
+    .header-banner {
+        flex-direction: column-reverse;
+        gap: 0;
+        padding: 16px 0;
+    }
+
+    .input-wrapper {
+        flex-direction: column;
+        /* max-width: 90%; */
+        gap: 10px;
+    }
+    .input-name {
+        border-radius: 16px;
+    }
+    .button-add {
+        border-radius: 16px;
+        width: 100%;
+    }
+    .button-container {
+        flex-direction: column; /* columna en <= 768px */
+        align-items: stretch;
+        justify-content: center;
+        gap: 12px;
+    }
+    .button-container > * {
+        width: 100%;
+    }
+    .button-draw {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    body {
+        align-items: flex-start;
+    }
+    .input-section {
+        padding: 16px 12px;
+    }
+    ul {
+        font-size: 16px;
+    }
+    .result-list {
+        font-size: 18px;
+    }
+}

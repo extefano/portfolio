@@ -363,10 +363,17 @@ export function PortfolioApp() {
                     </button>
 
                     {project.demoMode.kind === 'internal-route' ? (
-                      <Link href={project.demoMode.route} className="btn btn-secondary btn-sm">
-                        <ExternalLink size={13} />
-                        {locale === 'es' ? 'App Completa' : 'Full App'}
-                      </Link>
+                      project.demoMode.route.endsWith('.html') ? (
+                        <a href={project.demoMode.route} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm">
+                          <ExternalLink size={13} />
+                          {locale === 'es' ? 'App Completa' : 'Full App'}
+                        </a>
+                      ) : (
+                        <Link href={project.demoMode.route} className="btn btn-secondary btn-sm">
+                          <ExternalLink size={13} />
+                          {locale === 'es' ? 'App Completa' : 'Full App'}
+                        </Link>
+                      )
                     ) : project.liveUrl ? (
                       <a href={project.liveUrl} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm">
                         <ExternalLink size={13} />

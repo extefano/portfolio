@@ -26,7 +26,18 @@ test('curated catalog contains all 17 verified projects with ES and EN copy', ()
 
 test('privacy and curation guard: no DNI or excluded personal/basic repos leak into data', () => {
   const serialized = JSON.stringify({ PROFILE, PROJECTS }).toLowerCase();
-  const forbidden = ['4464053', 'aylen', 'fortinet4', 'nkc2025', 'nkc2026', 'sig_apuntes', 'sistema-de-registro'];
+  const forbidden = [
+    '4464053',
+    'aylen',
+    'fortinet4',
+    'nkc2025',
+    'nkc2026',
+    'sig_apuntes',
+    'sistema-de-registro',
+    'vaquera.vercel.app',
+    'mioficio-tau.vercel.app',
+    'taller-rto.onrender.com',
+  ];
   for (const token of forbidden) {
     assert.equal(serialized.includes(token), false, `Forbidden token leaked: ${token}`);
   }
