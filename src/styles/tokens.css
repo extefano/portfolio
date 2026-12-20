@@ -1,82 +1,111 @@
 :root {
-  /* Dark Editorial Fintech & Cloud Palette (Default) */
-  --bg-canvas: #0b0d11;
-  --bg-surface: #12161e;
-  --bg-surface-elevated: #171c26;
-  --bg-surface-hover: #1d2431;
-  --bg-code: #0e1218;
+  /* Apple Human Interface Guidelines — Light Mode (Default) */
+  --bg-canvas: #f5f5f7;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #fbfbfd;
+  --bg-surface-hover: #f2f2f7;
+  --bg-code: #f2f2f7;
+  --bg-material: rgba(255, 255, 255, 0.78);
+  --bg-segmented-track: rgba(118, 118, 128, 0.12);
+  --bg-segmented-thumb: #ffffff;
 
-  --ink-primary: #f2f4f8;
-  --ink-secondary: #b4bccb;
-  --ink-muted: #7f8a9e;
+  --ink-primary: #1d1d1f;
+  --ink-secondary: #515154;
+  --ink-muted: #6e6e73;
 
-  --border-subtle: rgba(232, 236, 244, 0.09);
-  --border-strong: rgba(232, 236, 244, 0.18);
+  --border-subtle: rgba(0, 0, 0, 0.07);
+  --border-strong: rgba(0, 0, 0, 0.14);
 
-  /* Fintech Emerald & Cloud Amber (no purple/violet clichés) */
-  --accent-emerald: #10b981;
-  --accent-emerald-hover: #059669;
-  --accent-emerald-soft: rgba(16, 185, 129, 0.13);
-  --accent-emerald-ink: #34d399;
+  /* Authentic Apple HIG System Colors */
+  --accent-blue: #0071e3;
+  --accent-blue-hover: #0077ed;
+  --accent-blue-soft: rgba(0, 113, 227, 0.10);
+  --accent-blue-ring: rgba(0, 113, 227, 0.38);
 
-  --accent-amber: #e59a3c;
-  --accent-amber-soft: rgba(229, 154, 60, 0.14);
-  --accent-amber-ink: #f3b562;
+  --accent-emerald: #0071e3;
+  --accent-emerald-hover: #0077ed;
+  --accent-emerald-soft: rgba(0, 113, 227, 0.10);
+  --accent-emerald-ink: #0066cc;
 
-  --accent-sky: #38bdf8;
-  --accent-sky-soft: rgba(56, 189, 248, 0.13);
+  --accent-green: #248a3d;
+  --accent-green-soft: rgba(52, 199, 89, 0.14);
 
-  --accent-danger: #ef4444;
-  --accent-danger-soft: rgba(239, 68, 68, 0.14);
+  --accent-amber: #b25000;
+  --accent-amber-soft: rgba(255, 149, 0, 0.14);
+  --accent-amber-ink: #b25000;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.38);
-  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.56);
+  --accent-sky: #0071e3;
+  --accent-sky-soft: rgba(0, 113, 227, 0.10);
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
+  --accent-danger: #d70015;
+  --accent-danger-soft: rgba(255, 59, 48, 0.12);
 
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Soft ambient elevation (HIG Depth) */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.03);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.16), 0 4px 16px rgba(0, 0, 0, 0.08);
+  --shadow-thumb: 0 2px 6px rgba(0, 0, 0, 0.10), 0 1px 2px rgba(0, 0, 0, 0.06);
 
-  --max-width: 1200px;
-  --header-height: 68px;
-  --transition-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  --transition-base: 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Concentric Apple HIG Geometry */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-pill: 980px;
+
+  /* Apple SF Pro / SF Mono System Font Stack */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', 'Helvetica Neue', sans-serif;
+  --font-mono: 'SF Mono', ui-monospace, 'JetBrains Mono', Menlo, Monaco, monospace;
+
+  --max-width: 1120px;
+  --header-height: 56px;
+  --transition-fast: 180ms cubic-bezier(0.25, 0.1, 0.25, 1);
+  --transition-base: 280ms cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
-html[data-theme='light'] {
-  --bg-canvas: #f7f6f2;
-  --bg-surface: #ffffff;
-  --bg-surface-elevated: #fbfaf7;
-  --bg-surface-hover: #f0eee8;
-  --bg-code: #f3f2ed;
+html[data-theme='dark'] {
+  /* Apple Human Interface Guidelines — Dark Mode */
+  --bg-canvas: #000000;
+  --bg-surface: #1c1c1e;
+  --bg-surface-elevated: #2c2c2e;
+  --bg-surface-hover: #3a3a3c;
+  --bg-code: #141416;
+  --bg-material: rgba(28, 28, 30, 0.78);
+  --bg-segmented-track: rgba(118, 118, 128, 0.24);
+  --bg-segmented-thumb: #3a3a3c;
 
-  --ink-primary: #111827;
-  --ink-secondary: #374151;
-  --ink-muted: #64748b;
+  --ink-primary: #f5f5f7;
+  --ink-secondary: #c7c7cc;
+  --ink-muted: #98989d;
 
-  --border-subtle: rgba(15, 23, 42, 0.09);
-  --border-strong: rgba(15, 23, 42, 0.18);
+  --border-subtle: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.20);
 
-  --accent-emerald: #047857;
-  --accent-emerald-hover: #065f46;
-  --accent-emerald-soft: rgba(4, 120, 87, 0.10);
-  --accent-emerald-ink: #047857;
+  --accent-blue: #0a84ff;
+  --accent-blue-hover: #409cff;
+  --accent-blue-soft: rgba(10, 132, 255, 0.16);
+  --accent-blue-ring: rgba(10, 132, 255, 0.45);
 
-  --accent-amber: #b45309;
-  --accent-amber-soft: rgba(180, 83, 9, 0.11);
-  --accent-amber-ink: #b45309;
+  --accent-emerald: #0a84ff;
+  --accent-emerald-hover: #409cff;
+  --accent-emerald-soft: rgba(10, 132, 255, 0.16);
+  --accent-emerald-ink: #409cff;
 
-  --accent-sky: #0369a1;
-  --accent-sky-soft: rgba(3, 105, 161, 0.10);
+  --accent-green: #30d158;
+  --accent-green-soft: rgba(48, 209, 88, 0.16);
 
-  --accent-danger: #dc2626;
-  --accent-danger-soft: rgba(220, 38, 38, 0.10);
+  --accent-amber: #ff9f0a;
+  --accent-amber-soft: rgba(255, 159, 10, 0.16);
+  --accent-amber-ink: #ffb340;
 
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
-  --shadow-lg: 0 24px 64px rgba(15, 23, 42, 0.14);
+  --accent-sky: #64d2ff;
+  --accent-sky-soft: rgba(100, 210, 255, 0.15);
+
+  --accent-danger: #ff453a;
+  --accent-danger-soft: rgba(255, 69, 58, 0.16);
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.50);
+  --shadow-lg: 0 28px 72px rgba(0, 0, 0, 0.72);
+  --shadow-thumb: 0 2px 8px rgba(0, 0, 0, 0.45);
 }

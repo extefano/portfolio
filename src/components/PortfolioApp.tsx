@@ -44,7 +44,7 @@ export function PortfolioApp() {
   const initialLens = normalizeLens(searchParams.get('focus'));
   const [lens, setLens] = useState<FocusLens>(initialLens);
   const [locale, setLocale] = useState<Locale>(searchParams.get('lang') === 'en' ? 'en' : 'es');
-  const [theme, setTheme] = useState<ThemeMode>('dark');
+  const [theme, setTheme] = useState<ThemeMode>('light');
   const [category, setCategory] = useState<TechCategory>('all');
   const [query, setQuery] = useState('');
   const [activeProject, setActiveProject] = useState<ProjectRecord | null>(null);
