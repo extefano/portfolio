@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { PROFILE } from '../src/data/profile';
+import { PROJECTS } from '../src/data/projects';
+import { GASTON_VEHICLES } from '../src/data/gastonVehicles';
+import {
+  calculateMonthlyInstallment,
+  filterProjects,
+  filterVehicles,
+  formatCurrency,
+  normalizeLens,
+  sortProjectsByLens,
+} from '../src/lib/format';
+
+test('curated catalog contains all 17 verified projects with ES and EN copy', () => {
+  assert.equal(PROJECTS.length, 17);
+  for (const project of PROJECTS) {
+    assert.ok(project.title.length > 3);
+    assert.ok(project.subtitle.es.length > 10);
+    assert.ok(project.subtitle.en.length > 10);
+    assert.ok(project.myRole.es.length > 10);
+    assert.ok(project.myRole.en.length > 10);
+    assert.ok(project.stack.length >= 3);
+  }
+});
+
+test('privacy and curation guard: no DNI or excluded personal/basic repos leak into data', () => {
+  const serialized = JSON.stringify({ PROFILE, PROJECTS }).toLowerCase();
+  const forbidden = ['4464053', 'aylen', 'fortinet4', 'nkc2025', 'nkc2026', 'sig_apuntes', 'sistema-de-registro'];
+  for (const token of forbidden) {
+    assert.equal(serialized.includes(token), false, `Forbidden token leaked: ${token}`);
+  }
+});
+
+test('lens sorting ranks Fintech, Cloud, and AI projects appropriately', () => {
+  const fintechTop = sortProjectsByLens(PROJECTS, 'fintech').slice(0, 3).map((p) => p.id);
+  assert.deepEqual(fintechTop, ['muunar-escrow', 'paciscore', 'valet-parking']);
+
+  const cloudTop = sortProjectsByLens(PROJECTS, 'cloud').slice(0, 2).map((p) => p.id);
+  assert.deepEqual(cloudTop, ['olist-aws-cloud', 'bot-ups-datacenter']);
+
+  const aiTop = sortProjectsByLens(PROJECTS, 'ai').slice(0, 2).map((p) => p.id);
+  assert.deepEqual(aiTop, ['analyxer-claude-code', 'mcp-servers-utn']);
+});
+
+test('normalizeLens and filterProjects behave deterministically', () => {
+  assert.equal(normalizeLens('fintech'), 'fintech');
+  assert.equal(normalizeLens('unknown'), 'all');
+
+  const bedrockMatches = filterProjects(PROJECTS, 'all', 'aws-cloud', 'bedrock');
+  assert.equal(bedrockMatches.length, 1);
+  assert.equal(bedrockMatches[0]?.id, 'olist-aws-cloud');
+});
+
+test('Gaston Automotores filters and financing calculator work accurately', () => {
+  assert.equal(GASTON_VEHICLES.length, 13);
+  const toyotasUsd = filterVehicles(GASTON_VEHICLES, { make: 'Toyota', currency: 'USD', search: '' });
+  assert.ok(toyotasUsd.length >= 3);
+  assert.ok(toyotasUsd.every((v) => v.make === 'Toyota' && v.currency === 'USD'));
+
+  const quote = calculateMonthlyInstallment(50000, 40, 24, 12);
+  assert.equal(quote.downPayment, 20000);
+  assert.equal(quote.financedAmount, 30000);
+  assert.ok(quote.monthlyPayment > 1300 && quote.monthlyPayment < 1500);
+  assert.equal(formatCurrency(24500, 'USD'), 'US$ 24,500');
+});
