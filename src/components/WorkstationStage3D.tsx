@@ -35,6 +35,8 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
   const [tilt, setTilt] = useState<{ rx: number; ry: number }>({ rx: 0, ry: 0 });
   const stageRef = useRef<HTMLDivElement | null>(null);
   const lastWheelTsRef = useRef<number>(0);
+  const wheelAccumRef = useRef<number>(0);
+  const boundaryLatchTsRef = useRef<number>(0);
   const rafTiltRef = useRef<number | null>(null);
 
   // Lazy-boot live iframe only when #studio-3d approaches viewport (protects initial Hero LCP)
@@ -117,7 +119,7 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
     [projects.length],
   );
 
-  // Smart non-passive wheel listener: spins 3D PCs smoothly, releases scroll at boundaries or in fullscreen
+  // Smart non-passive wheel listener: locks vertical scroll while cycling PCs, always captures horizontal swipes
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
@@ -125,20 +127,56 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
     const handleWheel = (e: WheelEvent) => {
       if (projects.length <= 1 || isFullscreen) return;
 
-      const dominantDelta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      if (Math.abs(dominantDelta) < 12) return;
+      const absX = Math.abs(e.deltaX);
+      const absY = Math.abs(e.deltaY);
+      const isHorizontal = absX >= absY && absX > 0;
+      const dominantDelta = isHorizontal ? e.deltaX : e.deltaY;
+
+      if (dominantDelta === 0) return;
 
       const direction = dominantDelta > 0 ? 1 : -1;
-
-      if (direction === -1 && safeIndex === 0) return;
-      if (direction === 1 && safeIndex === projects.length - 1) return;
-
-      e.preventDefault();
-
+      const atStartBoundary = direction === -1 && safeIndex === 0;
+      const atEndBoundary = direction === 1 && safeIndex === projects.length - 1;
       const now = Date.now();
-      if (now - lastWheelTsRef.current < 260) return;
-      lastWheelTsRef.current = now;
 
+      // Always intercept horizontal swipes (trackpad left/right or Shift+wheel) so page never drifts vertically
+      if (isHorizontal) {
+        e.preventDefault();
+        if (atStartBoundary || atEndBoundary) {
+          wheelAccumRef.current = 0;
+          return;
+        }
+      } else {
+        // Vertical wheel over 3D stage: lock page scroll while cycling projects (plus 350ms boundary latch)
+        if (atStartBoundary || atEndBoundary) {
+          if (now - boundaryLatchTsRef.current < 350) {
+            e.preventDefault();
+          }
+          wheelAccumRef.current = 0;
+          return;
+        }
+        e.preventDefault();
+      }
+
+      // Accumulate micro-deltas (trackpads emit many small 2-10px events) after preventDefault
+      if (Math.sign(wheelAccumRef.current) !== 0 && Math.sign(wheelAccumRef.current) !== direction) {
+        wheelAccumRef.current = 0;
+      }
+      wheelAccumRef.current += dominantDelta;
+
+      if (Math.abs(wheelAccumRef.current) < 32) return;
+      if (now - lastWheelTsRef.current < 260) {
+        wheelAccumRef.current = 0;
+        return;
+      }
+
+      lastWheelTsRef.current = now;
+      wheelAccumRef.current = 0;
+
+      const nextIndex = Math.min(Math.max(safeIndex + direction, 0), projects.length - 1);
+      if (nextIndex === 0 || nextIndex === projects.length - 1) {
+        boundaryLatchTsRef.current = now;
+      }
       stepBy(direction);
     };
 
@@ -384,6 +422,7 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
                             style={{ minHeight: 24, padding: '0 10px', fontSize: '0.7rem' }}
                             onClick={(e) => {
                               e.stopPropagation();
+                              setSettledProjectId(project.id);
                               setIsFullscreen((v) => !v);
                             }}
                           >
@@ -446,7 +485,32 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
                         {renderLiveScreenContent(project, isExpandedNow)}
                       </div>
                     ) : (
-                      <div className="screen-body-preview">
+                      <div
+                        className="screen-body-preview"
+                        role={isCenter ? 'button' : undefined}
+                        tabIndex={isCenter ? 0 : undefined}
+                        onClick={
+                          isCenter
+                            ? (e) => {
+                                e.stopPropagation();
+                                setSettledProjectId(project.id);
+                                setIsFullscreen(true);
+                              }
+                            : undefined
+                        }
+                        onKeyDown={
+                          isCenter
+                            ? (e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault();
+                                  setSettledProjectId(project.id);
+                                  setIsFullscreen(true);
+                                }
+                              }
+                            : undefined
+                        }
+                        style={isCenter ? { cursor: 'pointer' } : undefined}
+                      >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                           <span className="tag tag-emerald">{hw.modelName}</span>
                           <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--ink-muted)' }}>
@@ -461,9 +525,13 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
                         </p>
                         <div style={{ marginTop: 'auto', fontSize: '0.78rem', color: 'var(--accent-blue)', fontWeight: 600 }}>
                           {isCenter
-                            ? locale === 'es'
-                              ? 'Cargando interfaz real...'
-                              : 'Loading live interface...'
+                            ? project.demoMode.kind === 'live-iframe'
+                              ? locale === 'es'
+                                ? 'Clic para iniciar demo en vivo (Fullscreen)'
+                                : 'Click to launch live demo (Fullscreen)'
+                              : locale === 'es'
+                                ? 'Cargando interfaz real...'
+                                : 'Loading live interface...'
                             : locale === 'es'
                               ? 'Clic o girá la ruedita para centrar esta PC'
                               : 'Click or scroll wheel to center this PC'}
