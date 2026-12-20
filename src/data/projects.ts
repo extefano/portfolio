@@ -80,11 +80,11 @@ export const PROJECTS: ProjectRecord[] = [
     },
     stack: ['Next.js 16', 'TypeScript', 'React 19', 'Prisma 7', 'PostgreSQL', 'CLAUDE.md', 'Vitest', 'Capacitor'],
     lensRelevance: { fintech: 98, ai: 94, cloud: 74 },
-    liveUrl: 'https://mioficio-tau.vercel.app',
+    liveUrl: 'https://paciscor.vercel.app',
     isPrivateRepo: true,
     demoMode: {
       kind: 'live-iframe',
-      url: 'https://mioficio-tau.vercel.app',
+      url: 'https://paciscor.vercel.app',
     },
     metrics: [
       { label: { es: 'Quality Gates', en: 'Quality Gates' }, value: '8 en <60s' },
