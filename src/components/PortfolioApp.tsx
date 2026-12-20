@@ -59,6 +59,15 @@ export function PortfolioApp() {
   const [activeProject, setActiveProject] = useState<ProjectRecord | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [isInsideFrame, setIsInsideFrame] = useState(false);
+
+  useEffect(() => {
+    try {
+      setIsInsideFrame(window.self !== window.top);
+    } catch {
+      setIsInsideFrame(true);
+    }
+  }, []);
 
   useEffect(() => {
     setLens(normalizeLens(searchParams.get('focus')));
@@ -126,6 +135,52 @@ export function PortfolioApp() {
 
   const lensCopy = LENS_COPY[lens];
   const cvHref = `/cv?focus=${lens}&lang=${locale}`;
+
+  if (isInsideFrame) {
+    return (
+      <main
+        style={{
+          minHeight: '100vh',
+          display: 'grid',
+          placeItems: 'center',
+          padding: 24,
+          background: 'var(--bg-canvas)',
+        }}
+      >
+        <div className="surface-card" style={{ maxWidth: 460, padding: 28, textAlign: 'center', display: 'grid', gap: 12 }}>
+          <p className="eyebrow" style={{ margin: 0 }}>
+            {locale === 'es' ? 'Protección anti-recursión' : 'Anti-recursion guard'}
+          </p>
+          <h1 style={{ margin: 0, fontSize: '1.25rem' }}>
+            {locale === 'es'
+              ? 'El portafolio ya está abierto en la ventana principal'
+              : 'The portfolio is already open in the main window'}
+          </h1>
+          <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>
+            {locale === 'es'
+              ? 'Para evitar abrir una PC virtual dentro de otra PC virtual, cerrá esta pantalla completa o usá el botón inferior.'
+              : 'To prevent nesting a virtual PC inside another virtual PC, exit fullscreen or open the portfolio at the top level.'}
+          </p>
+          <div style={{ display: 'flex', justifyContent: 'center', gap: 10, marginTop: 6 }}>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={() => {
+                try {
+                  if (window.top) window.top.location.href = '/';
+                } catch {
+                  window.location.href = '/';
+                }
+              }}
+            >
+              <ExternalLink size={14} />
+              {locale === 'es' ? 'Ir al portafolio principal' : 'Open main portfolio'}
+            </button>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <div>

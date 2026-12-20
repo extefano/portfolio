@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
-import { ArrowLeft, CheckCircle2, ClipboardCheck, ShieldAlert, Wrench } from 'lucide-react';
+import { CheckCircle2, ClipboardCheck, ShieldAlert, Wrench } from 'lucide-react';
+import { DemoBackToPortfolioLink } from '@/components/DemoBackToPortfolioLink';
 
 interface InspectionPoint {
   id: string;
@@ -45,10 +45,7 @@ export default function TallerRtoDemoPage() {
       <header className="site-header">
         <div className="container header-inner">
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <Link href="/" className="btn btn-ghost btn-sm">
-              <ArrowLeft size={14} />
-              Volver al Portafolio
-            </Link>
+            <DemoBackToPortfolioLink href="/" />
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span
                 style={{

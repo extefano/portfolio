@@ -1,9 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import {
-  ArrowLeft,
   Cloud,
   Code2,
   ExternalLink,
@@ -12,6 +10,7 @@ import {
   Presentation,
   ShieldCheck,
 } from 'lucide-react';
+import { DemoBackToPortfolioLink } from '@/components/DemoBackToPortfolioLink';
 import { OlistAwsSimulator } from '@/components/demos/OlistAwsSimulator';
 
 type TabId = 'animated' | 'slides' | 'code' | 'simulator';
@@ -143,10 +142,7 @@ export default function OlistAwsShowcasePage() {
       <header className="site-header">
         <div className="container header-inner">
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <Link href="/?focus=cloud" className="btn btn-ghost btn-sm">
-              <ArrowLeft size={14} />
-              Portafolio
-            </Link>
+            <DemoBackToPortfolioLink href="/?focus=cloud" label="Portafolio" />
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span
                 style={{

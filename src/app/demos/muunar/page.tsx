@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
-import { ArrowLeft, CheckCircle2, Coins, FileCheck2, Lock, ShieldCheck, Sprout } from 'lucide-react';
+import { CheckCircle2, Coins, FileCheck2, Lock, ShieldCheck, Sprout } from 'lucide-react';
+import { DemoBackToPortfolioLink } from '@/components/DemoBackToPortfolioLink';
 import { formatCurrency } from '@/lib/format';
 
 type Network = 'stellar' | 'hedera';
@@ -106,10 +106,7 @@ export default function MuunarDemoPage() {
       <header className="site-header">
         <div className="container header-inner">
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <Link href="/?focus=fintech" className="btn btn-ghost btn-sm">
-              <ArrowLeft size={14} />
-              Volver al Portafolio
-            </Link>
+            <DemoBackToPortfolioLink href="/?focus=fintech" />
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span
                 style={{

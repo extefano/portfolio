@@ -1,8 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import Link from 'next/link';
-import { ArrowLeft, Calculator, Car, CheckCircle2, Fuel, Gauge, MessageCircle, Search, X } from 'lucide-react';
+import { Calculator, Car, CheckCircle2, Fuel, Gauge, MessageCircle, Search, X } from 'lucide-react';
+import { DemoBackToPortfolioLink } from '@/components/DemoBackToPortfolioLink';
 import { GASTON_VEHICLES } from '@/data/gastonVehicles';
 import type { GastonVehicle } from '@/data/types';
 import { calculateMonthlyInstallment, filterVehicles, formatCurrency, formatKilometers } from '@/lib/format';
@@ -38,10 +38,7 @@ export default function GastonAutomotoresDemoPage() {
       <header className="site-header">
         <div className="container header-inner">
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <Link href="/" className="btn btn-ghost btn-sm">
-              <ArrowLeft size={14} />
-              Volver al Portafolio
-            </Link>
+            <DemoBackToPortfolioLink href="/" />
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span
                 style={{
