@@ -125,11 +125,11 @@ export const PROJECTS: ProjectRecord[] = [
     },
     stack: ['AWS Lambda', 'Amazon S3', 'AWS SSM & OIDC', 'EC2 Docker', 'PostgreSQL 16', 'Amazon Bedrock', 'Metabase', 'Caddy HTTPS'],
     lensRelevance: { fintech: 74, ai: 90, cloud: 100 },
-    liveUrl: 'https://dashboard-g10-olist.dev.ar/',
+    liveUrl: '/demos/olist-aws',
     repoUrl: 'https://github.com/extefano/tpi-bootcamp-devlight-5.0',
     demoMode: {
-      kind: 'aws-olist-sim',
-      liveUrl: 'https://dashboard-g10-olist.dev.ar/',
+      kind: 'internal-route',
+      route: '/demos/olist-aws',
     },
     metrics: [
       { label: { es: 'Registros ETL', en: 'ETL Records' }, value: '1.55M+' },
