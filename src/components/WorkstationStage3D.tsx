@@ -4,10 +4,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
-  Lock,
+  ExternalLink,
   Maximize2,
+  Minimize2,
   Mouse,
-  Unlock,
 } from 'lucide-react';
 import type { Locale, ProjectRecord } from '@/data/types';
 import { getProjectHardware } from '@/lib/hardware';
@@ -26,7 +26,7 @@ interface WorkstationStage3DProps {
 export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: WorkstationStage3DProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [settledProjectId, setSettledProjectId] = useState<string | null>(projects[0]?.id ?? null);
-  const [scrollLockedInScreen, setScrollLockedInScreen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [tilt, setTilt] = useState<{ rx: number; ry: number }>({ rx: 0, ry: 0 });
   const stageRef = useRef<HTMLDivElement | null>(null);
   const lastWheelTsRef = useRef<number>(0);
@@ -34,7 +34,7 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
   // Reset index when focus lens / filters reorder the project list
   useEffect(() => {
     setActiveIndex(0);
-    setScrollLockedInScreen(false);
+    setIsFullscreen(false);
     setSettledProjectId(projects[0]?.id ?? null);
   }, [projects]);
 
@@ -51,22 +51,37 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
     return () => window.clearTimeout(timer);
   }, [activeProject, settledProjectId]);
 
+  // Lock background body scroll and listen for Esc while in seamless fullscreen mode
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsFullscreen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isFullscreen]);
+
   const stepBy = useCallback(
     (delta: number) => {
-      setScrollLockedInScreen(false);
+      setIsFullscreen(false);
       setActiveIndex((prev) => Math.min(Math.max(prev + delta, 0), projects.length - 1));
     },
     [projects.length],
   );
 
-  // Smart non-passive wheel listener: spins 3D PCs smoothly, releases scroll at boundaries or when locked inside screen
+  // Smart non-passive wheel listener: spins 3D PCs smoothly, releases scroll at boundaries or in fullscreen
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
 
     const handleWheel = (e: WheelEvent) => {
-      if (projects.length <= 1) return;
-      if (scrollLockedInScreen) return;
+      if (projects.length <= 1 || isFullscreen) return;
 
       const dominantDelta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       if (Math.abs(dominantDelta) < 12) return;
@@ -87,10 +102,10 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
 
     el.addEventListener('wheel', handleWheel, { passive: false });
     return () => el.removeEventListener('wheel', handleWheel);
-  }, [projects.length, scrollLockedInScreen, safeIndex, stepBy]);
+  }, [projects.length, isFullscreen, safeIndex, stepBy]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (scrollLockedInScreen) {
+    if (isFullscreen) {
       if (tilt.rx !== 0 || tilt.ry !== 0) setTilt({ rx: 0, ry: 0 });
       return;
     }
@@ -110,14 +125,13 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
   if (!activeProject) return null;
   const activeHardware = getProjectHardware(activeProject);
 
-  const renderLiveScreenContent = (project: ProjectRecord) => {
+  const renderLiveScreenContent = (project: ProjectRecord, expanded: boolean) => {
     if (project.demoMode.kind === 'internal-route') {
       return (
         <iframe
           src={project.demoMode.route}
           title={project.title}
           className="screen-live-iframe"
-          style={{ pointerEvents: scrollLockedInScreen ? 'auto' : 'auto' }}
         />
       );
     }
@@ -131,7 +145,13 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
       );
     }
     return (
-      <div style={{ padding: 14, transform: 'scale(0.92)', transformOrigin: 'top left', width: '108%' }}>
+      <div
+        style={
+          expanded
+            ? { padding: 24, maxWidth: 1200, margin: '0 auto' }
+            : { padding: 14, transform: 'scale(0.92)', transformOrigin: 'top left', width: '108%' }
+        }
+      >
         {project.demoMode.kind === 'aws-olist-sim' && (
           <OlistAwsSimulator locale={locale} liveUrl={project.demoMode.liveUrl} />
         )}
@@ -147,6 +167,14 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
 
   return (
     <section id="studio-3d" className="studio-section" aria-label="3D Workstation Showcase">
+      {isFullscreen && (
+        <div
+          className="stage-3d-backdrop"
+          onClick={() => setIsFullscreen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       <div className="container">
         <div className="studio-header">
           <div>
@@ -163,13 +191,9 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
           <div className="wheel-hint-pill">
             <Mouse size={15} style={{ color: 'var(--accent-blue)' }} />
             <span>
-              {scrollLockedInScreen
-                ? locale === 'es'
-                  ? 'Scroll bloqueado dentro de la PC · Tocá "Soltar" para girar'
-                  : 'Scroll locked inside PC · Click "Release" to cycle'
-                : locale === 'es'
-                  ? 'Girá la ruedita acá para pasar de PC · Clic para usar'
-                  : 'Scroll wheel here to cycle PCs · Click inside to use'}
+              {locale === 'es'
+                ? 'Ruedita para cambiar de PC · Clic en la pantalla para usarla en Fullscreen'
+                : 'Wheel to cycle PCs · Click screen to expand seamlessly to Fullscreen'}
             </span>
           </div>
         </div>
@@ -183,6 +207,7 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
         onMouseLeave={handleMouseLeave}
         tabIndex={0}
         onKeyDown={(e) => {
+          if (isFullscreen) return;
           if (e.key === 'ArrowRight') stepBy(1);
           if (e.key === 'ArrowLeft') stepBy(-1);
         }}
@@ -194,6 +219,7 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
             if (Math.abs(offset) > 2) return null;
 
             const isCenter = offset === 0;
+            const isExpandedNow = isCenter && isFullscreen;
             const isLiveMounted = isCenter && settledProjectId === project.id;
             const hw = getProjectHardware(project);
 
@@ -210,23 +236,29 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
             return (
               <div
                 key={project.id}
-                className={`stage-3d-slot chassis-${hw.chassis} ${!isCenter ? 'is-neighbor' : ''}`}
-                style={{
-                  transform: `translateX(${translateX}px) translateZ(${translateZ}px) rotateY(${rotateY}deg) rotateX(${rotateX}deg) scale(${scale})`,
-                  opacity,
-                  zIndex,
-                }}
+                className={`stage-3d-slot chassis-${hw.chassis} ${!isCenter ? 'is-neighbor' : ''} ${isExpandedNow ? 'is-fullscreen' : ''}`}
+                style={
+                  isExpandedNow
+                    ? undefined
+                    : {
+                        transform: `translateX(${translateX}px) translateZ(${translateZ}px) rotateY(${rotateY}deg) rotateX(${rotateX}deg) scale(${scale})`,
+                        opacity,
+                        zIndex,
+                      }
+                }
                 onClick={() => {
                   if (!isCenter) {
-                    setScrollLockedInScreen(false);
+                    setIsFullscreen(false);
                     setActiveIndex(idx);
                   }
                 }}
               >
                 <div className="bezel-frame">
-                  {hw.chassis === 'macbook-pro' && <div className="macbook-notch" aria-hidden="true" />}
+                  {hw.chassis === 'macbook-pro' && !isExpandedNow && (
+                    <div className="macbook-notch" aria-hidden="true" />
+                  )}
 
-                  {hw.chassis === 'rack-console' && (
+                  {hw.chassis === 'rack-console' && !isExpandedNow && (
                     <div className="rack-status-strip">
                       <span>UNIT-4U · {project.slug.toUpperCase()}</span>
                       <span className="rack-leds">
@@ -240,58 +272,119 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
 
                   <div className="device-screen-glass">
                     <div className="screen-chrome-bar">
-                      <span className="traffic-lights" aria-hidden="true">
-                        <span className="tl-dot tl-red" />
-                        <span className="tl-dot tl-yellow" />
-                        <span className="tl-dot tl-green" />
+                      <span className="traffic-lights">
+                        <button
+                          type="button"
+                          className="tl-btn tl-red"
+                          aria-label={locale === 'es' ? 'Salir de pantalla completa' : 'Exit fullscreen'}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setIsFullscreen(false);
+                          }}
+                        />
+                        <button
+                          type="button"
+                          className="tl-btn tl-yellow"
+                          aria-label={locale === 'es' ? 'Minimizar' : 'Minimize'}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setIsFullscreen(false);
+                          }}
+                        />
+                        <button
+                          type="button"
+                          className="tl-btn tl-green"
+                          aria-label={locale === 'es' ? 'Alternar pantalla completa' : 'Toggle fullscreen'}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (isCenter) setIsFullscreen((v) => !v);
+                          }}
+                        />
                       </span>
 
                       <span className="screen-url-pill">{urlBarText}</span>
 
                       {isCenter && (
-                        <div style={{ display: 'inline-flex', gap: 4 }}>
+                        <div style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
+                          {isExpandedNow && project.liveUrl && (
+                            <a
+                              href={project.liveUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="btn btn-ghost btn-sm"
+                              style={{ minHeight: 24, padding: '0 8px', fontSize: '0.7rem' }}
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <ExternalLink size={11} />
+                              {locale === 'es' ? 'Nueva pestaña' : 'New tab'}
+                            </a>
+                          )}
                           <button
                             type="button"
-                            className={`btn btn-sm ${scrollLockedInScreen ? 'btn-primary' : 'btn-ghost'}`}
-                            style={{ minHeight: 24, padding: '0 8px', fontSize: '0.68rem' }}
+                            className={`btn btn-sm ${isExpandedNow ? 'btn-primary' : 'btn-ghost'}`}
+                            style={{ minHeight: 24, padding: '0 10px', fontSize: '0.7rem' }}
                             onClick={(e) => {
                               e.stopPropagation();
-                              setScrollLockedInScreen((v) => !v);
+                              setIsFullscreen((v) => !v);
                             }}
                           >
-                            {scrollLockedInScreen ? <Unlock size={11} /> : <Lock size={11} />}
-                            {scrollLockedInScreen
+                            {isExpandedNow ? <Minimize2 size={11} /> : <Maximize2 size={11} />}
+                            {isExpandedNow
                               ? locale === 'es'
-                                ? 'Soltar'
-                                : 'Release'
+                                ? 'Volver a PC 3D (Esc)'
+                                : 'Exit Fullscreen (Esc)'
                               : locale === 'es'
-                                ? 'Interactuar'
-                                : 'Interact'}
+                                ? 'Usar en Fullscreen'
+                                : 'Use Fullscreen'}
                           </button>
-                          <button
-                            type="button"
-                            className="btn btn-ghost btn-sm"
-                            style={{ minHeight: 24, padding: '0 8px', fontSize: '0.68rem' }}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onExpandLiveLab(project);
-                            }}
-                            aria-label="Expandir Live Lab"
-                          >
-                            <Maximize2 size={11} />
-                          </button>
+                          {!isExpandedNow && (
+                            <button
+                              type="button"
+                              className="btn btn-ghost btn-sm"
+                              style={{ minHeight: 24, padding: '0 8px', fontSize: '0.68rem' }}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onExpandLiveLab(project);
+                              }}
+                              title={locale === 'es' ? 'Ver arquitectura y rol' : 'View architecture & role'}
+                            >
+                              {locale === 'es' ? 'Ficha' : 'Info'}
+                            </button>
+                          )}
                         </div>
                       )}
                     </div>
 
                     {isLiveMounted ? (
-                      <div
-                        className="screen-body-live"
-                        onClick={() => {
-                          if (!scrollLockedInScreen) setScrollLockedInScreen(true);
-                        }}
-                      >
-                        {renderLiveScreenContent(project)}
+                      <div className="screen-body-live">
+                        {!isExpandedNow && (
+                          <div
+                            className="screen-interact-overlay"
+                            role="button"
+                            tabIndex={0}
+                            aria-label={
+                              locale === 'es'
+                                ? `Ampliar ${project.title} en pantalla completa`
+                                : `Expand ${project.title} to fullscreen`
+                            }
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setIsFullscreen(true);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                setIsFullscreen(true);
+                              }
+                            }}
+                          >
+                            <span className="screen-zoom-badge">
+                              <Maximize2 size={12} style={{ color: 'var(--accent-blue)' }} />
+                              {locale === 'es' ? 'Clic para usar en pantalla completa' : 'Click to use fullscreen'}
+                            </span>
+                          </div>
+                        )}
+                        {renderLiveScreenContent(project, isExpandedNow)}
                       </div>
                     ) : (
                       <div className="screen-body-preview">
@@ -310,11 +403,11 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
                         <div style={{ marginTop: 'auto', fontSize: '0.78rem', color: 'var(--accent-blue)', fontWeight: 600 }}>
                           {isCenter
                             ? locale === 'es'
-                              ? 'Iniciando entorno interactivo en vivo...'
-                              : 'Booting live interactive UI...'
+                              ? 'Cargando interfaz real...'
+                              : 'Loading live interface...'
                             : locale === 'es'
-                              ? 'Clic o girá la ruedita para abrir esta PC'
-                              : 'Click or scroll wheel to focus this PC'}
+                              ? 'Clic o girá la ruedita para centrar esta PC'
+                              : 'Click or scroll wheel to center this PC'}
                         </div>
                       </div>
                     )}
@@ -374,7 +467,7 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
                   aria-label={p.title}
                   className={`dock-dot ${i === safeIndex ? 'active' : ''}`}
                   onClick={() => {
-                    setScrollLockedInScreen(false);
+                    setIsFullscreen(false);
                     setActiveIndex(i);
                   }}
                 />

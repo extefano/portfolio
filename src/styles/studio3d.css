@@ -81,6 +81,111 @@ html[data-theme='dark'] .wheel-hint-pill {
   filter: brightness(1.04);
 }
 
+/* Seamless In-Place Fullscreen Mac/PC Zoom (zero route change, zero iframe reload) */
+.stage-3d-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  animation: fadeInBackdrop 260ms ease forwards;
+}
+
+@keyframes fadeInBackdrop {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.stage-3d-slot.is-fullscreen {
+  position: fixed !important;
+  inset: 16px !important;
+  width: calc(100vw - 32px) !important;
+  height: calc(100vh - 32px) !important;
+  max-width: none !important;
+  transform: none !important;
+  opacity: 1 !important;
+  z-index: 95 !important;
+  display: flex;
+  flex-direction: column;
+  transition:
+    inset 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stage-3d-slot.is-fullscreen .bezel-frame {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 20px;
+}
+
+.stage-3d-slot.is-fullscreen .device-screen-glass {
+  flex: 1;
+  height: 100% !important;
+  border-radius: 12px;
+}
+
+.stage-3d-slot.is-fullscreen .stand-neck,
+.stage-3d-slot.is-fullscreen .stand-foot,
+.stage-3d-slot.is-fullscreen .macbook-base,
+.stage-3d-slot.is-fullscreen .pro-stand,
+.stage-3d-slot.is-fullscreen .pro-base,
+.stage-3d-slot.is-fullscreen .device-floor-shadow {
+  display: none;
+}
+
+.tl-btn {
+  width: 11px;
+  height: 11px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: inline-block;
+  transition: transform 150ms ease, filter 150ms ease;
+}
+
+.tl-btn:hover {
+  transform: scale(1.18);
+  filter: brightness(1.08);
+}
+
+.screen-interact-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: transparent;
+  cursor: zoom-in;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 12px;
+  transition: background 200ms ease;
+}
+
+.screen-interact-overlay:hover {
+  background: rgba(0, 113, 227, 0.05);
+}
+
+.screen-zoom-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-material);
+  backdrop-filter: saturate(180%) blur(16px);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
+}
+
 /* Soft ambient studio floor reflection */
 .device-floor-shadow {
   width: 72%;
