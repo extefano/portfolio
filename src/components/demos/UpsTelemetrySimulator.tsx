@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { AlertTriangle, BatteryCharging, Power, ShieldCheck, Zap } from 'lucide-react';
 import type { Locale } from '@/data/types';
+import { BackendFlowDiagram } from './BackendFlowDiagram';
 
 interface UpsTelemetrySimulatorProps {
   locale: Locale;
@@ -58,6 +59,79 @@ export function UpsTelemetrySimulator({ locale }: UpsTelemetrySimulatorProps) {
 
   return (
     <div style={{ display: 'grid', gap: 18 }}>
+      <BackendFlowDiagram
+        locale={locale}
+        titleEs="Flujo Infraestructura · Monitoreo SNMP y Alertas Críticas"
+        titleEn="Infra Flow · SNMP Polling & Critical Alerting"
+        subtitleEs="Sincronizado con el simulador: alterná corte eléctrico para ver cómo dispara el pipeline de alertas."
+        subtitleEn="Synced with the simulator below: toggle a power outage to watch the critical alert pipeline trigger."
+        normalLabelEs="Red Estable (ONLINE)"
+        normalLabelEn="Grid Stable (ONLINE)"
+        failureLabelEs="Corte Eléctrico (Batería)"
+        failureLabelEn="Grid Outage (Battery)"
+        returnLabelNormalEs="← Telemetría guardada · Estado OK (sin alertas)"
+        returnLabelNormalEn="← Telemetry logged · Status OK (no alerts)"
+        returnLabelFailureEs="← ALERTA PUSH Telegram enviada a guardia DataCenter (0 ms)"
+        returnLabelFailureEn="← CRITICAL Telegram Alert pushed to DataCenter on-call"
+        controlledScenario={mode === 'ONLINE' ? 'normal' : 'failure'}
+        onScenarioChange={(next) => {
+          if ((next === 'failure' && mode === 'ONLINE') || (next === 'normal' && mode === 'ON_BATTERY')) {
+            togglePowerOutage();
+          }
+        }}
+        nodes={[
+          {
+            id: 'ups-hw',
+            badge: 'HW 10kVA',
+            label: 'Smart-UPS SRT',
+            sublabel: 'SNMP Agent v2c',
+            roleEs: 'Expone tensión de entrada/salida, carga kVA y estado del banco de baterías.',
+            roleEn: 'Exposes input/output voltage, kVA load, and battery bank telemetry.',
+            protocol: 'SNMP UDP/161',
+            normalPayload: 'OID .318.1.1.1.4.1.1.0 = 2 (onLine) · Vin=221.4V · Batt=100%',
+            failurePayload: 'OID .318.1.1.1.4.1.1.0 = 3 (onBattery) · Vin=0.0V · Runtime=38m',
+          },
+          {
+            id: 'ups-poller',
+            badge: 'DAEMON',
+            label: 'Bot-UPS Python',
+            sublabel: 'Async Polling Loop',
+            roleEs: 'Consulta los OIDs cada 5s con reintentos y tolerancia a timeouts de red.',
+            roleEn: 'Polls OIDs every 5s with retry backoff and network timeout handling.',
+            protocol: 'Python + pysnmp',
+            normalPayload: 'poll_cycle(5s): status=ONLINE · load=6.4kVA · temp=26.8C',
+            failurePayload: 'poll_cycle(5s): STATE_TRANSITION ONLINE -> ON_BATTERY (CRITICAL)',
+          },
+          {
+            id: 'ups-rules',
+            badge: 'ENGINE',
+            label: 'Motor Umbrales',
+            sublabel: 'Dedupe & Severity',
+            roleEs: 'Evalúa transiciones de estado para evitar spam y escalar incidentes reales.',
+            roleEn: 'Evaluates state transitions to prevent alert fatigue and escalate real faults.',
+            protocol: 'State Machine',
+            normalPayload: 'rule_eval: voltage_ok=true · cooldown=idle · notify=false',
+            failurePayload: 'rule_eval: grid_loss=true · severity=P1 · dispatch_now=true',
+          },
+          {
+            id: 'ups-notif',
+            badge: 'ALERT',
+            label: 'Telegram + Logs',
+            sublabel: 'Guardia 24/7',
+            roleEs: 'Envía alerta inmediata con autonomía restante y registra historial auditable.',
+            roleEn: 'Sends instant alert with remaining runtime and writes audit logs.',
+            protocol: 'Bot API HTTPS',
+            normalPayload: 'append_log("ups_metrics.jsonl") -> 200 OK (silent heartbeat)',
+            failurePayload: 'POST /sendMessage -> "ALERTA UPS SRT10K: Corte de red · 38 min restantes"',
+          },
+        ]}
+        edges={[
+          { normalLabel: 'SNMP GET', failureLabel: 'TRAP / 0.0V' },
+          { normalLabel: 'metrics{}', failureLabel: 'P1_EVENT' },
+          { normalLabel: 'log_only', failureLabel: 'PUSH_ALERT' },
+        ]}
+      />
+
       <div
         style={{
           display: 'flex',

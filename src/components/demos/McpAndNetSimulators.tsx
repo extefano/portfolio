@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { Locale } from '@/data/types';
+import { BackendFlowDiagram } from './BackendFlowDiagram';
 
 const MCP_TOOLS = [
   {
@@ -27,6 +28,73 @@ export function McpInspectorSimulator({ locale }: { locale: Locale }) {
 
   return (
     <div style={{ display: 'grid', gap: 14 }}>
+      <BackendFlowDiagram
+        locale={locale}
+        titleEs="Flujo MCP · Puente IA ↔ Motores Estadísticos (InfoStat / Jamovi)"
+        titleEn="MCP Flow · AI Agent ↔ Statistical Engines (InfoStat / Jamovi)"
+        subtitleEs="Permite que Claude ejecute análisis científicos reales con validación de rutas y resultados estructurados."
+        subtitleEn="Enables Claude to run real statistical analyses with sandboxed paths and typed JSON responses."
+        normalLabelEs="Consulta ANOVA OK"
+        normalLabelEn="ANOVA Query OK"
+        failureLabelEs="Path Traversal / Error"
+        failureLabelEn="Path Guard / Error"
+        returnLabelNormalEs="← JSON-RPC Result: f_value=14.82, p=0.0003 (tipado)"
+        returnLabelNormalEn="← JSON-RPC Result: f_value=14.82, p=0.0003 (typed)"
+        returnLabelFailureEs="← JSON-RPC Error -32602: Ruta fuera de sandbox bloqueada"
+        returnLabelFailureEn="← JSON-RPC Error -32602: Out-of-sandbox path blocked"
+        nodes={[
+          {
+            id: 'mcp-client',
+            badge: 'AGENT',
+            label: 'Claude / IDE',
+            sublabel: 'MCP Host Client',
+            roleEs: 'Traduce una pregunta científica en lenguaje natural a una llamada de herramienta MCP.',
+            roleEn: 'Translates natural-language research prompts into structured MCP tool calls.',
+            protocol: 'JSON-RPC 2.0',
+            normalPayload: 'tools/call -> {"name":"results_get_last","arguments":{"analysis":"anova_dca"}}',
+            failurePayload: 'tools/call -> {"name":"data_load","arguments":{"path":"../../etc/passwd"}}',
+          },
+          {
+            id: 'mcp-server',
+            badge: 'SERVER',
+            label: 'MCP Server',
+            sublabel: 'Python / stdio',
+            roleEs: 'Valida esquemas, restringe acceso al directorio sandbox y orquesta la ejecución.',
+            roleEn: 'Validates schemas, enforces directory sandboxing, and orchestrates execution.',
+            protocol: 'stdio · Schema Guard',
+            normalPayload: 'validate_schema(OK) · resolve_sandbox_path("ensayo_rendimiento.csv") -> SAFE',
+            failurePayload: 'SECURITY_BLOCK: Path escapes WORKSPACE_ROOT -> abort before spawning engine',
+          },
+          {
+            id: 'mcp-engine',
+            badge: 'ENGINE',
+            label: 'InfoStat / R 4.4',
+            sublabel: 'Docker Runtime',
+            roleEs: 'Ejecuta ANOVA, Shapiro-Wilk o descriptivos de Jamovi sin intervención manual.',
+            roleEn: 'Executes ANOVA, Shapiro-Wilk, or Jamovi descriptives headlessly.',
+            protocol: 'Docker + R / IPC',
+            normalPayload: 'jmv::anova(data, dep="rendimiento_kg", factors="tratamiento") -> converged',
+            failurePayload: 'SKIPPED (Engine protected — never invoked on invalid/unsafe request)',
+          },
+          {
+            id: 'mcp-parser',
+            badge: 'OUTPUT',
+            label: 'Parser Tipado',
+            sublabel: 'Structured JSON',
+            roleEs: 'Convierte tablas estadísticas crudas en JSON limpio listo para razonamiento IA.',
+            roleEn: 'Transforms raw statistical output into clean JSON ready for AI reasoning.',
+            protocol: 'Typed Contract',
+            normalPayload: '{"ok":true,"f_value":14.82,"p_value":0.0003,"significant":true}',
+            failurePayload: '{"ok":false,"code":-32602,"error":"Invalid sandbox path"}',
+          },
+        ]}
+        edges={[
+          { normalLabel: 'tools/call', failureLabel: 'bad_path' },
+          { normalLabel: 'exec_job', failureLabel: 'blocked' },
+          { normalLabel: 'raw_stats', failureLabel: 'err_code' },
+        ]}
+      />
+
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {MCP_TOOLS.map((tool, i) => (
           <button
@@ -68,6 +136,75 @@ export function NetScannerSimulator({ locale }: { locale: Locale }) {
 
   return (
     <div style={{ display: 'grid', gap: 14 }}>
+      <BackendFlowDiagram
+        locale={locale}
+        titleEs="Flujo Infraestructura · Descubrimiento de Red y Auditoría Firmware"
+        titleEn="Infra Flow · Network Discovery & Firmware Audit"
+        subtitleEs="Escanea subredes en paralelo, identifica fabricantes y cruza versiones contra el repositorio local de firmware."
+        subtitleEn="Scans subnets in parallel, fingerprints vendors, and cross-checks versions against the local firmware catalog."
+        normalLabelEs="Subred Completa (4 hosts)"
+        normalLabelEn="Full Subnet (4 hosts)"
+        failureLabelEs="Firmware Pendiente (2 CVE)"
+        failureLabelEn="Outdated Firmware (2)"
+        returnLabelNormalEs="← Inventario CSV/JSON actualizado · 4 activos clasificados"
+        returnLabelNormalEn="← CSV/JSON Inventory updated · 4 assets classified"
+        returnLabelFailureEs="← Alerta de Auditoría: 2 equipos con firmware desactualizado"
+        returnLabelFailureEn="← Audit Alert: 2 devices flagged for firmware update"
+        controlledScenario={onlyOutdated ? 'failure' : 'normal'}
+        onScenarioChange={(next) => setOnlyOutdated(next === 'failure')}
+        nodes={[
+          {
+            id: 'net-cli',
+            badge: 'CLI',
+            label: 'Net-Scanner.ps1',
+            sublabel: 'PowerShell Jobs',
+            roleEs: 'Lanza barrido paralelo ICMP/ARP sobre la subred objetivo sin saturar el enlace.',
+            roleEn: 'Launches parallel ICMP/ARP sweep across the target subnet safely.',
+            protocol: 'PowerShell 7',
+            normalPayload: '.\\Net-Scanner.ps1 -Subnet 10.20.0.0/24 -AuditFirmware',
+            failurePayload: '.\\Net-Scanner.ps1 -Subnet 10.20.0.0/24 -OnlyOutdated -FailOnCVE',
+          },
+          {
+            id: 'net-probe',
+            badge: 'PROBE',
+            label: 'Fingerprint',
+            sublabel: 'MAC OUI + SNMP',
+            roleEs: 'Detecta fabricante (Fortinet, MikroTik, Hikvision, Dahua) y lee versión activa.',
+            roleEn: 'Fingerprints vendor (Fortinet, MikroTik, Hikvision, Dahua) and active firmware.',
+            protocol: 'ARP / SNMP / HTTP',
+            normalPayload: '4 active hosts discovered · 4/4 vendor + firmware headers resolved',
+            failurePayload: 'CAM-PERIM-04 (Hikvision v5.5.82) · NVR-BLDG-01 (Dahua v4.002.0)',
+          },
+          {
+            id: 'net-repo',
+            badge: 'MATCH',
+            label: 'Firmware Repo',
+            sublabel: 'Baseline Catalog',
+            roleEs: 'Compara cada equipo contra la matriz aprobada de versiones seguras.',
+            roleEn: 'Compares each host against the approved baseline firmware catalog.',
+            protocol: 'Local Manifest',
+            normalPayload: 'EDGE-FW-01 v7.4.5 == baseline · CORE-SW-02 v7.15.3 == baseline',
+            failurePayload: 'DIFF: v5.5.82 < v5.7.15 (UPDATE_AVAILABLE) · v4.002.0 < v4.003.1',
+          },
+          {
+            id: 'net-out',
+            badge: 'REPORT',
+            label: 'Inventario + Alert',
+            sublabel: 'CSV / Audit Diff',
+            roleEs: 'Exporta tabla auditable y marca exactamente qué equipos requieren ventana de parcheo.',
+            roleEn: 'Exports auditable inventory and flags exact devices needing maintenance.',
+            protocol: 'CSV / JSON',
+            normalPayload: 'Exported inventory_2026.csv (4 hosts, 0 critical drift)',
+            failurePayload: 'Flagged 2 hosts for patching: CAM-PERIM-04, NVR-BLDG-01',
+          },
+        ]}
+        edges={[
+          { normalLabel: 'ICMP/ARP', failureLabel: 'audit_scan' },
+          { normalLabel: 'hosts[]', failureLabel: 'drift[]' },
+          { normalLabel: 'report', failureLabel: 'flag_2' },
+        ]}
+      />
+
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
         <span className="mono" style={{ fontSize: '0.8rem', color: 'var(--ink-secondary)' }}>
           PS&gt; .\Net-Scanner.ps1 -Subnet 10.20.0.0/24 -AuditFirmware (datos sintéticos)
@@ -127,6 +264,73 @@ export function SddHarnessSimulator({ locale }: { locale: Locale }) {
 
   return (
     <div style={{ display: 'grid', gap: 14 }}>
+      <BackendFlowDiagram
+        locale={locale}
+        titleEs="Flujo Agentic · Spec-Driven Development & Harness Engineering"
+        titleEn="Agentic Flow · Spec-Driven Development & Harness Engineering"
+        subtitleEs="Cómo controlo a Claude Code con especificaciones previas, tests deterministas y ahorro de tokens (RTK)."
+        subtitleEn="How I steer Claude Code with upfront specs, deterministic tests, and RTK token compression."
+        normalLabelEs="Iteración Verde (8 Gates)"
+        normalLabelEn="Green Run (8 Gates)"
+        failureLabelEs="Test Rojo → Auto-Fix Loop"
+        failureLabelEn="Red Test → Auto-Fix Loop"
+        returnLabelNormalEs="← Quality Gates 8/8 PASS · PR lista para revisión humana"
+        returnLabelNormalEn="← Quality Gates 8/8 PASS · PR ready for human review"
+        returnLabelFailureEs="← Test fallido resumido por RTK (-68% tokens) → Re-intento automático"
+        returnLabelFailureEn="← Failed test compressed by RTK (-68% tokens) → Auto-retry loop"
+        nodes={[
+          {
+            id: 'sdd-spec',
+            badge: '1. SPEC',
+            label: 'Spec Markdown',
+            sublabel: 'Contrato previo',
+            roleEs: 'Documenta reglas de negocio y casos borde antes de generar una sola línea de código.',
+            roleEn: 'Documents business rules and edge cases before generating a single line of code.',
+            protocol: 'specs/*.md',
+            normalPayload: 'AC-01: Empate en puntos se resuelve por diferencia de gol + fair-play',
+            failurePayload: 'AC-01 violation detected: tie-breaker ignored head-to-head rule',
+          },
+          {
+            id: 'sdd-tdd',
+            badge: '2. TDD',
+            label: 'Tests Contrato',
+            sublabel: 'Vitest + Playwright',
+            roleEs: 'Convierte cada criterio de aceptación en una prueba ejecutable que valida al agente.',
+            roleEn: 'Turns each acceptance criterion into an executable check that constrains the agent.',
+            protocol: 'TDD Red → Green',
+            normalPayload: 'vitest run: 24/24 passed · playwright e2e: 6/6 passed',
+            failurePayload: 'FAIL tests/standings.test.ts: expected Team A (#1), received Team B',
+          },
+          {
+            id: 'sdd-rtk',
+            badge: '3. RTK',
+            label: 'Claude + RTK',
+            sublabel: '-68% tokens',
+            roleEs: 'Filtra ruido de logs de build/test para que Claude itere rápido y preciso.',
+            roleEn: 'Compresses repetitive build/test logs so Claude iterates fast with low token cost.',
+            protocol: 'Claude Code CLI',
+            normalPayload: 'rtk test -> compact summary (420 tokens vs 1,350 raw) · 0 retries needed',
+            failurePayload: 'rtk diff -> sends only failing assertion + stack line -> patch applied',
+          },
+          {
+            id: 'sdd-gate',
+            badge: '4. GATE',
+            label: 'Quality Gates',
+            sublabel: 'TS + Lint + Build',
+            roleEs: 'Verifica tipos estrictos, lint, cobertura y build antes de entregar el cambio.',
+            roleEn: 'Verifies strict types, linting, coverage, and build before shipping.',
+            protocol: 'CI Verification',
+            normalPayload: 'tsc --noEmit (OK) · eslint (OK) · next build (OK) -> READY',
+            failurePayload: 'Gate blocked until test turns GREEN -> loops back to Claude + RTK',
+          },
+        ]}
+        edges={[
+          { normalLabel: 'criteria', failureLabel: 'criteria' },
+          { normalLabel: 'test_spec', failureLabel: 'fail_log' },
+          { normalLabel: 'patch_ok', failureLabel: 'recheck' },
+        ]}
+      />
+
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {SDD_STEPS.map((s, i) => (
           <button
