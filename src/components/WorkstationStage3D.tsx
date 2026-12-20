@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -23,33 +23,59 @@ interface WorkstationStage3DProps {
   onExpandLiveLab: (project: ProjectRecord) => void;
 }
 
-export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: WorkstationStage3DProps) {
+export const WorkstationStage3D = memo(function WorkstationStage3D({
+  projects,
+  locale,
+  onExpandLiveLab,
+}: WorkstationStage3DProps) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [settledProjectId, setSettledProjectId] = useState<string | null>(projects[0]?.id ?? null);
+  const [isInView, setIsInView] = useState(false);
+  const [settledProjectId, setSettledProjectId] = useState<string | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [tilt, setTilt] = useState<{ rx: number; ry: number }>({ rx: 0, ry: 0 });
   const stageRef = useRef<HTMLDivElement | null>(null);
   const lastWheelTsRef = useRef<number>(0);
+  const rafTiltRef = useRef<number | null>(null);
+
+  // Lazy-boot live iframe only when #studio-3d approaches viewport (protects initial Hero LCP)
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setIsInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setIsInView(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '200px 0px' },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   // Reset index when focus lens / filters reorder the project list
   useEffect(() => {
     setActiveIndex(0);
     setIsFullscreen(false);
-    setSettledProjectId(projects[0]?.id ?? null);
-  }, [projects]);
+    setSettledProjectId(isInView ? (projects[0]?.id ?? null) : null);
+  }, [projects, isInView]);
 
   const safeIndex = Math.min(activeIndex, Math.max(projects.length - 1, 0));
   const activeProject = projects[safeIndex] ?? null;
 
-  // Automatically boot the live running UI inside the centered 3D PC after 350ms settle
+  // Automatically boot the live running UI inside the centered 3D PC after 320ms settle
   useEffect(() => {
-    if (!activeProject) return;
+    if (!isInView || !activeProject) return;
     if (settledProjectId === activeProject.id) return;
     const timer = window.setTimeout(() => {
       setSettledProjectId(activeProject.id);
-    }, 350);
+    }, 320);
     return () => window.clearTimeout(timer);
-  }, [activeProject, settledProjectId]);
+  }, [activeProject, settledProjectId, isInView]);
 
   // Lock background body scroll and listen for Esc while in seamless fullscreen mode
   useEffect(() => {
@@ -66,6 +92,13 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isFullscreen]);
+
+  // Cleanup pending rAF on unmount
+  useEffect(() => {
+    return () => {
+      if (rafTiltRef.current !== null) window.cancelAnimationFrame(rafTiltRef.current);
+    };
+  }, []);
 
   const stepBy = useCallback(
     (delta: number) => {
@@ -94,7 +127,7 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
       e.preventDefault();
 
       const now = Date.now();
-      if (now - lastWheelTsRef.current < 280) return;
+      if (now - lastWheelTsRef.current < 260) return;
       lastWheelTsRef.current = now;
 
       stepBy(direction);
@@ -104,23 +137,32 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
     return () => el.removeEventListener('wheel', handleWheel);
   }, [projects.length, isFullscreen, safeIndex, stepBy]);
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (isFullscreen) {
-      if (tilt.rx !== 0 || tilt.ry !== 0) setTilt({ rx: 0, ry: 0 });
-      return;
-    }
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({
-      rx: Number((-ny * 5).toFixed(2)),
-      ry: Number((nx * 6).toFixed(2)),
-    });
-  };
+  // rAF-throttled subtle 3D tilt (zero main-thread jank / optimal INP)
+  const handleMouseMove = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      if (isFullscreen) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      if (rafTiltRef.current !== null) return;
+      rafTiltRef.current = window.requestAnimationFrame(() => {
+        rafTiltRef.current = null;
+        setTilt({
+          rx: Number((-ny * 4.5).toFixed(2)),
+          ry: Number((nx * 5.5).toFixed(2)),
+        });
+      });
+    },
+    [isFullscreen],
+  );
 
-  const handleMouseLeave = () => {
+  const handleMouseLeave = useCallback(() => {
+    if (rafTiltRef.current !== null) {
+      window.cancelAnimationFrame(rafTiltRef.current);
+      rafTiltRef.current = null;
+    }
     setTilt({ rx: 0, ry: 0 });
-  };
+  }, []);
 
   if (!activeProject) return null;
   const activeHardware = getProjectHardware(activeProject);
@@ -132,6 +174,7 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
           src={project.demoMode.route}
           title={project.title}
           className="screen-live-iframe"
+          loading="lazy"
         />
       );
     }
@@ -141,6 +184,7 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
           src={project.demoMode.url}
           title={project.title}
           className="screen-live-iframe"
+          loading="lazy"
         />
       );
     }
@@ -166,7 +210,11 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
   };
 
   return (
-    <section id="studio-3d" className="studio-section" aria-label="3D Workstation Showcase">
+    <section
+      id="studio-3d"
+      className={`studio-section ${isFullscreen ? 'is-stage-fullscreen' : ''}`}
+      aria-label="3D Workstation Showcase"
+    >
       {isFullscreen && (
         <div
           className="stage-3d-backdrop"
@@ -202,7 +250,7 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
       {/* 3D Cover-Flow Viewport */}
       <div
         ref={stageRef}
-        className="stage-3d-viewport"
+        className={`stage-3d-viewport ${isFullscreen ? 'is-stage-fullscreen' : ''}`}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         tabIndex={0}
@@ -213,12 +261,14 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
         }}
         aria-roledescription="carousel"
       >
-        <div className="stage-3d-track">
+        <div className={`stage-3d-track ${isFullscreen ? 'is-stage-fullscreen' : ''}`}>
           {projects.map((project, idx) => {
             const offset = idx - safeIndex;
             if (Math.abs(offset) > 2) return null;
 
             const isCenter = offset === 0;
+            if (isFullscreen && !isCenter) return null;
+
             const isExpandedNow = isCenter && isFullscreen;
             const isLiveMounted = isCenter && settledProjectId === project.id;
             const hw = getProjectHardware(project);
@@ -489,4 +539,4 @@ export function WorkstationStage3D({ projects, locale, onExpandLiveLab }: Workst
       </div>
     </section>
   );
-}
+});

@@ -7,6 +7,7 @@
 html {
   scroll-behavior: smooth;
   color-scheme: light;
+  overflow-x: clip;
 }
 
 html[data-theme='dark'] {
@@ -20,6 +21,7 @@ body {
   color: var(--ink-primary);
   line-height: 1.5;
   letter-spacing: -0.011em;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -254,10 +256,12 @@ select:focus-visible {
   box-shadow: var(--shadow-thumb);
 }
 
-/* Generous Spatial Hierarchy (HIG Breathing Room) */
+/* Generous Spatial Hierarchy (HIG Breathing Room + content-visibility perf) */
 .section {
   padding: 80px 0;
   border-bottom: 1px solid var(--border-subtle);
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 720px;
 }
 
 .section-header {

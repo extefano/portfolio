@@ -81,20 +81,45 @@ html[data-theme='dark'] .wheel-hint-pill {
   filter: brightness(1.04);
 }
 
-/* Seamless In-Place Fullscreen Mac/PC Zoom (zero route change, zero iframe reload) */
+/* Release 3D containing-block & stacking-context traps when a PC is zoomed fullscreen */
+.studio-section.is-stage-fullscreen {
+  overflow: visible;
+}
+
+.stage-3d-viewport.is-stage-fullscreen {
+  perspective: none;
+}
+
+.stage-3d-track.is-stage-fullscreen {
+  transform-style: flat;
+  transform: none;
+}
+
+/* Seamless In-Place Fullscreen Mac/PC Zoom (true viewport fixed, zero route change, zero iframe reload) */
 .stage-3d-backdrop {
   position: fixed;
   inset: 0;
   z-index: 90;
-  background: rgba(0, 0, 0, 0.52);
+  background: rgba(0, 0, 0, 0.56);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  animation: fadeInBackdrop 260ms ease forwards;
+  animation: fadeInBackdrop 220ms ease forwards;
 }
 
 @keyframes fadeInBackdrop {
   from { opacity: 0; }
   to { opacity: 1; }
+}
+
+@keyframes zoomToFullscreen {
+  from {
+    opacity: 0.78;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .stage-3d-slot.is-fullscreen {
@@ -108,11 +133,7 @@ html[data-theme='dark'] .wheel-hint-pill {
   z-index: 95 !important;
   display: flex;
   flex-direction: column;
-  transition:
-    inset 380ms cubic-bezier(0.22, 1, 0.36, 1),
-    width 380ms cubic-bezier(0.22, 1, 0.36, 1),
-    height 380ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: zoomToFullscreen 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .stage-3d-slot.is-fullscreen .bezel-frame {
