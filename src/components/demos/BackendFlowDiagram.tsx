@@ -92,8 +92,8 @@ export function BackendFlowDiagram({
     return () => window.clearInterval(timer);
   }, [playing]);
 
-  const accentStroke = isFailure ? '#dc2626' : '#0071e3';
-  const accentSoft = isFailure ? 'rgba(220, 38, 38, 0.10)' : 'rgba(0, 113, 227, 0.10)';
+  const accentStroke = isFailure ? '#dc2626' : '#059669';
+  const accentSoft = isFailure ? 'rgba(220, 38, 38, 0.10)' : 'rgba(16, 185, 129, 0.11)';
   const selectedNode = nodes[selectedIdx] ?? nodes[0];
   const returnLabel = isFailure
     ? locale === 'es'
@@ -382,12 +382,12 @@ export function BackendFlowDiagram({
           padding: '10px 12px',
           borderRadius: 'var(--radius-sm)',
           background: accentSoft,
-          border: `1px solid ${isFailure ? 'rgba(220, 38, 38, 0.25)' : 'rgba(0, 113, 227, 0.22)'}`,
+          border: `1px solid ${isFailure ? 'rgba(220, 38, 38, 0.25)' : 'rgba(16, 185, 129, 0.26)'}`,
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <span className="tag tag-blue" style={{ fontSize: '0.72rem' }}>
+            <span className="tag tag-emerald" style={{ fontSize: '0.72rem' }}>
               {selectedNode.badge} · {selectedNode.label}
             </span>
             <span style={{ fontSize: '0.8rem', color: 'var(--ink-primary)', fontWeight: 500 }}>

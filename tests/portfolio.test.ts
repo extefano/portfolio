@@ -206,3 +206,18 @@ test('custom cursor helpers resolve all 4 minimalist states and compute bounded 
   assert.equal(tilt.ry, 0);
 });
 
+test('CI/CD terminal console exposes 8 verified quality gates and flagship cards map across 3 category accents', async () => {
+  const { QUALITY_GATES } = await import('../src/data/profile');
+  const { getProjectAccentKind } = await import('../src/components/ProjectCardDiagram');
+
+  assert.equal(QUALITY_GATES.length, 8);
+  for (const gate of QUALITY_GATES) {
+    assert.ok(gate.name.length > 3);
+    assert.ok(gate.command.length > 3);
+    assert.ok(gate.purpose.es.length > 10 && gate.purpose.en.length > 10);
+    assert.ok(gate.scope && gate.scope.es.length > 3 && gate.scope.en.length > 3);
+  }
+
+  const accents = new Set(PROJECTS.map((p) => getProjectAccentKind(p)));
+  assert.deepEqual(Array.from(accents).sort(), ['ai', 'cloud', 'fintech']);
+});

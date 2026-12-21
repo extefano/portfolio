@@ -92,6 +92,8 @@ export interface LinkedInPreview {
 export interface QualityGate {
   id: string;
   name: string;
+  scope?: LocalizedText;
+  badge?: 'PASS' | 'VERIFIED';
   command: string;
   purpose: LocalizedText;
 }

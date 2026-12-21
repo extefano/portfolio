@@ -288,7 +288,7 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
           </div>
 
           <div className="wheel-hint-pill">
-            <Mouse size={15} style={{ color: 'var(--accent-blue)' }} />
+            <Mouse size={15} style={{ color: 'var(--accent-emerald)' }} />
             <span>
               {locale === 'es'
                 ? 'Flechas, swipe o Shift+rueda para cambiar de PC · Clic para abrir en vivo'
@@ -535,7 +535,7 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
                           }}
                         >
                           <span className="screen-zoom-badge">
-                            <Play size={11} style={{ color: 'var(--accent-blue)', fill: 'var(--accent-blue)' }} />
+                            <Play size={11} style={{ color: 'var(--accent-emerald)', fill: 'var(--accent-emerald)' }} />
                             {locale === 'es' ? 'Abrir en vivo' : 'Launch live'}
                           </span>
                         </div>

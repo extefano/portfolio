@@ -58,10 +58,10 @@ export function ProjectCaseView({ project, caseData, nextCase }: ProjectCaseView
   );
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg-canvas)', color: 'var(--ink-primary)' }}>
-      {/* Header */}
-      <header className="site-header">
-        <div className="container header-inner">
+    <div style={{ minHeight: '100vh', color: 'var(--ink-primary)' }}>
+      {/* Floating Glass Pill Header */}
+      <header className="site-header-float">
+        <div className="site-header-pill">
           <Link href="/#projects" className="btn btn-ghost btn-sm">
             <ArrowLeft size={14} />
             {locale === 'es' ? 'Volver al Portafolio' : 'Back to Portfolio'}
@@ -309,11 +309,11 @@ export function ProjectCaseView({ project, caseData, nextCase }: ProjectCaseView
                 style={{
                   padding: '14px 16px',
                   borderRadius: 'var(--radius-md)',
-                  background: 'var(--bg-subtle)',
+                  background: 'var(--bg-canvas)',
                   border: '1px solid var(--border-subtle)',
                 }}
               >
-                <div style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--accent-blue)' }}>{r.value}</div>
+                <div className="tabular" style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--accent-emerald-ink)' }}>{r.value}</div>
                 <div style={{ fontSize: '0.84rem', fontWeight: 600, marginTop: 2 }}>{r.label[locale]}</div>
                 <div style={{ fontSize: '0.76rem', color: 'var(--ink-muted)', marginTop: 4 }}>{r.source[locale]}</div>
               </div>
