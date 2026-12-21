@@ -278,6 +278,7 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
         <div className="studio-header">
           <div>
             <p className="eyebrow">
+              <span className="live-pulse-dot" aria-hidden="true" />
               {locale === 'es' ? 'Estudio 3D Interactivo · UI/UX Real en Vivo' : 'Interactive 3D Studio · Live Real UI/UX'}
             </p>
             <h2 className="section-title">
