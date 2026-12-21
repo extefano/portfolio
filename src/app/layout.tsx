@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import '@/styles/tokens.css';
 import '@/styles/globals.css';
 import '@/styles/studio3d.css';
+import '@/styles/cursor.css';
+import { CustomCursorSystem } from '@/components/CustomCursorSystem';
 
 const SITE_URL = 'https://estefano-zappa.cloud.run';
 
@@ -76,7 +78,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSON_JSON_LD) }}
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <CustomCursorSystem />
+        {children}
+      </body>
     </html>
   );
 }

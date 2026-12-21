@@ -1064,6 +1064,250 @@ select:focus-visible {
   gap: 7px;
 }
 
+/* About + Experience Layout & LinkedIn Preview Card */
+#experience.section {
+  padding-top: 48px;
+}
+
+.experience-layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.experience-sidebar {
+  position: sticky;
+  top: calc(var(--header-height) + 28px);
+  display: grid;
+  gap: 22px;
+}
+
+.experience-intro .section-title {
+  font-size: clamp(1.5rem, 2.3vw, 1.95rem);
+  line-height: 1.16;
+}
+
+.experience-copy {
+  margin: 12px 0 0;
+  color: var(--ink-secondary);
+  font-size: 0.94rem;
+  line-height: 1.58;
+}
+
+.experience-market-pills {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.experience-content {
+  display: grid;
+  gap: 24px;
+}
+
+.experience-education-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.linkedin-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.linkedin-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+}
+
+.linkedin-card-banner {
+  position: relative;
+  height: 112px;
+  background: linear-gradient(135deg, #0a66c2 0%, #004182 55%, #0f172a 100%);
+  overflow: hidden;
+}
+
+.linkedin-card-banner-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.linkedin-card-banner-fallback {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 12px 14px;
+  background:
+    radial-gradient(circle at 18% 20%, rgba(100, 210, 255, 0.32), transparent 52%),
+    linear-gradient(135deg, #0a66c2 0%, #004182 58%, #091e42 100%);
+}
+
+.linkedin-banner-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+  mask-image: linear-gradient(to bottom left, rgba(0, 0, 0, 0.85), transparent 80%);
+  -webkit-mask-image: linear-gradient(to bottom left, rgba(0, 0, 0, 0.85), transparent 80%);
+}
+
+.linkedin-banner-kicker {
+  position: relative;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(9, 30, 66, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  backdrop-filter: blur(8px);
+}
+
+.linkedin-badge {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: rgba(10, 102, 194, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+}
+
+.linkedin-card-body {
+  padding: 0 20px 20px;
+}
+
+.linkedin-card-avatar-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: -36px;
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.linkedin-card-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 3px solid var(--bg-surface);
+  background: linear-gradient(135deg, #0a66c2 0%, #1d1d1f 100%);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+}
+
+.linkedin-card-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.linkedin-status-pill {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--accent-green);
+  background: var(--accent-green-soft);
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+  line-height: 1.25;
+  text-align: right;
+}
+
+.linkedin-card-identity h3 {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+}
+
+.linkedin-card-headline {
+  margin: 5px 0 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
+.linkedin-card-meta {
+  margin-top: 12px;
+  display: grid;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.linkedin-card-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  line-height: 1.35;
+}
+
+.linkedin-card-meta svg {
+  flex-shrink: 0;
+  color: var(--accent-blue);
+}
+
+.linkedin-card-tags {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.linkedin-card-footer {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.linkedin-card-handle {
+  font-size: 0.71rem;
+  color: var(--ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* ==========================================================================
    Experience Timeline
    ========================================================================== */
@@ -1078,8 +1322,8 @@ select:focus-visible {
   border-radius: var(--radius-lg);
   padding: 24px 26px;
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  gap: 22px;
+  grid-template-columns: 165px minmax(0, 1fr);
+  gap: 20px;
   box-shadow: var(--shadow-sm);
 }
 
@@ -1335,8 +1579,13 @@ select:focus-visible {
   .hero-grid,
   .method-grid,
   .profile-facts-grid,
-  .sim-grid {
+  .sim-grid,
+  .experience-layout {
     grid-template-columns: 1fr;
+  }
+
+  .experience-sidebar {
+    position: static;
   }
 
   .gate-steps {

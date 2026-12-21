@@ -27,6 +27,11 @@ export interface ProjectMetric {
   value: string;
 }
 
+export interface ProjectPreview {
+  light: string;
+  dark?: string;
+}
+
 export interface ProjectRecord {
   id: string;
   slug: string;
@@ -47,6 +52,7 @@ export interface ProjectRecord {
   videoUrl?: string;
   isPrivateRepo?: boolean;
   demoMode: DemoMode;
+  preview: ProjectPreview;
   metrics: ProjectMetric[];
 }
 
@@ -65,6 +71,22 @@ export interface EducationItem {
   degree: LocalizedText;
   period: LocalizedText;
   details: LocalizedText;
+}
+
+export interface LinkedInPreview {
+  url: string;
+  vanity: string;
+  handle: string;
+  fullName: string;
+  headline: LocalizedText;
+  location: LocalizedText;
+  currentRole: LocalizedText;
+  education: LocalizedText;
+  availability: LocalizedText;
+  bannerSrc: string | null;
+  avatarSrc: string | null;
+  bannerLabel: LocalizedText;
+  highlights: Record<Locale, string[]>;
 }
 
 export interface QualityGate {

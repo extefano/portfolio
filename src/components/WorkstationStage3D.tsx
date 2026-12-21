@@ -1,106 +1,159 @@
 'use client';
 
-import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  Loader2,
   Maximize2,
   Minimize2,
   Mouse,
+  Play,
 } from 'lucide-react';
-import type { Locale, ProjectRecord } from '@/data/types';
+import type { Locale, ProjectRecord, ThemeMode } from '@/data/types';
 import { getProjectHardware } from '@/lib/hardware';
-import { ProjectDemo } from './ProjectDemo';
+import { isIframeDemo, ProjectDemo } from './ProjectDemo';
+
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 interface WorkstationStage3DProps {
   projects: ProjectRecord[];
   locale: Locale;
+  theme: ThemeMode;
   onExpandLiveLab: (project: ProjectRecord) => void;
 }
 
 export const WorkstationStage3D = memo(function WorkstationStage3D({
   projects,
   locale,
+  theme,
   onExpandLiveLab,
 }: WorkstationStage3DProps) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isInView, setIsInView] = useState(false);
-  const [settledProjectId, setSettledProjectId] = useState<string | null>(null);
+  const [mountedProjectId, setMountedProjectId] = useState<string | null>(null);
+  const [liveReady, setLiveReady] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const centerSlotRef = useRef<HTMLDivElement | null>(null);
+  const originRectRef = useRef<DOMRect | null>(null);
   const lastWheelTsRef = useRef<number>(0);
   const wheelAccumRef = useRef<number>(0);
   const touchStartXRef = useRef<number | null>(null);
   const rafTiltRef = useRef<number | null>(null);
 
-  const isIframeKind = (kind: ProjectRecord['demoMode']['kind']) =>
-    kind === 'live-iframe' || kind === 'internal-route';
-
-  // Lazy-boot lightweight local React simulators only when #studio-3d approaches viewport
-  useEffect(() => {
-    const el = stageRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      setIsInView(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setIsInView(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: '200px 0px' },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  // Reset index when focus lens / filters reorder the project list
+  // Reset carousel state when filters change the project list
   useEffect(() => {
     setActiveIndex(0);
     setIsFullscreen(false);
-    const first = projects[0];
-    const isReducedMotion =
-      typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const canAutoBootFirst =
-      isInView && !isReducedMotion && first && !isIframeKind(first.demoMode.kind);
-    setSettledProjectId(canAutoBootFirst ? first.id : null);
-  }, [projects, isInView]);
+    setMountedProjectId(null);
+    setLiveReady(false);
+    originRectRef.current = null;
+  }, [projects]);
 
   const safeIndex = Math.min(activeIndex, Math.max(projects.length - 1, 0));
   const activeProject = projects[safeIndex] ?? null;
 
-  // Auto-boot only lightweight React simulators; all iframe apps stay click-to-boot (zero cold-start/network waste)
-  useEffect(() => {
-    if (!isInView || !activeProject) return;
-    if (isIframeKind(activeProject.demoMode.kind)) return;
+  const closeFullscreen = useCallback(() => {
+    setIsFullscreen(false);
+    setMountedProjectId(null);
+    setLiveReady(false);
+    originRectRef.current = null;
+  }, []);
+
+  const openFullscreen = useCallback((project: ProjectRecord) => {
+    if (centerSlotRef.current) {
+      originRectRef.current = centerSlotRef.current.getBoundingClientRect();
+    }
+    setLiveReady(false);
+    setMountedProjectId(project.id);
+    setIsFullscreen(true);
+  }, []);
+
+  // FLIP morph animation: expand directly from the centered 3D PC's exact viewport rect into fullscreen
+  useIsomorphicLayoutEffect(() => {
+    if (!isFullscreen) return;
+    const el = centerSlotRef.current;
+    const fromRect = originRectRef.current;
+    originRectRef.current = null;
+
+    if (!el || !fromRect) return;
     if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return;
     }
-    if (settledProjectId === activeProject.id) return;
-    const timer = window.setTimeout(() => {
-      setSettledProjectId(activeProject.id);
-    }, 320);
-    return () => window.clearTimeout(timer);
-  }, [activeProject, settledProjectId, isInView]);
 
-  // Lock background body scroll and listen for Esc while in seamless fullscreen mode
+    const toRect = el.getBoundingClientRect();
+    if (toRect.width === 0 || toRect.height === 0) return;
+
+    const dx = fromRect.left + fromRect.width / 2 - (toRect.left + toRect.width / 2);
+    const dy = fromRect.top + fromRect.height / 2 - (toRect.top + toRect.height / 2);
+    const sx = Math.max(fromRect.width / toRect.width, 0.2);
+    const sy = Math.max(fromRect.height / toRect.height, 0.2);
+
+    el.style.transition = 'none';
+    el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+    // Force layout flush so the starting transform commits before transitioning
+    void el.offsetWidth;
+
+    let fallbackTimer: number | null = null;
+    const cleanupInline = () => {
+      el.style.transition = '';
+      el.style.transform = '';
+    };
+
+    const rafId = window.requestAnimationFrame(() => {
+      el.style.transition = 'transform 380ms cubic-bezier(0.22, 1, 0.36, 1)';
+      el.style.transform = 'translate3d(0px, 0px, 0px) scale(1, 1)';
+      fallbackTimer = window.setTimeout(cleanupInline, 420);
+    });
+
+    const handleEnd = (ev: TransitionEvent) => {
+      if (ev.target === el && ev.propertyName === 'transform') {
+        cleanupInline();
+      }
+    };
+    el.addEventListener('transitionend', handleEnd);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
+      el.removeEventListener('transitionend', handleEnd);
+      cleanupInline();
+    };
+  }, [isFullscreen]);
+
+  // Smoothly reveal local React simulators right inside the morph, and safety-timeout slow external iframes
+  useEffect(() => {
+    if (!isFullscreen || !mountedProjectId || !activeProject) return;
+    if (activeProject.id !== mountedProjectId) return;
+
+    const isIframe = isIframeDemo(activeProject.demoMode.kind);
+    const timer = window.setTimeout(
+      () => {
+        setLiveReady(true);
+      },
+      isIframe ? 9000 : 180,
+    );
+
+    return () => window.clearTimeout(timer);
+  }, [isFullscreen, mountedProjectId, activeProject]);
+
+  // Lock background body scroll and listen for Esc while in fullscreen mode
   useEffect(() => {
     if (!isFullscreen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsFullscreen(false);
+      if (e.key === 'Escape') closeFullscreen();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isFullscreen]);
+  }, [isFullscreen, closeFullscreen]);
 
   // Cleanup pending rAF on unmount
   useEffect(() => {
@@ -111,10 +164,10 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
 
   const stepBy = useCallback(
     (delta: number) => {
-      setIsFullscreen(false);
+      closeFullscreen();
       setActiveIndex((prev) => Math.min(Math.max(prev + delta, 0), projects.length - 1));
     },
-    [projects.length],
+    [projects.length, closeFullscreen],
   );
 
   // Non-hijacking wheel listener: NEVER blocks vertical page scroll; intercepts horizontal swipes and Shift+wheel
@@ -135,7 +188,6 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
       const dominantDelta = isHorizontalSwipe ? e.deltaX : e.deltaY;
       if (dominantDelta === 0) return;
 
-      // Always prevent default for intentional horizontal / Shift+wheel gestures so page never drifts vertically
       e.preventDefault();
 
       const direction = dominantDelta > 0 ? 1 : -1;
@@ -201,12 +253,12 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
     }
   }, []);
 
+  const handleLiveReady = useCallback(() => {
+    setLiveReady(true);
+  }, []);
+
   if (!activeProject) return null;
   const activeHardware = getProjectHardware(activeProject);
-
-  const renderLiveScreenContent = (project: ProjectRecord, expanded: boolean) => (
-    <ProjectDemo project={project} locale={locale} variant="screen" expanded={expanded} />
-  );
 
   return (
     <section
@@ -217,7 +269,7 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
       {isFullscreen && (
         <div
           className="stage-3d-backdrop"
-          onClick={() => setIsFullscreen(false)}
+          onClick={closeFullscreen}
           aria-hidden="true"
         />
       )}
@@ -240,8 +292,8 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
             <Mouse size={15} style={{ color: 'var(--accent-emerald)' }} />
             <span>
               {locale === 'es'
-                ? 'Flechas, swipe o Shift+rueda para cambiar de PC · Clic para Fullscreen'
-                : 'Arrows, swipe or Shift+wheel to cycle PCs · Click for Fullscreen'}
+                ? 'Flechas, swipe o Shift+rueda para cambiar de PC · Clic para abrir en vivo'
+                : 'Arrows, swipe or Shift+wheel to cycle PCs · Click to launch live'}
             </span>
           </div>
         </div>
@@ -251,6 +303,7 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
       <div
         ref={stageRef}
         className={`stage-3d-viewport ${isFullscreen ? 'is-stage-fullscreen' : ''}`}
+        data-cursor={isFullscreen ? undefined : 'reticle'}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         onTouchStart={(e) => {
@@ -283,13 +336,16 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
             if (isFullscreen && !isCenter) return null;
 
             const isExpandedNow = isCenter && isFullscreen;
-            const isLiveMounted = isCenter && settledProjectId === project.id;
+            const isLiveMounted = isExpandedNow && mountedProjectId === project.id;
             const hw = getProjectHardware(project);
+            const previewSrc =
+              theme === 'dark' && project.preview.dark ? project.preview.dark : project.preview.light;
+            const displayTitle = locale === 'en' && project.titleEn ? project.titleEn : project.title;
 
             const translateX = offset * 470;
             const translateZ = isCenter ? 45 : -Math.abs(offset) * 195;
             const scale = isCenter ? 1 : Math.abs(offset) === 1 ? 0.76 : 0.58;
-            const opacity = isCenter ? 1 : Math.abs(offset) === 1 ? 0.6 : 0.22;
+            const opacity = isCenter ? 1 : Math.abs(offset) === 1 ? 0.65 : 0.26;
             const zIndex = 20 - Math.abs(offset) * 5;
             const slotTransform = isCenter
               ? `translateX(0px) translateZ(${translateZ}px) rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg)) scale(1)`
@@ -300,7 +356,10 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
             return (
               <div
                 key={project.id}
+                ref={isCenter ? centerSlotRef : undefined}
                 className={`stage-3d-slot chassis-${hw.chassis} ${!isCenter ? 'is-neighbor' : ''} ${isExpandedNow ? 'is-fullscreen' : ''}`}
+                data-cursor={!isCenter ? 'pill' : undefined}
+                data-cursor-label={!isCenter ? (locale === 'es' ? 'Abrir' : 'Open') : undefined}
                 style={
                   isExpandedNow
                     ? undefined
@@ -312,7 +371,7 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
                 }
                 onClick={() => {
                   if (!isCenter) {
-                    setIsFullscreen(false);
+                    closeFullscreen();
                     setActiveIndex(idx);
                   }
                 }}
@@ -351,7 +410,7 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
                           }
                           onClick={(e) => {
                             e.stopPropagation();
-                            setIsFullscreen(false);
+                            closeFullscreen();
                           }}
                         />
                         <button
@@ -360,7 +419,7 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
                           aria-label={locale === 'es' ? 'Minimizar' : 'Minimize'}
                           onClick={(e) => {
                             e.stopPropagation();
-                            setIsFullscreen(false);
+                            closeFullscreen();
                           }}
                         />
                         <button
@@ -369,7 +428,12 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
                           aria-label={locale === 'es' ? 'Alternar pantalla completa' : 'Toggle fullscreen'}
                           onClick={(e) => {
                             e.stopPropagation();
-                            if (isCenter) setIsFullscreen((v) => !v);
+                            if (!isCenter) return;
+                            if (isExpandedNow) {
+                              closeFullscreen();
+                            } else {
+                              openFullscreen(project);
+                            }
                           }}
                         />
                       </span>
@@ -397,8 +461,11 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
                             style={{ minHeight: 24, padding: '0 10px', fontSize: '0.7rem' }}
                             onClick={(e) => {
                               e.stopPropagation();
-                              setSettledProjectId(project.id);
-                              setIsFullscreen((v) => !v);
+                              if (isExpandedNow) {
+                                closeFullscreen();
+                              } else {
+                                openFullscreen(project);
+                              }
                             }}
                           >
                             {isExpandedNow ? <Minimize2 size={11} /> : <Maximize2 size={11} />}
@@ -428,122 +495,75 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
                       )}
                     </div>
 
-                    {isLiveMounted ? (
-                      <div className="screen-body-live">
-                        {!isExpandedNow && (
-                          <div
-                            className="screen-interact-overlay"
-                            role="button"
-                            tabIndex={0}
-                            aria-label={
-                              locale === 'es'
-                                ? `Ampliar ${project.title} en pantalla completa`
-                                : `Expand ${project.title} to fullscreen`
-                            }
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setIsFullscreen(true);
-                            }}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter' || e.key === ' ') {
-                                e.preventDefault();
-                                setIsFullscreen(true);
-                              }
-                            }}
-                          >
-                            <span className="screen-zoom-badge">
-                              <Maximize2 size={12} style={{ color: 'var(--accent-emerald)' }} />
-                              {locale === 'es' ? 'Clic para usar en pantalla completa' : 'Click to use fullscreen'}
-                            </span>
-                          </div>
-                        )}
-                        {renderLiveScreenContent(project, isExpandedNow)}
+                    {/* Unified Screen Morph Stage: crisp real preview underlay + seamless live cross-fade */}
+                    <div className="screen-morph-stage">
+                      <div className={`screen-preview-layer ${isLiveMounted && liveReady ? 'is-hidden' : ''}`}>
+                        <img
+                          src={previewSrc}
+                          alt={
+                            locale === 'es'
+                              ? `Vista previa de ${displayTitle}`
+                              : `Preview of ${displayTitle}`
+                          }
+                          className="screen-preview-img"
+                          loading={isCenter ? 'eager' : 'lazy'}
+                          decoding="async"
+                          draggable={false}
+                        />
                       </div>
-                    ) : (
-                      <div
-                        className="screen-body-preview"
-                        role={isCenter ? 'button' : undefined}
-                        tabIndex={isCenter ? 0 : undefined}
-                        onClick={
-                          isCenter
-                            ? (e) => {
-                                e.stopPropagation();
-                                setSettledProjectId(project.id);
-                                setIsFullscreen(true);
-                              }
-                            : undefined
-                        }
-                        onKeyDown={
-                          isCenter
-                            ? (e) => {
-                                if (e.key === 'Enter' || e.key === ' ') {
-                                  e.preventDefault();
-                                  setSettledProjectId(project.id);
-                                  setIsFullscreen(true);
-                                }
-                              }
-                            : undefined
-                        }
-                        style={isCenter ? { cursor: 'pointer' } : undefined}
-                      >
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                          <span className="tag tag-emerald">{hw.modelName}</span>
-                          <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--ink-muted)' }}>
-                            {project.year}
-                          </span>
-                        </div>
-                        <h3 style={{ margin: 0, fontSize: '1.16rem', fontWeight: 700, letterSpacing: '-0.025em' }}>
-                          {locale === 'en' && project.titleEn ? project.titleEn : project.title}
-                        </h3>
-                        <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--ink-secondary)' }}>
-                          {project.subtitle[locale]}
-                        </p>
+
+                      {!isExpandedNow && isCenter && (
                         <div
-                          style={{
-                            marginTop: 'auto',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            gap: 8,
-                            flexWrap: 'wrap',
+                          className="screen-interact-overlay"
+                          data-cursor="pill"
+                          data-cursor-label={locale === 'es' ? 'Ver demo' : 'View demo'}
+                          role="button"
+                          tabIndex={0}
+                          aria-label={
+                            locale === 'es'
+                              ? `Abrir ${displayTitle} en vivo`
+                              : `Launch ${displayTitle} live`
+                          }
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openFullscreen(project);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              openFullscreen(project);
+                            }
                           }}
                         >
-                          <span
-                            className={isCenter ? 'btn btn-primary btn-sm' : undefined}
-                            style={
-                              isCenter
-                                ? { minHeight: 30, padding: '0 13px', fontSize: '0.75rem' }
-                                : { fontSize: '0.8rem', color: 'var(--accent-emerald)', fontWeight: 600 }
-                            }
-                          >
-                            {isCenter
-                              ? isIframeKind(project.demoMode.kind)
-                                ? locale === 'es'
-                                  ? '▶ Clic para iniciar demo (Fullscreen)'
-                                  : '▶ Click to launch demo (Fullscreen)'
-                                : locale === 'es'
-                                  ? 'Cargando simulador...'
-                                  : 'Loading simulator...'
-                              : locale === 'es'
-                                ? 'Clic para centrar esta PC'
-                                : 'Click to center this PC'}
+                          <span className="screen-zoom-badge">
+                            <Play size={11} style={{ color: 'var(--accent-emerald)', fill: 'var(--accent-emerald)' }} />
+                            {locale === 'es' ? 'Abrir en vivo' : 'Launch live'}
                           </span>
-                          {isCenter && project.liveUrl && (
-                            <a
-                              href={project.liveUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="btn btn-secondary btn-sm"
-                              style={{ minHeight: 28, padding: '0 10px', fontSize: '0.72rem' }}
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <ExternalLink size={11} />
-                              {locale === 'es' ? 'Nueva pestaña' : 'New tab'}
-                            </a>
-                          )}
                         </div>
-                      </div>
-                    )}
+                      )}
+
+                      {isLiveMounted && (
+                        <>
+                          {!liveReady && (
+                            <div className="screen-connecting-pill" aria-live="polite">
+                              <Loader2 size={12} className="screen-spin-icon" />
+                              <span>
+                                {locale === 'es' ? 'Conectando demo en vivo...' : 'Connecting live demo...'}
+                              </span>
+                            </div>
+                          )}
+                          <div className={`screen-live-layer ${liveReady ? 'is-ready' : ''}`}>
+                            <ProjectDemo
+                              project={project}
+                              locale={locale}
+                              variant="screen"
+                              expanded
+                              onReady={handleLiveReady}
+                            />
+                          </div>
+                        </>
+                      )}
+                    </div>
                   </div>
                 </div>
 
@@ -600,7 +620,7 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
                   aria-label={p.title}
                   className={`dock-dot ${i === safeIndex ? 'active' : ''}`}
                   onClick={() => {
-                    setIsFullscreen(false);
+                    closeFullscreen();
                     setActiveIndex(i);
                   }}
                 />

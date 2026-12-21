@@ -30,8 +30,6 @@ import { ProfileCardSection } from './ProfileCardSection';
 import { ProjectCardDiagram, getProjectAccentKind } from './ProjectCardDiagram';
 import { WorkstationStage3D } from './WorkstationStage3D';
 
-const LENSES: FocusLens[] = ['all', 'cloud', 'fintech', 'ai'];
-
 const FLAGSHIP_IDS = new Set([
   'olist-aws-cloud',
   'analyxer-claude-code',
@@ -48,18 +46,19 @@ const CATEGORY_TABS: Array<{ id: TechCategory; es: string; en: string }> = [
   { id: 'product-web', es: 'Producto & Web Apps', en: 'Product & Web Apps' },
 ];
 
+const LENSES: FocusLens[] = ['all', 'cloud', 'fintech', 'ai'];
+
 export function PortfolioApp() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const initialLens = normalizeLens(searchParams.get('focus'));
-  const [lens, setLens] = useState<FocusLens>(initialLens);
+  const [lens, setLens] = useState<FocusLens>(normalizeLens(searchParams.get('focus')));
+  const [copiedLink, setCopiedLink] = useState(false);
   const [locale, setLocale] = useState<Locale>(searchParams.get('lang') === 'en' ? 'en' : 'es');
   const [theme, setTheme] = useState<ThemeMode>('light');
   const [category, setCategory] = useState<TechCategory>('all');
   const [query, setQuery] = useState('');
   const [activeProject, setActiveProject] = useState<ProjectRecord | null>(null);
-  const [copiedLink, setCopiedLink] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [isInsideFrame, setIsInsideFrame] = useState(false);
 
@@ -70,10 +69,6 @@ export function PortfolioApp() {
       setIsInsideFrame(true);
     }
   }, []);
-
-  useEffect(() => {
-    setLens(normalizeLens(searchParams.get('focus')));
-  }, [searchParams]);
 
   useEffect(() => {
     const saved = document.documentElement.getAttribute('data-theme');
@@ -90,6 +85,10 @@ export function PortfolioApp() {
       // ignore storage restrictions
     }
   }, [theme]);
+
+  useEffect(() => {
+    setLens(normalizeLens(searchParams.get('focus')));
+  }, [searchParams]);
 
   const handleSelectLens = (nextLens: FocusLens) => {
     setLens(nextLens);
@@ -205,7 +204,6 @@ export function PortfolioApp() {
             <a href="#studio-3d">{locale === 'es' ? 'Estudio 3D' : '3D Studio'}</a>
             <a href="#projects">{locale === 'es' ? 'Casos y Demos' : 'Cases & Demos'}</a>
             <a href="#methodology">{locale === 'es' ? 'CI/CD y Calidad' : 'CI/CD & Quality'}</a>
-            <a href="#experience">{locale === 'es' ? 'Experiencia' : 'Experience'}</a>
             <a href="#contact">{locale === 'es' ? 'Contacto' : 'Contact'}</a>
           </nav>
 
@@ -310,6 +308,7 @@ export function PortfolioApp() {
         <WorkstationStage3D
           projects={flagshipProjects.length > 0 ? flagshipProjects : visibleProjects.slice(0, 5)}
           locale={locale}
+          theme={theme}
           onExpandLiveLab={setActiveProject}
         />
 
@@ -620,6 +619,8 @@ export function PortfolioApp() {
                               <button
                                 type="button"
                                 className="btn btn-secondary btn-sm"
+                                data-cursor="pill"
+                                data-cursor-label={locale === 'es' ? 'Ver demo' : 'View demo'}
                                 onClick={() => setActiveProject(project)}
                               >
                                 <Play size={12} />

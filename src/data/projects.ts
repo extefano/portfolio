@@ -41,6 +41,7 @@ export const PROJECTS: ProjectRecord[] = [
       kind: 'live-iframe',
       url: 'https://muunar-ui-139698052913.us-west2.run.app',
     },
+    preview: { light: '/previews/muunar-escrow.webp' },
     metrics: [
       { label: { es: 'Redes Escrow', en: 'Escrow Networks' }, value: 'Stellar + Hedera' },
       { label: { es: 'Seguridad DB', en: 'DB Security' }, value: '100% RLS' },
@@ -86,6 +87,7 @@ export const PROJECTS: ProjectRecord[] = [
       kind: 'live-iframe',
       url: 'https://paciscore-ui-139698052913.us-west2.run.app',
     },
+    preview: { light: '/previews/paciscore.webp' },
     metrics: [
       { label: { es: 'Quality Gates', en: 'Quality Gates' }, value: '8 en <60s' },
       { label: { es: 'Tipado TS', en: 'TS Strictness' }, value: 'Zero any' },
@@ -131,6 +133,7 @@ export const PROJECTS: ProjectRecord[] = [
       kind: 'internal-route',
       route: '/demos/olist-aws',
     },
+    preview: { light: '/previews/olist-aws-cloud.webp', dark: '/previews/olist-aws-cloud-dark.webp' },
     metrics: [
       { label: { es: 'Registros ETL', en: 'ETL Records' }, value: '1.55M+' },
       { label: { es: 'Deploy SSH', en: 'SSH Ports' }, value: '0 (OIDC/SSM)' },
@@ -177,6 +180,7 @@ export const PROJECTS: ProjectRecord[] = [
       kind: 'live-iframe',
       url: 'https://valet-ui-139698052913.us-west2.run.app',
     },
+    preview: { light: '/previews/valet-parking.webp' },
     metrics: [
       { label: { es: 'Framework', en: 'Framework' }, value: 'Next.js 15' },
       { label: { es: 'Validación', en: 'Validation' }, value: 'Zod + RHF' },
@@ -218,6 +222,7 @@ export const PROJECTS: ProjectRecord[] = [
     lensRelevance: { fintech: 92, ai: 100, cloud: 86 },
     repoUrl: 'https://github.com/extefano/AnalyXer',
     demoMode: { kind: 'analyxer-pr-sim' },
+    preview: { light: '/previews/analyxer-claude-code-light.webp', dark: '/previews/analyxer-claude-code-dark.webp' },
     metrics: [
       { label: { es: 'Modo Agente', en: 'Agent Mode' }, value: 'Headless JSON' },
       { label: { es: 'Tope por PR', en: 'Budget Cap' }, value: '$0.50 USD' },
@@ -259,6 +264,7 @@ export const PROJECTS: ProjectRecord[] = [
     lensRelevance: { fintech: 89, ai: 65, cloud: 45 },
     liveUrl: '/demos/gaston-automotores',
     demoMode: { kind: 'internal-route', route: '/demos/gaston-automotores' },
+    preview: { light: '/previews/gaston-automotores.webp', dark: '/previews/gaston-automotores-dark.webp' },
     metrics: [
       { label: { es: 'Inventario Live', en: 'Live Inventory' }, value: '13 vehículos' },
       { label: { es: 'Monedas', en: 'Currencies' }, value: 'ARS & USD' },
@@ -300,6 +306,7 @@ export const PROJECTS: ProjectRecord[] = [
     lensRelevance: { fintech: 87, ai: 96, cloud: 55 },
     repoUrl: 'https://github.com/extefano/liga-correntina',
     demoMode: { kind: 'sdd-harness-sim' },
+    preview: { light: '/previews/liga-correntina-sdd-light.webp', dark: '/previews/liga-correntina-sdd-dark.webp' },
     metrics: [
       { label: { es: 'Metodología', en: 'Methodology' }, value: 'SDD + TDD' },
       { label: { es: 'Stacks', en: 'Stacks' }, value: 'React/Node/.NET/Py' },
@@ -342,6 +349,7 @@ export const PROJECTS: ProjectRecord[] = [
     repoUrl: 'https://github.com/extefano/MCP-Infostat',
     secondaryRepoUrl: 'https://github.com/extefano/MCP-Jamovi',
     demoMode: { kind: 'mcp-inspector-sim' },
+    preview: { light: '/previews/mcp-servers-utn-light.webp', dark: '/previews/mcp-servers-utn-dark.webp' },
     metrics: [
       { label: { es: 'Protocolo', en: 'Protocol' }, value: 'MCP JSON-RPC' },
       { label: { es: 'Servidores', en: 'Servers' }, value: 'InfoStat + Jamovi' },
@@ -384,6 +392,7 @@ export const PROJECTS: ProjectRecord[] = [
     lensRelevance: { fintech: 52, ai: 48, cloud: 96 },
     isPrivateRepo: true,
     demoMode: { kind: 'ups-telemetry-sim' },
+    preview: { light: '/previews/bot-ups-datacenter-light.webp', dark: '/previews/bot-ups-datacenter-dark.webp' },
     metrics: [
       { label: { es: 'Capacidad UPS', en: 'UPS Capacity' }, value: '10 kVA SRT' },
       { label: { es: 'Protocolo', en: 'Protocol' }, value: 'SNMP v2c' },
@@ -424,6 +433,7 @@ export const PROJECTS: ProjectRecord[] = [
     stack: ['React', 'TypeScript', 'Google AI Studio', 'Cashflow UI', 'WhatsApp Integration'],
     lensRelevance: { fintech: 84, ai: 62, cloud: 40 },
     demoMode: { kind: 'consultora-sim' },
+    preview: { light: '/previews/consultora-pro-light.webp', dark: '/previews/consultora-pro-dark.webp' },
     metrics: [
       { label: { es: 'Módulos', en: 'Modules' }, value: 'Caja + Stock + CRM' },
       { label: { es: 'Cobranzas', en: 'Collections' }, value: '1-Click WhatsApp' },
@@ -464,6 +474,7 @@ export const PROJECTS: ProjectRecord[] = [
     stack: ['PowerShell', 'Nmap', 'Networking', 'MikroTik / Fortinet', 'Firmware Ops'],
     lensRelevance: { fintech: 42, ai: 40, cloud: 92 },
     demoMode: { kind: 'net-scanner-sim' },
+    preview: { light: '/previews/net-scanner-firmware-light.webp', dark: '/previews/net-scanner-firmware-dark.webp' },
     metrics: [
       { label: { es: 'Ahorro operativo', en: 'Ops Time Saved' }, value: '>60%' },
       { label: { es: 'Fabricantes', en: 'Vendors' }, value: '4+ soportados' },
@@ -507,6 +518,7 @@ export const PROJECTS: ProjectRecord[] = [
     liveUrl: '/demos/estudio-dsi/index.html',
     repoUrl: 'https://github.com/extefano/final-DSI',
     demoMode: { kind: 'internal-route', route: '/demos/estudio-dsi/index.html' },
+    preview: { light: '/previews/estudio-dsi.webp' },
     metrics: [
       { label: { es: 'Stack', en: 'Stack' }, value: 'TS + Firebase' },
       { label: { es: 'Deploy', en: 'Deploy' }, value: 'Live Vercel' },
@@ -546,6 +558,7 @@ export const PROJECTS: ProjectRecord[] = [
     liveUrl: 'https://marq-sprint-criollo.vercel.app/',
     videoUrl: 'https://www.youtube.com/watch?v=QWs1p-_yDYY',
     demoMode: { kind: 'live-iframe', url: 'https://marq-sprint-criollo.vercel.app/' },
+    preview: { light: '/previews/marq-360.webp' },
     metrics: [
       { label: { es: 'Proceso', en: 'Process' }, value: 'Design Thinking' },
       { label: { es: 'Deploy', en: 'Deploy' }, value: 'Live Vercel' },
@@ -585,6 +598,7 @@ export const PROJECTS: ProjectRecord[] = [
     liveUrl: '/demos/portal-academico/index.html',
     repoUrl: 'https://github.com/extefano/Portal_Acad-mico_Chaco-Corrientes',
     demoMode: { kind: 'internal-route', route: '/demos/portal-academico/index.html' },
+    preview: { light: '/previews/portal-academico-nea.webp' },
     metrics: [
       { label: { es: 'Páginas', en: 'Pages' }, value: '15 generadas' },
       { label: { es: 'Mapas', en: 'Maps' }, value: 'Leaflet Local' },
@@ -626,6 +640,7 @@ export const PROJECTS: ProjectRecord[] = [
     repoUrl: 'https://github.com/extefano/CarerrasDeGurises',
     secondaryRepoUrl: 'https://github.com/extefanoZ/Noche_Universidades',
     demoMode: { kind: 'internal-route', route: '/demos/noche-universidades/index.html' },
+    preview: { light: '/previews/noche-universidades.webp' },
     metrics: [
       { label: { es: 'Evento', en: 'Event' }, value: 'Live Public' },
       { label: { es: 'Runtime', en: 'Runtime' }, value: 'Zero-Dep JS' },
@@ -664,6 +679,7 @@ export const PROJECTS: ProjectRecord[] = [
     liveUrl: '/demos/armagrupos-nkc/index.html',
     repoUrl: 'https://github.com/extefanoZ/ArmaGruposNKC',
     demoMode: { kind: 'internal-route', route: '/demos/armagrupos-nkc/index.html' },
+    preview: { light: '/previews/armagrupos-nkc.webp' },
     metrics: [
       { label: { es: 'Deploy', en: 'Deploy' }, value: 'GitHub Pages' },
     ],
@@ -705,6 +721,7 @@ export const PROJECTS: ProjectRecord[] = [
       kind: 'internal-route',
       route: '/demos/taller-rto',
     },
+    preview: { light: '/previews/taller-rto.webp', dark: '/previews/taller-rto-dark.webp' },
     metrics: [
       { label: { es: 'Cátedra', en: 'Course' }, value: 'DDS · UTN' },
       { label: { es: 'Deploy', en: 'Deploy' }, value: 'Render' },

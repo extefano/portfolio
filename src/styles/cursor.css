@@ -1,0 +1,599 @@
+/* ==========================================================================
+   Custom Cursor System (4 Minimalist States) & Site-Wide Tactile Surface Motion
+   Warm Editorial Tech Aesthetic · Desktop Fine-Pointer Only
+   ========================================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: none !important;
+  }
+
+  html.has-custom-cursor input,
+  html.has-custom-cursor textarea,
+  html.has-custom-cursor select,
+  html.has-custom-cursor [contenteditable='true'] {
+    cursor: text !important;
+  }
+
+  html.has-custom-cursor iframe {
+    cursor: auto !important;
+  }
+}
+
+.ez-cursor-root {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  contain: layout style;
+}
+
+.ez-cursor-root[data-visible='true'] {
+  opacity: 1;
+}
+
+.ez-cursor-root[data-variant='hidden'] {
+  opacity: 0;
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .ez-cursor-root {
+    display: none !important;
+  }
+}
+
+@media print {
+  .ez-cursor-root {
+    display: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   01 / MAGNETIC RING + CRISP CENTER DOT
+   -------------------------------------------------------------------------- */
+.ez-cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 999px;
+  background: #111111;
+  will-change: transform, opacity;
+  transition:
+    opacity 180ms ease,
+    width 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    margin 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease;
+}
+
+html[data-theme='dark'] .ez-cursor-dot {
+  background: #f5f5f7;
+}
+
+.ez-cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border-radius: 999px;
+  border: 1px solid rgba(17, 17, 17, 0.42);
+  background: transparent;
+  will-change: transform, opacity, width, height;
+  transition:
+    opacity 200ms ease,
+    width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    margin 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+html[data-theme='dark'] .ez-cursor-ring {
+  border-color: rgba(245, 245, 247, 0.45);
+}
+
+/* Interactive magnetic expansion */
+.ez-cursor-root[data-variant='ring'][data-interactive='true'] .ez-cursor-ring {
+  width: 38px;
+  height: 38px;
+  margin: -19px 0 0 -19px;
+  border-color: rgba(17, 17, 17, 0.62);
+  background: rgba(17, 17, 17, 0.045);
+}
+
+html[data-theme='dark'] .ez-cursor-root[data-variant='ring'][data-interactive='true'] .ez-cursor-ring {
+  border-color: rgba(10, 132, 255, 0.72);
+  background: rgba(10, 132, 255, 0.1);
+}
+
+.ez-cursor-root[data-variant='ring'][data-pressed='true'] .ez-cursor-ring {
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+}
+
+.ez-cursor-root[data-variant='ring'][data-pressed='true'] .ez-cursor-dot {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+}
+
+/* Hide ring/dot when other variants are active */
+.ez-cursor-root[data-variant='reticle'] .ez-cursor-dot,
+.ez-cursor-root[data-variant='reticle'] .ez-cursor-ring,
+.ez-cursor-root[data-variant='pill'] .ez-cursor-dot,
+.ez-cursor-root[data-variant='pill'] .ez-cursor-ring,
+.ez-cursor-root[data-variant='spotlight'] .ez-cursor-ring {
+  opacity: 0;
+}
+
+/* Keep crisp center dot visible inside spotlight for exact click precision */
+.ez-cursor-root[data-variant='spotlight'] .ez-cursor-dot {
+  opacity: 0.75;
+}
+
+/* --------------------------------------------------------------------------
+   02 / PRECISION RETICLE (3D Studio & Interactive Canvas)
+   -------------------------------------------------------------------------- */
+.ez-cursor-reticle {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  scale: 0.72;
+  will-change: transform, opacity;
+  transition:
+    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    scale 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ez-cursor-root[data-variant='reticle'] .ez-cursor-reticle {
+  opacity: 1;
+  scale: 1;
+}
+
+.ez-cursor-root[data-variant='reticle'][data-pressed='true'] .ez-cursor-reticle {
+  scale: 0.88;
+}
+
+.ez-reticle-cross-h,
+.ez-reticle-cross-v {
+  position: absolute;
+  background: rgba(17, 17, 17, 0.72);
+  transform-origin: center;
+  transform: rotate(var(--reticle-rot, 0deg));
+}
+
+html[data-theme='dark'] .ez-reticle-cross-h,
+html[data-theme='dark'] .ez-reticle-cross-v {
+  background: rgba(245, 245, 247, 0.76);
+}
+
+.ez-reticle-cross-h {
+  width: 56px;
+  height: 1px;
+  left: -28px;
+  top: -0.5px;
+}
+
+.ez-reticle-cross-v {
+  width: 1px;
+  height: 56px;
+  left: -0.5px;
+  top: -28px;
+}
+
+/* Sub-pixel tick marks along crosshair */
+.ez-reticle-ticks-h {
+  position: absolute;
+  width: 34px;
+  height: 7px;
+  left: -17px;
+  top: -3.5px;
+  border-left: 1px solid rgba(17, 17, 17, 0.55);
+  border-right: 1px solid rgba(17, 17, 17, 0.55);
+  transform: rotate(var(--reticle-rot, 0deg));
+}
+
+.ez-reticle-ticks-v {
+  position: absolute;
+  width: 7px;
+  height: 34px;
+  left: -3.5px;
+  top: -17px;
+  border-top: 1px solid rgba(17, 17, 17, 0.55);
+  border-bottom: 1px solid rgba(17, 17, 17, 0.55);
+  transform: rotate(var(--reticle-rot, 0deg));
+}
+
+html[data-theme='dark'] .ez-reticle-ticks-h,
+html[data-theme='dark'] .ez-reticle-ticks-v {
+  border-color: rgba(245, 245, 247, 0.55);
+}
+
+.ez-reticle-center {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  left: -4px;
+  top: -4px;
+  border-radius: 999px;
+  background: var(--bg-canvas);
+  border: 1.5px solid #111111;
+}
+
+html[data-theme='dark'] .ez-reticle-center {
+  border-color: #f5f5f7;
+}
+
+.ez-reticle-coords {
+  position: absolute;
+  left: 14px;
+  top: -24px;
+  white-space: nowrap;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #111111;
+  background: rgba(248, 247, 244, 0.88);
+  border: 1px solid rgba(17, 17, 17, 0.14);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 2px 7px;
+  border-radius: 5px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+html[data-theme='dark'] .ez-reticle-coords {
+  color: #f5f5f7;
+  background: rgba(28, 28, 30, 0.88);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+/* --------------------------------------------------------------------------
+   03 / CONTEXTUAL PILL BADGE ("Ver demo ↗" / "Abrir ↗")
+   -------------------------------------------------------------------------- */
+.ez-cursor-pill {
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #111111;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22), 0 2px 6px rgba(0, 0, 0, 0.12);
+  margin: -15px 0 0 10px;
+  opacity: 0;
+  scale: 0.35;
+  transform-origin: left center;
+  will-change: transform, opacity;
+  transition:
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    scale 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-theme='dark'] .ez-cursor-pill {
+  background: #f5f5f7;
+  color: #111111;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+}
+
+.ez-cursor-root[data-variant='pill'] .ez-cursor-pill {
+  opacity: 1;
+  scale: 1;
+}
+
+.ez-cursor-root[data-variant='pill'][data-pressed='true'] .ez-cursor-pill {
+  scale: 0.92;
+}
+
+.ez-cursor-pill-arrow {
+  font-size: 0.78rem;
+  line-height: 1;
+  opacity: 0.85;
+}
+
+/* --------------------------------------------------------------------------
+   04 / GLASSMORPHIC SPOTLIGHT GLOW
+   -------------------------------------------------------------------------- */
+.ez-cursor-spotlight {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 78px;
+  height: 78px;
+  margin: -39px 0 0 -39px;
+  border-radius: 999px;
+  opacity: 0;
+  scale: 0.55;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(255, 255, 255, 0.16) 58%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  border: 1px solid rgba(17, 17, 17, 0.12);
+  backdrop-filter: blur(6px) saturate(130%);
+  -webkit-backdrop-filter: blur(6px) saturate(130%);
+  box-shadow:
+    inset 0 0 18px rgba(255, 255, 255, 0.45),
+    0 6px 24px rgba(0, 0, 0, 0.08);
+  will-change: transform, opacity;
+  transition:
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    scale 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-theme='dark'] .ez-cursor-spotlight {
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(10, 132, 255, 0.12) 55%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 0 22px rgba(255, 255, 255, 0.16),
+    0 0 28px rgba(10, 132, 255, 0.2);
+}
+
+.ez-cursor-root[data-variant='spotlight'] .ez-cursor-spotlight {
+  opacity: 1;
+  scale: 1;
+}
+
+.ez-cursor-root[data-variant='spotlight'][data-pressed='true'] .ez-cursor-spotlight {
+  scale: 0.86;
+}
+
+/* ==========================================================================
+   SITE-WIDE INTERACTIVE HOVER ELEVATION & AMBIENT SURROUNDING SHADOW
+   (LinkedIn-card halo shadow + gentle pointer-reactive lift & spotlight)
+   ========================================================================== */
+
+/* Magnetic pull on interactive controls using standalone `translate` property */
+@media (hover: hover) and (pointer: fine) {
+  .btn,
+  .nav-links a,
+  .brand-mark,
+  .lens-pill,
+  .gate-step,
+  .hero-meta-item,
+  .wheel-hint-pill,
+  [data-magnetic='true'] {
+    translate: var(--mag-x, 0px) var(--mag-y, 0px);
+    transition:
+      translate 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 180ms ease,
+      border-color 180ms ease,
+      color 180ms ease;
+  }
+
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 10px 24px -6px rgba(0, 0, 0, 0.16),
+      0 3px 8px -2px rgba(0, 0, 0, 0.08);
+  }
+
+  .btn-primary:hover {
+    box-shadow:
+      0 12px 26px -6px rgba(0, 113, 227, 0.42),
+      0 4px 10px -2px rgba(0, 113, 227, 0.24);
+  }
+
+  .btn-ghost:hover {
+    box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.1);
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .wheel-hint-pill:hover,
+  a.tag:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+    box-shadow:
+      0 10px 22px -6px rgba(0, 0, 0, 0.12),
+      0 3px 8px -2px rgba(0, 0, 0, 0.06);
+  }
+
+  a.tag {
+    transition:
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 180ms ease,
+      background-color 180ms ease;
+  }
+
+  /* Universal elevated card & panel hover motion (LinkedIn-style ambient halo) */
+  .linkedin-card,
+  .project-card,
+  .surface-card,
+  .hero-side-card,
+  .timeline-item,
+  .gate-pipeline,
+  .sim-panel,
+  .interactive-surface {
+    position: relative;
+    will-change: transform, box-shadow;
+    transform-style: preserve-3d;
+    transition:
+      transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 240ms ease;
+  }
+
+  /* Subtle internal radial illumination following cursor */
+  .linkedin-card::before,
+  .project-card::before,
+  .surface-card::before,
+  .hero-side-card::before,
+  .timeline-item::before,
+  .gate-pipeline::before,
+  .sim-panel::before,
+  .interactive-surface::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      340px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(0, 113, 227, 0.065),
+      transparent 65%
+    );
+    transition: opacity 280ms ease;
+  }
+
+  html[data-theme='dark'] .linkedin-card::before,
+  html[data-theme='dark'] .project-card::before,
+  html[data-theme='dark'] .surface-card::before,
+  html[data-theme='dark'] .hero-side-card::before,
+  html[data-theme='dark'] .timeline-item::before,
+  html[data-theme='dark'] .gate-pipeline::before,
+  html[data-theme='dark'] .sim-panel::before,
+  html[data-theme='dark'] .interactive-surface::before {
+    background: radial-gradient(
+      360px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(255, 255, 255, 0.085),
+      rgba(10, 132, 255, 0.05) 40%,
+      transparent 70%
+    );
+  }
+
+  .linkedin-card:hover,
+  .linkedin-card[data-surface-hover='true'],
+  .project-card:hover,
+  .project-card[data-surface-hover='true'],
+  .surface-card:hover,
+  .surface-card[data-surface-hover='true'],
+  .hero-side-card:hover,
+  .hero-side-card[data-surface-hover='true'],
+  .timeline-item:hover,
+  .timeline-item[data-surface-hover='true'],
+  .gate-pipeline:hover,
+  .gate-pipeline[data-surface-hover='true'],
+  .sim-panel:hover,
+  .sim-panel[data-surface-hover='true'],
+  .interactive-surface:hover,
+  .interactive-surface[data-surface-hover='true'] {
+    transform: perspective(1100px) rotateX(var(--card-rx, 0deg)) rotateY(var(--card-ry, 0deg))
+      translateY(-4px) scale(1.005);
+    border-color: var(--border-strong);
+    box-shadow:
+      0 22px 46px -10px rgba(0, 0, 0, 0.13),
+      0 8px 20px -4px rgba(0, 0, 0, 0.07),
+      0 0 0 1px rgba(0, 0, 0, 0.05);
+  }
+
+  html[data-theme='dark'] .linkedin-card:hover,
+  html[data-theme='dark'] .linkedin-card[data-surface-hover='true'],
+  html[data-theme='dark'] .project-card:hover,
+  html[data-theme='dark'] .project-card[data-surface-hover='true'],
+  html[data-theme='dark'] .surface-card:hover,
+  html[data-theme='dark'] .surface-card[data-surface-hover='true'],
+  html[data-theme='dark'] .hero-side-card:hover,
+  html[data-theme='dark'] .hero-side-card[data-surface-hover='true'],
+  html[data-theme='dark'] .timeline-item:hover,
+  html[data-theme='dark'] .timeline-item[data-surface-hover='true'],
+  html[data-theme='dark'] .gate-pipeline:hover,
+  html[data-theme='dark'] .gate-pipeline[data-surface-hover='true'],
+  html[data-theme='dark'] .sim-panel:hover,
+  html[data-theme='dark'] .sim-panel[data-surface-hover='true'],
+  html[data-theme='dark'] .interactive-surface:hover,
+  html[data-theme='dark'] .interactive-surface[data-surface-hover='true'] {
+    box-shadow:
+      0 24px 52px -10px rgba(0, 0, 0, 0.72),
+      0 0 28px -4px rgba(10, 132, 255, 0.16),
+      0 0 0 1px rgba(255, 255, 255, 0.14);
+  }
+
+  .linkedin-card[data-surface-hover='true']::before,
+  .project-card[data-surface-hover='true']::before,
+  .surface-card[data-surface-hover='true']::before,
+  .hero-side-card[data-surface-hover='true']::before,
+  .timeline-item[data-surface-hover='true']::before,
+  .gate-pipeline[data-surface-hover='true']::before,
+  .sim-panel[data-surface-hover='true']::before,
+  .interactive-surface[data-surface-hover='true']::before {
+    opacity: 1;
+  }
+
+  /* Compact sub-cards (metric boxes & quality gate steps) */
+  .metric-box,
+  .gate-step {
+    position: relative;
+    transition:
+      translate 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 200ms ease,
+      background-color 200ms ease;
+  }
+
+  .metric-box:hover,
+  .gate-step:hover {
+    transform: translateY(-3px) scale(1.012);
+    border-color: var(--border-strong);
+    box-shadow:
+      0 14px 28px -8px rgba(0, 0, 0, 0.11),
+      0 4px 10px -2px rgba(0, 0, 0, 0.06);
+  }
+
+  html[data-theme='dark'] .metric-box:hover,
+  html[data-theme='dark'] .gate-step:hover {
+    box-shadow:
+      0 16px 32px -8px rgba(0, 0, 0, 0.65),
+      0 0 18px -4px rgba(10, 132, 255, 0.16);
+  }
+
+  /* Table rows inside Other Projects */
+  tbody tr {
+    transition:
+      background-color 180ms ease,
+      transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  tbody tr:hover {
+    background: var(--bg-surface-hover);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-card:hover,
+  .surface-card:hover,
+  .hero-side-card:hover,
+  .timeline-item:hover,
+  .gate-pipeline:hover,
+  .sim-panel:hover,
+  .metric-box:hover,
+  .gate-step:hover,
+  .btn:hover {
+    transform: none !important;
+    translate: none !important;
+  }
+}

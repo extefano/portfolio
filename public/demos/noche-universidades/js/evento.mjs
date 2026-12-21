@@ -231,7 +231,7 @@ function showScreen(screen) {
 
 async function loadBanks() {
   try {
-    const sources = { general: '/data/evento-general.json', ingenieria: '/data/evento.json' };
+    const sources = { general: './data/evento-general.json', ingenieria: './data/evento.json' };
     const entries = await Promise.all(AUDIENCES.map(async (audience) => {
       const response = await fetch(sources[audience]);
       if (!response.ok) throw new Error('Banco no disponible');

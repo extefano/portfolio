@@ -14,6 +14,7 @@ export interface ProjectDemoProps {
   variant?: 'screen' | 'modal' | 'page';
   viewport?: 'desktop' | 'mobile';
   expanded?: boolean;
+  onReady?: () => void;
 }
 
 export function isIframeDemo(kind: ProjectRecord['demoMode']['kind']): boolean {
@@ -30,6 +31,7 @@ export function ProjectDemo({
   variant = 'modal',
   viewport = 'desktop',
   expanded = false,
+  onReady,
 }: ProjectDemoProps) {
   const { demoMode } = project;
   const title = locale === 'en' && project.titleEn ? project.titleEn : project.title;
@@ -41,7 +43,7 @@ export function ProjectDemo({
           src={demoMode.route}
           title={title}
           className="screen-live-iframe"
-          loading="lazy"
+          onLoad={onReady}
         />
       );
     }
@@ -67,7 +69,7 @@ export function ProjectDemo({
           src={demoMode.url}
           title={title}
           className="screen-live-iframe"
-          loading="lazy"
+          onLoad={onReady}
         />
       );
     }
