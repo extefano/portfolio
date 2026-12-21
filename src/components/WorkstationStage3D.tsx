@@ -258,7 +258,8 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
   }, []);
 
   if (!activeProject) return null;
-  const activeHardware = getProjectHardware(activeProject);
+  const activeDisplayTitle =
+    locale === 'en' && activeProject.titleEn ? activeProject.titleEn : activeProject.title;
 
   return (
     <section
@@ -283,8 +284,8 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
             </p>
             <h2 className="section-title">
               {locale === 'es'
-                ? 'Probá cada sitio real funcionando en su PC 3D'
-                : 'Experience every live app running inside its 3D PC'}
+                ? 'Demos de proyectos realizados por mí'
+                : 'Live demos of my projects'}
             </h2>
           </div>
 
@@ -604,8 +605,8 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
           </button>
 
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-            <div style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--ink-primary)' }}>
-              {activeHardware.modelName} · {activeProject.title.split('—')[0]?.trim()}{' '}
+            <div style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--ink-primary)' }}>
+              {activeDisplayTitle.split('—')[0]?.trim()}{' '}
               <span className="mono tabular" style={{ color: 'var(--ink-muted)', fontWeight: 500 }}>
                 ({String(safeIndex + 1).padStart(2, '0')}/{String(projects.length).padStart(2, '0')})
               </span>

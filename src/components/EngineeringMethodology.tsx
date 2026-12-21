@@ -113,6 +113,7 @@ export function EngineeringMethodology({ locale }: EngineeringMethodologyProps) 
         {/* Sleek Dark Charcoal #18181B Terminal Console */}
         <div
           className="gate-terminal"
+          data-cursor-theme="dark"
           role="region"
           aria-label={
             locale === 'es'

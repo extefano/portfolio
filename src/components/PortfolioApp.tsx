@@ -380,8 +380,8 @@ export function PortfolioApp() {
                   </h3>
                   <p style={{ margin: '4px 0 0', fontSize: '0.84rem', color: 'var(--ink-secondary)' }}>
                     {locale === 'es'
-                      ? 'Problema → decisión técnica → resultado verificable en producción o código abierto.'
-                      : 'Problem → technical decision → verifiable production or open-source outcome.'}
+                      ? 'Resumen claro sin jerga técnica. Hacé clic en cualquier tarjeta para abrir el caso completo (2 min de lectura).'
+                      : 'Plain-language summaries upfront. Click anywhere on a card to read the full guided case (2 min read).'}
                   </p>
                 </div>
 
@@ -394,6 +394,20 @@ export function PortfolioApp() {
                         : accentKind === 'fintech'
                           ? 'tag-amber'
                           : 'tag-emerald';
+                    const categoryLabel =
+                      accentKind === 'cloud'
+                        ? locale === 'es'
+                          ? 'Cloud & Datos'
+                          : 'Cloud & Data'
+                        : accentKind === 'fintech'
+                          ? locale === 'es'
+                            ? 'Producto & Fintech'
+                            : 'Product & Fintech'
+                          : locale === 'es'
+                            ? 'IA & Automatización'
+                            : 'AI & Automation';
+                    const displayTitle =
+                      locale === 'en' && project.titleEn ? project.titleEn : project.title;
 
                     return (
                       <article key={project.id} className="project-card" data-accent={accentKind}>
@@ -401,7 +415,7 @@ export function PortfolioApp() {
 
                         <div className="project-card-body">
                           <div className="project-card-top">
-                            <div>
+                            <div style={{ minWidth: 0 }}>
                               <div
                                 style={{
                                   display: 'flex',
@@ -412,15 +426,11 @@ export function PortfolioApp() {
                                 }}
                               >
                                 <span className="tag mono">{project.year}</span>
-                                <span className={`tag ${categoryTagClass}`}>
-                                  {locale === 'es' ? 'Caso Guiado · 2 min' : 'Guided Case · 2 min'}
-                                </span>
+                                <span className={`tag ${categoryTagClass}`}>{categoryLabel}</span>
                                 {project.isPrivateRepo ? (
                                   <span className="tag tag-amber">
                                     <Lock size={11} />
-                                    {locale === 'es'
-                                      ? 'Código privado · Demo verificable'
-                                      : 'Private code · Verifiable demo'}
+                                    {locale === 'es' ? 'Código privado' : 'Private code'}
                                   </span>
                                 ) : (
                                   project.repoUrl && (
@@ -431,19 +441,27 @@ export function PortfolioApp() {
                                 )}
                               </div>
                               <h3 className="project-title">
-                                {locale === 'en' && project.titleEn ? project.titleEn : project.title}
+                                <Link
+                                  href={`/projects/${project.slug}`}
+                                  className="project-card-stretch-link"
+                                  data-cursor="pill"
+                                  data-cursor-label={locale === 'es' ? 'Leer caso' : 'Read case'}
+                                >
+                                  {displayTitle}
+                                </Link>
                               </h3>
-                              <p className="project-subtitle">{project.subtitle[locale]}</p>
                             </div>
                           </div>
 
-                          <p className="project-summary">{project.problemAndImpact[locale]}</p>
+                          <p className="project-summary">
+                            {(project.plainSummary ?? project.problemAndImpact)[locale]}
+                          </p>
 
                           <div className="project-role-box">
                             <strong style={{ color: 'var(--ink-primary)' }}>
-                              {locale === 'es' ? 'Decisión y aporte: ' : 'Decision & role: '}
+                              {locale === 'es' ? 'Mi aporte: ' : 'My role: '}
                             </strong>
-                            {project.myRole[locale]}
+                            {(project.plainRole ?? project.myRole)[locale]}
                           </div>
 
                           <div className="project-metrics">
@@ -456,14 +474,14 @@ export function PortfolioApp() {
                           </div>
 
                           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
-                            {project.stack.slice(0, 4).map((tech) => (
+                            {project.stack.slice(0, 3).map((tech) => (
                               <span key={tech} className="tag" style={{ fontSize: '0.7rem' }}>
                                 {tech}
                               </span>
                             ))}
-                            {project.stack.length > 4 && (
+                            {project.stack.length > 3 && (
                               <span className="tag mono" style={{ fontSize: '0.69rem' }}>
-                                +{project.stack.length - 4}
+                                +{project.stack.length - 3}
                               </span>
                             )}
                           </div>
@@ -472,6 +490,8 @@ export function PortfolioApp() {
                             <Link
                               href={`/projects/${project.slug}`}
                               className="btn btn-primary btn-sm"
+                              data-cursor="pill"
+                              data-cursor-label={locale === 'es' ? 'Leer caso' : 'Read case'}
                             >
                               <FileText size={13} />
                               {locale === 'es' ? 'Leer caso guiado' : 'Read guided case'}
@@ -480,6 +500,8 @@ export function PortfolioApp() {
                             <button
                               type="button"
                               className="btn btn-secondary btn-sm"
+                              data-cursor="pill"
+                              data-cursor-label={locale === 'es' ? 'Ver demo' : 'View demo'}
                               onClick={() => setActiveProject(project)}
                             >
                               <Play size={13} />
@@ -492,6 +514,8 @@ export function PortfolioApp() {
                                 target="_blank"
                                 rel="noreferrer"
                                 className="btn btn-ghost btn-sm"
+                                data-cursor="pill"
+                                data-cursor-label={locale === 'es' ? 'Abrir' : 'Open'}
                               >
                                 <Github size={13} />
                                 Repo
@@ -658,7 +682,7 @@ export function PortfolioApp() {
         {/* Highlighted Forest-Emerald Contact Closing Block */}
         <section id="contact" className="section" style={{ borderBottom: 'none' }}>
           <div className="container">
-            <div className="contact-highlight-card">
+            <div className="contact-highlight-card" data-cursor-theme="dark">
               <div className="contact-highlight-inner">
                 <p className="contact-eyebrow">
                   <span className="live-pulse-dot" aria-hidden="true" />

@@ -220,4 +220,20 @@ test('CI/CD terminal console exposes 8 verified quality gates and flagship cards
 
   const accents = new Set(PROJECTS.map((p) => getProjectAccentKind(p)));
   assert.deepEqual(Array.from(accents).sort(), ['ai', 'cloud', 'fintech']);
+
+  const flagshipIds = [
+    'olist-aws-cloud',
+    'analyxer-claude-code',
+    'mcp-servers-utn',
+    'paciscore',
+    'muunar-escrow',
+  ];
+  for (const id of flagshipIds) {
+    const project = PROJECTS.find((p) => p.id === id);
+    assert.ok(project, `Missing flagship project ${id}`);
+    assert.ok(project.plainSummary?.es && project.plainSummary.es.length > 30);
+    assert.ok(project.plainSummary?.en && project.plainSummary.en.length > 30);
+    assert.ok(project.plainRole?.es && project.plainRole.es.length > 20);
+    assert.ok(project.plainRole?.en && project.plainRole.en.length > 20);
+  }
 });

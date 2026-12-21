@@ -28,11 +28,12 @@ const MAGNETIC_SELECTOR = [
   '.nav-links a',
   '.brand-mark',
   '.lens-pill',
-  '.gate-step',
   '.hero-meta-item',
   '.wheel-hint-pill',
   '[data-magnetic="true"]',
 ].join(', ');
+
+const DARK_SURFACE_SELECTOR = '[data-cursor-theme="dark"], .gate-terminal, .contact-highlight-card';
 
 const SURFACE_CARD_SELECTOR = [
   '.linkedin-card',
@@ -85,6 +86,7 @@ export function CustomCursorSystem() {
     let isPressed = false;
     let activeVariant: CursorVariant = 'ring';
     let activeIsInteractive = false;
+    let activeIsDarkSurface = false;
     let activeLabel = '';
 
     let targetX = -100;
@@ -119,6 +121,7 @@ export function CustomCursorSystem() {
       root.dataset.variant = activeVariant;
       root.dataset.interactive = activeIsInteractive ? 'true' : 'false';
       root.dataset.pressed = isPressed ? 'true' : 'false';
+      root.dataset.surface = activeIsDarkSurface ? 'dark' : 'light';
     };
 
     const inspectTarget = (target: EventTarget | null, clientX: number, clientY: number) => {
@@ -128,6 +131,7 @@ export function CustomCursorSystem() {
         activeReticleContainer = null;
         activeVariant = 'ring';
         activeIsInteractive = false;
+        activeIsDarkSurface = false;
         syncRootState();
         return;
       }
@@ -138,6 +142,7 @@ export function CustomCursorSystem() {
       const interactiveEl = target.closest<HTMLElement>(INTERACTIVE_SELECTOR);
       const magneticEl = target.closest<HTMLElement>(MAGNETIC_SELECTOR);
       const surfaceEl = target.closest<HTMLElement>(SURFACE_CARD_SELECTOR);
+      activeIsDarkSurface = Boolean(target.closest(DARK_SURFACE_SELECTOR));
 
       // Priority: if user hovers a specific button/link inside a spotlight/reticle zone,
       // allow explicit button data-cursor (e.g. pill) or magnetic ring to take precedence
@@ -288,6 +293,12 @@ export function CustomCursorSystem() {
     const handlePointerUp = () => {
       isPressed = false;
       syncRootState();
+      if (isVisible) {
+        window.requestAnimationFrame(() => {
+          const el = document.elementFromPoint(targetX, targetY);
+          inspectTarget(el, targetX, targetY);
+        });
+      }
     };
 
     const handlePointerLeave = () => {

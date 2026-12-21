@@ -72,7 +72,8 @@
     background-color 180ms ease;
 }
 
-html[data-theme='dark'] .ez-cursor-dot {
+html[data-theme='dark'] .ez-cursor-dot,
+.ez-cursor-root[data-surface='dark'] .ez-cursor-dot {
   background: #f5f5f7;
 }
 
@@ -84,7 +85,7 @@ html[data-theme='dark'] .ez-cursor-dot {
   height: 24px;
   margin: -12px 0 0 -12px;
   border-radius: 999px;
-  border: 1px solid rgba(17, 17, 17, 0.42);
+  border: 1px solid rgba(15, 23, 42, 0.42);
   background: transparent;
   will-change: transform, opacity, width, height;
   transition:
@@ -96,22 +97,24 @@ html[data-theme='dark'] .ez-cursor-dot {
     background-color 200ms ease;
 }
 
-html[data-theme='dark'] .ez-cursor-ring {
-  border-color: rgba(245, 245, 247, 0.45);
+html[data-theme='dark'] .ez-cursor-ring,
+.ez-cursor-root[data-surface='dark'] .ez-cursor-ring {
+  border-color: rgba(244, 244, 245, 0.62);
 }
 
 /* Interactive magnetic expansion */
 .ez-cursor-root[data-variant='ring'][data-interactive='true'] .ez-cursor-ring {
-  width: 38px;
-  height: 38px;
-  margin: -19px 0 0 -19px;
-  border-color: rgba(17, 17, 17, 0.62);
-  background: rgba(17, 17, 17, 0.045);
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border-color: rgba(5, 150, 105, 0.72);
+  background: rgba(16, 185, 129, 0.08);
 }
 
-html[data-theme='dark'] .ez-cursor-root[data-variant='ring'][data-interactive='true'] .ez-cursor-ring {
-  border-color: rgba(10, 132, 255, 0.72);
-  background: rgba(10, 132, 255, 0.1);
+html[data-theme='dark'] .ez-cursor-root[data-variant='ring'][data-interactive='true'] .ez-cursor-ring,
+.ez-cursor-root[data-surface='dark'][data-variant='ring'][data-interactive='true'] .ez-cursor-ring {
+  border-color: rgba(52, 211, 153, 0.85);
+  background: rgba(16, 185, 129, 0.14);
 }
 
 .ez-cursor-root[data-variant='ring'][data-pressed='true'] .ez-cursor-ring {
@@ -290,9 +293,10 @@ html[data-theme='dark'] .ez-reticle-coords {
     scale 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-html[data-theme='dark'] .ez-cursor-pill {
-  background: #f5f5f7;
-  color: #111111;
+html[data-theme='dark'] .ez-cursor-pill,
+.ez-cursor-root[data-surface='dark'] .ez-cursor-pill {
+  background: #f4f4f5;
+  color: #0f172a;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
 }
 
@@ -312,47 +316,42 @@ html[data-theme='dark'] .ez-cursor-pill {
 }
 
 /* --------------------------------------------------------------------------
-   04 / GLASSMORPHIC SPOTLIGHT GLOW
+   04 / CRISP NON-OBSCURING CARD RING (NO BLUR OVER TEXT)
    -------------------------------------------------------------------------- */
 .ez-cursor-spotlight {
   position: fixed;
   top: 0;
   left: 0;
-  width: 78px;
-  height: 78px;
-  margin: -39px 0 0 -39px;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
   border-radius: 999px;
   opacity: 0;
-  scale: 0.55;
+  scale: 0.65;
   background: radial-gradient(
     circle,
-    rgba(255, 255, 255, 0.52) 0%,
-    rgba(255, 255, 255, 0.16) 58%,
-    rgba(255, 255, 255, 0) 100%
+    rgba(16, 185, 129, 0.08) 0%,
+    rgba(16, 185, 129, 0.02) 60%,
+    rgba(16, 185, 129, 0) 100%
   );
-  border: 1px solid rgba(17, 17, 17, 0.12);
-  backdrop-filter: blur(6px) saturate(130%);
-  -webkit-backdrop-filter: blur(6px) saturate(130%);
-  box-shadow:
-    inset 0 0 18px rgba(255, 255, 255, 0.45),
-    0 6px 24px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(5, 150, 105, 0.36);
+  box-shadow: none;
   will-change: transform, opacity;
   transition:
-    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    scale 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    scale 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-html[data-theme='dark'] .ez-cursor-spotlight {
+html[data-theme='dark'] .ez-cursor-spotlight,
+.ez-cursor-root[data-surface='dark'] .ez-cursor-spotlight {
   background: radial-gradient(
     circle,
-    rgba(255, 255, 255, 0.24) 0%,
-    rgba(10, 132, 255, 0.12) 55%,
-    rgba(255, 255, 255, 0) 100%
+    rgba(52, 211, 153, 0.14) 0%,
+    rgba(16, 185, 129, 0.04) 60%,
+    rgba(16, 185, 129, 0) 100%
   );
-  border-color: rgba(255, 255, 255, 0.22);
-  box-shadow:
-    inset 0 0 22px rgba(255, 255, 255, 0.16),
-    0 0 28px rgba(10, 132, 255, 0.2);
+  border-color: rgba(52, 211, 153, 0.52);
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.18);
 }
 
 .ez-cursor-root[data-variant='spotlight'] .ez-cursor-spotlight {
@@ -375,7 +374,6 @@ html[data-theme='dark'] .ez-cursor-spotlight {
   .nav-links a,
   .brand-mark,
   .lens-pill,
-  .gate-step,
   .hero-meta-item,
   .wheel-hint-pill,
   [data-magnetic='true'] {
@@ -392,18 +390,18 @@ html[data-theme='dark'] .ez-cursor-spotlight {
   .btn:hover {
     transform: translateY(-2px);
     box-shadow:
-      0 10px 24px -6px rgba(0, 0, 0, 0.16),
-      0 3px 8px -2px rgba(0, 0, 0, 0.08);
+      0 10px 24px -6px rgba(15, 23, 42, 0.14),
+      0 3px 8px -2px rgba(15, 23, 42, 0.08);
   }
 
   .btn-primary:hover {
     box-shadow:
-      0 12px 26px -6px rgba(0, 113, 227, 0.42),
-      0 4px 10px -2px rgba(0, 113, 227, 0.24);
+      0 12px 26px -6px rgba(5, 150, 105, 0.42),
+      0 4px 10px -2px rgba(5, 150, 105, 0.24);
   }
 
   .btn-ghost:hover {
-    box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.1);
   }
 
   .btn:active {
@@ -415,8 +413,8 @@ html[data-theme='dark'] .ez-cursor-spotlight {
     transform: translateY(-2px);
     border-color: var(--border-strong);
     box-shadow:
-      0 10px 22px -6px rgba(0, 0, 0, 0.12),
-      0 3px 8px -2px rgba(0, 0, 0, 0.06);
+      0 10px 22px -6px rgba(15, 23, 42, 0.12),
+      0 3px 8px -2px rgba(15, 23, 42, 0.06);
   }
 
   a.tag {
@@ -463,7 +461,7 @@ html[data-theme='dark'] .ez-cursor-spotlight {
     opacity: 0;
     background: radial-gradient(
       340px circle at var(--mx, 50%) var(--my, 50%),
-      rgba(0, 113, 227, 0.065),
+      rgba(16, 185, 129, 0.065),
       transparent 65%
     );
     transition: opacity 280ms ease;
@@ -479,8 +477,8 @@ html[data-theme='dark'] .ez-cursor-spotlight {
   html[data-theme='dark'] .interactive-surface::before {
     background: radial-gradient(
       360px circle at var(--mx, 50%) var(--my, 50%),
-      rgba(255, 255, 255, 0.085),
-      rgba(10, 132, 255, 0.05) 40%,
+      rgba(255, 255, 255, 0.07),
+      rgba(16, 185, 129, 0.08) 40%,
       transparent 70%
     );
   }
@@ -502,12 +500,12 @@ html[data-theme='dark'] .ez-cursor-spotlight {
   .interactive-surface:hover,
   .interactive-surface[data-surface-hover='true'] {
     transform: perspective(1100px) rotateX(var(--card-rx, 0deg)) rotateY(var(--card-ry, 0deg))
-      translateY(-4px) scale(1.005);
+      translateY(-3px) scale(1.004);
     border-color: var(--border-strong);
     box-shadow:
-      0 22px 46px -10px rgba(0, 0, 0, 0.13),
-      0 8px 20px -4px rgba(0, 0, 0, 0.07),
-      0 0 0 1px rgba(0, 0, 0, 0.05);
+      0 22px 46px -10px rgba(15, 23, 42, 0.13),
+      0 8px 20px -4px rgba(15, 23, 42, 0.07),
+      0 0 0 1px rgba(15, 23, 42, 0.04);
   }
 
   html[data-theme='dark'] .linkedin-card:hover,
@@ -528,7 +526,7 @@ html[data-theme='dark'] .ez-cursor-spotlight {
   html[data-theme='dark'] .interactive-surface[data-surface-hover='true'] {
     box-shadow:
       0 24px 52px -10px rgba(0, 0, 0, 0.72),
-      0 0 28px -4px rgba(10, 132, 255, 0.16),
+      0 0 28px -4px rgba(16, 185, 129, 0.18),
       0 0 0 1px rgba(255, 255, 255, 0.14);
   }
 
@@ -543,32 +541,33 @@ html[data-theme='dark'] .ez-cursor-spotlight {
     opacity: 1;
   }
 
-  /* Compact sub-cards (metric boxes & quality gate steps) */
-  .metric-box,
-  .gate-step {
+  /* Compact sub-cards (metric boxes) */
+  .metric-box {
     position: relative;
     transition:
-      translate 220ms cubic-bezier(0.22, 1, 0.36, 1),
       transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
       box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
       border-color 200ms ease,
       background-color 200ms ease;
   }
 
-  .metric-box:hover,
-  .gate-step:hover {
-    transform: translateY(-3px) scale(1.012);
+  .metric-box:hover {
+    transform: translateY(-2px);
     border-color: var(--border-strong);
     box-shadow:
-      0 14px 28px -8px rgba(0, 0, 0, 0.11),
-      0 4px 10px -2px rgba(0, 0, 0, 0.06);
+      0 14px 28px -8px rgba(15, 23, 42, 0.11),
+      0 4px 10px -2px rgba(15, 23, 42, 0.06);
   }
 
-  html[data-theme='dark'] .metric-box:hover,
-  html[data-theme='dark'] .gate-step:hover {
+  html[data-theme='dark'] .metric-box:hover {
     box-shadow:
       0 16px 32px -8px rgba(0, 0, 0, 0.65),
-      0 0 18px -4px rgba(10, 132, 255, 0.16);
+      0 0 18px -4px rgba(16, 185, 129, 0.18);
+  }
+
+  /* Keep terminal gate steps grounded and grid-aligned on hover */
+  .gate-step:hover {
+    transform: none;
   }
 
   /* Table rows inside Other Projects */

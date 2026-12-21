@@ -16,7 +16,13 @@ Portafolio profesional interactivo y **Live Lab** de Estéfano Zappa (`@extefano
 Antes de cualquier commit o despliegue deben pasar en verde:
 ```bash
 npm run typecheck
+npm run lint
 npm test
 npm run build
 node --check server.js
 ```
+
+## Flujo de Ramas y Despliegue
+- Todos los cambios verificados se commitean y pushean directamente a `main` (`origin/main`), sin crear ramas intermedias salvo pedido explícito.
+- No hay auto-deploy a Cloud Run en GitHub Actions: después de pushear cambios que afecten la app publicada, redesplegar el servicio `estefano-portfolio` (`zeta-webbing-f8p5g`, región `us-west2`, Starter Tier) con el `out/` recién generado y verificar que no haya claves/secretos en el bundle.
+

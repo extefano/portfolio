@@ -12,6 +12,14 @@ export const PROJECTS: ProjectRecord[] = [
       es: 'Plataforma Fintech/AgroTech en Next.js 16 + Supabase RLS + liquidaciones Escrow USDC (Stellar Soroban & migración Hedera)',
       en: 'Fintech/AgroTech platform in Next.js 16 + Supabase RLS + USDC Escrow settlements (Stellar Soroban & Hedera migration)',
     },
+    plainSummary: {
+      es: 'Ayuda a productores agropecuarios a demostrar el origen de su mercadería para exportar a Europa y cobrar de forma segura con un depósito en garantía digital que se libera al cumplir la entrega.',
+      en: 'Helps agricultural producers prove product origin for European exports and get paid safely through a digital escrow deposit released upon delivery.',
+    },
+    plainRole: {
+      es: 'Desarrollé la interfaz principal, protegí los datos para que cada usuario vea solo su información y migré el sistema de pagos entre dos redes digitales.',
+      en: 'Built the main interface, isolated each user’s private data at the database level, and migrated the payment layer between two digital networks.',
+    },
     problemAndImpact: {
       es: 'Resuelve la verificación exportadora EUDR y la liquidación financiera segura entre compradores y productores mediante contratos de escrow en USDC, evitando intermediación opaca y fallos de conciliación.',
       en: 'Solves EUDR export traceability and trustless settlement between buyers and producers through USDC escrow contracts, removing opaque intermediaries and reconciliation errors.',
@@ -59,6 +67,14 @@ export const PROJECTS: ProjectRecord[] = [
       es: 'Directorio de oficios y presupuestos en Next.js 16 + Prisma 7 + PostgreSQL + APK Capacitor, gobernado con CLAUDE.md',
       en: 'Trades & quotes marketplace in Next.js 16 + Prisma 7 + PostgreSQL + Capacitor APK, governed with CLAUDE.md',
     },
+    plainSummary: {
+      es: 'Conecta personas que necesitan un oficio (plomería, electricidad, mecánica) con prestadores, permitiendo pedir y comparar presupuestos desde la web o el celular, incluso sin conexión.',
+      en: 'Connects people needing trade services with local providers so they can request and compare quotes from web or mobile, even offline.',
+    },
+    plainRole: {
+      es: 'Construí la base de la aplicación y armé 8 controles automáticos que revisan calidad, seguridad y velocidad en menos de 1 minuto antes de cada publicación.',
+      en: 'Built the application foundation and set up 8 automated checks verifying quality, security, and speed in under a minute before every release.',
+    },
     problemAndImpact: {
       es: 'Conecta clientes y prestadores con presupuestos claros y soporte PWA offline + empaquetado móvil Android, manteniendo calidad de producción mediante 8 gates automatizados en menos de 60 segundos.',
       en: 'Connects clients and tradespeople with structured quotes, offline PWA support, and Android packaging, enforcing production quality via 8 automated gates running under 60 seconds.',
@@ -104,6 +120,14 @@ export const PROJECTS: ProjectRecord[] = [
     subtitle: {
       es: 'Plataforma analítica end-to-end en AWS (Bootcamp Devlights 5.0): Lambda, S3, SSM/OIDC CI/CD, EC2 Docker, DW Gold, Metabase y Bedrock',
       en: 'End-to-end AWS analytics platform (Devlights Bootcamp 5.0): Lambda, S3, OIDC/SSM CI/CD, EC2 Docker, Gold DW, Metabase & Bedrock',
+    },
+    plainSummary: {
+      es: 'Convierte más de 1,55 millones de ventas reales de un e-commerce en tableros claros y un asistente de IA que responde preguntas del negocio en lenguaje normal.',
+      en: 'Turns 1.55M+ real e-commerce sales into executive dashboards and an AI assistant that answers business questions in plain language.',
+    },
+    plainRole: {
+      es: 'Diseñé la infraestructura en la nube para que los datos se actualicen solos, los servidores cuesten lo mínimo y todo se publique sin contraseñas ni accesos inseguros.',
+      en: 'Designed the cloud setup so data refreshes automatically, servers run at minimal cost, and updates deploy safely without open passwords or exposed ports.',
     },
     problemAndImpact: {
       es: 'Transforma 1.55M+ registros transaccionales de e-commerce (Supabase PostgreSQL) en un Data Warehouse Medallion (bronze → silver → gold) con dashboards ejecutivos y asistente IA sobre Amazon Bedrock, operando con costos optimizados ("arquitectura dormida").',
@@ -197,6 +221,14 @@ export const PROJECTS: ProjectRecord[] = [
     subtitle: {
       es: 'Orquestador Docker que ejecuta linters estáticos + Claude Code (-p --output-format json) para revisar PRs de GitHub',
       en: 'Docker orchestrator running static linters + headless Claude Code (-p --output-format json) for automated GitHub PR reviews',
+    },
+    plainSummary: {
+      es: 'Revisa automáticamente los cambios de código que sube un equipo antes de publicarlos: detecta errores, fallas de seguridad y mejoras posibles en minutos.',
+      en: 'Automatically reviews code changes before a team publishes them, catching bugs, security risks, and improvements in minutes.',
+    },
+    plainRole: {
+      es: 'Creé todo el sistema de punta a punta en un entorno aislado, con límite de gasto por revisión para evitar costos sorpresa.',
+      en: 'Built the full system end to end inside an isolated container with a strict per-review budget cap to prevent runaway costs.',
     },
     problemAndImpact: {
       es: 'Elimina revisiones manuales repetitivas y costos de SaaS cerrados al ejecutar auditorías de bugs lógicos, OWASP y rendimiento en un sandbox Docker local con presupuesto acotado por PR.',
@@ -323,6 +355,14 @@ export const PROJECTS: ProjectRecord[] = [
     subtitle: {
       es: 'Servidores Model Context Protocol en Python y Docker para que agentes IA operen software estadístico real (G.I.E.S.I.N.)',
       en: 'Python & Docker Model Context Protocol servers enabling AI agents to drive real statistical software (UTN G.I.E.S.I.N.)',
+    },
+    plainSummary: {
+      es: 'Permite que investigadores universitarios carguen tablas de datos y ejecuten análisis estadísticos escribiendo instrucciones en lenguaje normal, sin operar menús complejos a mano.',
+      en: 'Lets university researchers load spreadsheets and run statistical analyses using plain-language prompts instead of complex manual menus.',
+    },
+    plainRole: {
+      es: 'Desarrollé los puentes seguros que conectan asistentes de IA con programas estadísticos reales durante mi beca de investigación en la UTN.',
+      en: 'Built the secure bridges connecting AI assistants to real statistical software during my research fellowship at UTN.',
     },
     problemAndImpact: {
       es: 'Permite a investigadores ejecutar carga de datasets (CSV/XLSX/DBF), análisis descriptivos, normalidad y ANOVA mediante lenguaje natural conectado de forma segura por MCP.',

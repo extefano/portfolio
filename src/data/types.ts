@@ -41,6 +41,8 @@ export interface ProjectRecord {
   featured: boolean;
   categories: Exclude<TechCategory, 'all'>[];
   subtitle: LocalizedText;
+  plainSummary?: LocalizedText;
+  plainRole?: LocalizedText;
   problemAndImpact: LocalizedText;
   myRole: LocalizedText;
   architectureHighlights: Record<Locale, string[]>;

@@ -102,6 +102,8 @@ html[data-theme='dark'] .wheel-hint-pill {
 
 .stage-3d-viewport.is-stage-fullscreen {
   perspective: none;
+  isolation: auto;
+  z-index: 95;
 }
 
 .stage-3d-track.is-stage-fullscreen {
@@ -148,6 +150,10 @@ html[data-theme='dark'] .wheel-hint-pill {
   flex: 1;
   height: 100% !important;
   border-radius: 12px;
+}
+
+.stage-3d-slot.is-fullscreen .device-screen-glass::after {
+  display: none;
 }
 
 .stage-3d-slot.is-fullscreen .stand-neck,
