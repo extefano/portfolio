@@ -6,30 +6,25 @@
   <title>AWS Devlights Bootcamp — Canva SVG con Flujo Animado</title>
   <style>
     :root {
-      --background: #F8FAFC;
+      --background: #F5F5F7;
       --card: #FFFFFF;
-      --foreground: #0F172A;
-      --muted-foreground: #475569;
-      --border: #CBD5E1;
-      --primary: #5B5CE6;
+      --foreground: #1D1D1F;
+      --muted-foreground: #6E6E73;
+      --border: rgba(0, 0, 0, 0.08);
+      --primary: #0071E3;
       --primary-foreground: #FFFFFF;
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --background: #0F172A;
-        --card: #1E293B;
-        --foreground: #F8FAFC;
-        --muted-foreground: #94A3B8;
-        --border: #334155;
-      }
-    }
     * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
     body {
       background: var(--background);
       color: var(--foreground);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      margin: 0;
-      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      padding: 0;
       -webkit-font-smoothing: antialiased;
     }
     .max-w-\[1200px\] { max-width: 1200px; }
@@ -171,65 +166,176 @@
     }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-3 sm:p-5">
-  <div class="max-w-[1200px] mx-auto space-y-3">
+  <style>
+    .stage-shell {
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+    .flow-track {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 9999px;
+      background: rgba(118, 118, 128, 0.11);
+    }
+    .flow-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted-foreground);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 9999px;
+      white-space: nowrap;
+    }
+    .flow-btn:hover {
+      color: var(--foreground);
+    }
+    .flow-btn.btn-active {
+      background: #FFFFFF !important;
+      color: #1D1D1F !important;
+      border: 0 !important;
+      font-weight: 600;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.10);
+    }
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .ctrl-btn {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      white-space: nowrap;
+    }
+    .ctrl-btn:hover {
+      border-color: rgba(0, 0, 0, 0.22);
+      background: #F5F5F7;
+    }
+    .ctrl-btn-sim {
+      border-color: #E45E00;
+      color: #E45E00;
+      background: rgba(237, 87, 0, 0.06);
+    }
+    .ctrl-btn-sim:hover {
+      background: #E45E00;
+      color: #FFFFFF;
+      border-color: #E45E00;
+    }
+    .speed-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted-foreground);
+      background: #F5F5F7;
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      padding: 4px 10px;
+    }
+    .inspector-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .canvas-frame {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 720px) {
+      .legend-grid { grid-template-columns: 1fr; }
+    }
+    .legend-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      line-height: 1.35;
+      color: var(--muted-foreground);
+    }
+    .legend-item strong { color: var(--foreground); }
+  </style>
+<body>
+  <div class="stage-shell">
 
-    <!-- Top Controls Bar -->
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
-        <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight">AWS Devlights Bootcamp — SVG Original de Canva + Flujo Animado</h1>
-          <p class="text-xs text-[var(--muted-foreground)]">
-            Base vectorial 100% original exportada desde Canva, extendida con CI/CD, Caddy HTTPS, Streamlit, Security Group rojo y paquetes animados.
-          </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="btn-play" onclick="togglePlay()" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition">
-            ⏸ Pausar
-          </button>
-          <button id="btn-sim" onclick="runEtlSimulation()" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#E45E00] text-[#E45E00] bg-transparent hover:bg-[#E45E00] hover:text-white transition">
-            ▶ Simular ejecución ELT
-          </button>
-          <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)] bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-1">
-            <span>Velocidad</span>
-            <input id="speed-range" type="range" min="0.4" max="2.4" step="0.2" value="1" oninput="updateSpeed(this.value)" class="w-20 accent-[#E45E00]" />
-            <span id="speed-label" class="font-mono tabular-nums text-[var(--foreground)] w-7">1.0×</span>
-          </label>
-        </div>
+    <!-- Compact Single-Row Toolbar -->
+    <div class="toolbar">
+      <div class="flow-track" role="group" aria-label="Filtrar flujo animado">
+        <button data-flow="all" onclick="setFlow('all')" class="flow-btn btn-active">
+          Todo
+        </button>
+        <button data-flow="elt" onclick="setFlow('elt')" class="flow-btn">
+          ELT Medallion
+        </button>
+        <button data-flow="portal" onclick="setFlow('portal')" class="flow-btn">
+          Portal + BI + IA
+        </button>
+        <button data-flow="cicd" onclick="setFlow('cicd')" class="flow-btn">
+          CI/CD
+        </button>
       </div>
 
-      <!-- Flow Filter Buttons -->
-      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border)]">
-        <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">Flujo animado:</span>
-        <button data-flow="all" onclick="setFlow('all')" class="flow-btn btn-active text-xs font-medium px-2.5 py-1 rounded-md border border-[var(--border)] transition">
-          Todo el sistema
+      <div class="toolbar-actions">
+        <button id="btn-play" onclick="togglePlay()" class="ctrl-btn">
+          ⏸ Pausar
         </button>
-        <button data-flow="elt" onclick="setFlow('elt')" class="flow-btn text-xs font-medium px-2.5 py-1 rounded-md border border-[var(--border)] bg-transparent hover:border-[#E45E00] transition">
-          1. ELT Medallion (Supabase → S3 → DW → SNS)
+        <button id="btn-sim" onclick="runEtlSimulation()" class="ctrl-btn ctrl-btn-sim">
+          ▶ Simular ELT
         </button>
-        <button data-flow="portal" onclick="setFlow('portal')" class="flow-btn text-xs font-medium px-2.5 py-1 rounded-md border border-[var(--border)] bg-transparent hover:border-[#0D9488] transition">
-          2. Portal HTTPS + BI + IA (Caddy → Streamlit / Metabase / Bedrock)
-        </button>
-        <button data-flow="cicd" onclick="setFlow('cicd')" class="flow-btn text-xs font-medium px-2.5 py-1 rounded-md border border-[var(--border)] bg-transparent hover:border-[#5B5CE6] transition">
-          3. Git + CI/CD (PC → GitHub Actions → OIDC → SSM)
-        </button>
+        <label class="speed-pill" title="Velocidad de animación">
+          <input id="speed-range" type="range" min="0.4" max="2.4" step="0.2" value="1" oninput="updateSpeed(this.value)" style="width: 64px; accent-color: #E45E00; margin: 0;" />
+          <span id="speed-label" class="font-mono tabular-nums" style="color: var(--foreground); width: 28px; text-align: right;">1.0×</span>
+        </label>
       </div>
     </div>
 
-    <!-- Live Status / Inspector Bar -->
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-      <div class="flex items-center gap-2.5">
-        <span id="status-dot" class="inline-block w-2.5 h-2.5 rounded-full bg-[#10B981] shrink-0"></span>
-        <span id="status-badge" class="font-bold px-2 py-0.5 rounded bg-[#10B981]/15 text-[#10B981] shrink-0">CANVA SVG EN VIVO</span>
-        <span id="status-text" class="text-[var(--foreground)]">Hacé clic en cualquier bloque del gráfico para ver su rol técnico o ejecutá <strong>Simular ejecución ELT</strong>.</span>
-      </div>
-      <span id="status-meta" class="font-mono text-[var(--muted-foreground)] shrink-0">viewBox 768×576 (1024×768)</span>
-    </div>
-
-    <!-- Main SVG Container (Authentic Canva SVG + Interactive Animated Layers) -->
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2 sm:p-3 overflow-x-auto">
+    <!-- Main Interactive Diagram Canvas -->
+    <div class="canvas-frame">
       <svg id="canva-stage" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
-           viewBox="0 0 768 576" class="w-full min-w-[780px] h-auto block rounded-lg select-none"
+           viewBox="0 0 768 576" class="w-full h-auto block select-none"
            font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
         <defs>
           <marker id="ext-arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
@@ -371,19 +477,29 @@
       </svg>
     </div>
 
+    <!-- Minimal Inspector Strip (below canvas so diagram stays unobstructed) -->
+    <div class="inspector-bar">
+      <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
+        <span id="status-dot" style="display: inline-block; width: 8px; height: 8px; border-radius: 9999px; background: #10B981; flex-shrink: 0;"></span>
+        <span id="status-badge" style="font-size: 10.5px; font-weight: 700; letter-spacing: 0.03em; padding: 2px 7px; border-radius: 6px; background: rgba(16, 185, 129, 0.14); color: #059669; flex-shrink: 0;">SISTEMA COMPLETO</span>
+        <span id="status-text" style="color: var(--foreground);">Hacé clic en cualquier servicio del diagrama para ver su rol técnico.</span>
+      </div>
+      <span id="status-meta" class="font-mono" style="font-size: 11px; color: var(--muted-foreground); flex-shrink: 0;">us-east-2 · 3 flujos</span>
+    </div>
+
     <!-- Compact Legend -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg px-3 py-2 flex items-center gap-2">
-        <span class="w-3 h-3 rounded-full bg-[#F59E0B] shrink-0"></span>
-        <span><strong>ELT Medallion:</strong> EventBridge → Supabase/Lambda → S3 ↔ Orchestrator → Bronze/Silver/Gold → SNS</span>
+    <div class="legend-grid">
+      <div class="legend-item">
+        <span style="width: 9px; height: 9px; border-radius: 9999px; background: #F59E0B; flex-shrink: 0;"></span>
+        <span><strong>ELT Medallion:</strong> EventBridge → Lambda → S3 ↔ Orchestrator → Bronze / Silver / Gold → SNS</span>
       </div>
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg px-3 py-2 flex items-center gap-2">
-        <span class="w-3 h-3 rounded-full bg-[#0D9488] shrink-0"></span>
-        <span><strong>Portal &amp; IA:</strong> Usuarios ↔ Caddy `:443` → Streamlit (`ia_ro`) / Metabase ↔ GOLD &amp; Bedrock</span>
+      <div class="legend-item">
+        <span style="width: 9px; height: 9px; border-radius: 9999px; background: #0D9488; flex-shrink: 0;"></span>
+        <span><strong>Portal &amp; IA:</strong> Caddy :443 → Streamlit (ia_ro) / Metabase ↔ Gold &amp; Bedrock</span>
       </div>
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg px-3 py-2 flex items-center gap-2">
-        <span class="w-3 h-3 rounded-full bg-[#5B5CE6] shrink-0"></span>
-        <span><strong>Git + CI/CD:</strong> PC del Equipo → GitHub Actions (`pytest` + OIDC) → SSM → EC2</span>
+      <div class="legend-item">
+        <span style="width: 9px; height: 9px; border-radius: 9999px; background: #5B5CE6; flex-shrink: 0;"></span>
+        <span><strong>CI/CD:</strong> GitHub Actions (pytest + OIDC) → AWS SSM → EC2</span>
       </div>
     </div>
   </div>
@@ -489,7 +605,7 @@
         else el.classList.toggle('dimmed', !(el.dataset.flows || '').split(' ').includes(flow));
       });
       const labels = {
-        all: ['CANVA SVG EN VIVO', '#10B981', 'Mostrando los 3 flujos sobre el SVG original de Canva. Hacé clic en cualquier componente para ver detalles.', 'viewBox 768×576'],
+        all: ['SISTEMA COMPLETO', '#059669', 'Hacé clic en cualquier servicio del diagrama para ver su rol técnico.', 'us-east-2 · 3 flujos'],
         elt: ['ELT MEDALLION', '#E45E00', 'EventBridge → Supabase/Lambda → S3 ↔ Orchestrator → Bronze / Silver / Gold → SNS (Email).', '9 tablas ecommerce'],
         portal: ['PORTAL + BI + IA', '#0D9488', 'Usuarios ↔ Caddy (:443 HTTPS) → Streamlit (ia_ro) y Metabase ↔ GOLD + Amazon Bedrock (Nova 2 Lite).', 'https://olist-g10.dev.ar'],
         cicd: ['GIT + CI/CD', '#5B5CE6', 'PC del Equipo → GitHub Actions (pytest + AWS OIDC) → SSM Run Command → EC2.', 'Sin claves estáticas']
@@ -547,7 +663,7 @@
       function next() {
         document.querySelectorAll('.hotspot.sim-active').forEach((h) => h.classList.remove('sim-active'));
         if (i >= steps.length) {
-          updateStatus('SIMULACIÓN OK', '#10B981', 'Recorrido ELT Medallion completado sobre el SVG original de Canva.', '7 / 7 pasos');
+          updateStatus('SIMULACIÓN OK', '#059669', 'Recorrido ELT Medallion completado de punta a punta.', '7 / 7 pasos');
           simTimer = null;
           return;
         }
@@ -561,6 +677,21 @@
 
     initPackets();
     requestAnimationFrame(animate);
+
+    // Reporta el alto real del diagrama al contenedor padre para evitar doble scroll en iframe.
+    function postHeight() {
+      if (window.parent === window) return;
+      const shell = document.querySelector('.stage-shell');
+      const h = shell ? Math.ceil(shell.getBoundingClientRect().height) : document.documentElement.scrollHeight;
+      window.parent.postMessage({ type: 'olist-diagram-height', height: h }, window.location.origin);
+    }
+    window.addEventListener('load', postHeight);
+    window.addEventListener('resize', postHeight);
+    if (typeof ResizeObserver !== 'undefined') {
+      const shell = document.querySelector('.stage-shell');
+      if (shell) new ResizeObserver(postHeight).observe(shell);
+    }
+    setTimeout(postHeight, 120);
   </script>
 </body>
 </html>

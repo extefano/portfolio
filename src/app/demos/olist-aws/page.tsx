@@ -1,24 +1,65 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
+  Check,
   Cloud,
   Code2,
+  Copy,
   ExternalLink,
   Layers,
+  Maximize2,
   Play,
   Presentation,
   ShieldCheck,
+  X,
 } from 'lucide-react';
 import { DemoBackToPortfolioLink } from '@/components/DemoBackToPortfolioLink';
 import { OlistAwsSimulator } from '@/components/demos/OlistAwsSimulator';
 
 type TabId = 'animated' | 'slides' | 'code' | 'simulator';
 
-const ARCHITECTURE_SLIDES = [
+interface ArchitectureSlide {
+  id: string;
+  shortLabel: string;
+  title: string;
+  image: string;
+  summary: string;
+  highlights: string[];
+}
+
+interface CodeSnippet {
+  id: string;
+  shortLabel: string;
+  title: string;
+  badge: string;
+  why: string;
+  code: string;
+}
+
+const KEY_METRICS = [
+  {
+    value: '1.55M+',
+    label: 'Filas procesadas',
+    detail: '9 tablas OLTP desde Supabase → S3 → PostgreSQL 16 DW (Medallion)',
+  },
+  {
+    value: '0 SSH',
+    label: 'Superficie expuesta',
+    detail: 'CI/CD keyless vía GitHub OIDC + despliegue remoto por AWS SSM',
+  },
+  {
+    value: 'NAT $0',
+    label: 'Arquitectura dormida',
+    detail: 'Lambda fuera de VPC + EC2 Docker + Bedrock Nova 2 Lite bajo demanda',
+  },
+];
+
+const ARCHITECTURE_SLIDES: ArchitectureSlide[] = [
   {
     id: 'complete',
-    title: '01 · Arquitectura Cloud AWS Completa (Propuesta B)',
+    shortLabel: '01 · Completa',
+    title: '01 · Arquitectura Cloud AWS Completa',
     image: '/demos/olist-aws/propuesta-b-completo.png',
     summary:
       'Conexión end-to-end en AWS diseñada para operar con costo mínimo ("arquitectura dormida"): EventBridge dispara AWS Lambda (Python 3.14), extrae 9 tablas de Supabase OLTP a Amazon S3 (.csv.gz + manifest.json), dispara por AWS SSM el orquestador ETL en EC2 Docker, alimenta PostgreSQL 16 DW + Metabase + Portal Streamlit con Amazon Bedrock (Nova 2 Lite) y reporta cada corrida por SNS y CloudWatch.',
@@ -30,18 +71,20 @@ const ARCHITECTURE_SLIDES = [
   },
   {
     id: 'data',
+    shortLabel: '02 · Medallion',
     title: '02 · Arquitectura de Datos Medallion (Bronze → Silver → Gold)',
     image: '/demos/olist-aws/propuesta-a-datos.png',
     summary:
       'Transformación reproducible de 1.55M+ filas transaccionales (99,441 pedidos, 1,000,163 registros de geolocalización, pagos, reseñas y marketing) desde S3 Bronze hacia un Data Warehouse PostgreSQL 16 con modelo constelación Gold (2 tablas de hechos, 6 dimensiones y 4 vistas OLAP de solo lectura `gold_ro`).',
     highlights: [
-      'Aislamiento de lectura: Metabase y Bedrock consultan solo el rol `gold_ro` del DW (nunca Supabase OLTP)',
+      'Aislamiento de lectura: Metabase y Bedrock consultan solo el rol `gold_ro` del DW',
       'Cuadratura automática de totales en cada corrida ETL con verificación de integridad',
       'Caché LRU en el asistente Amazon Bedrock para latencia baja y resiliencia ErrorLLM',
     ],
   },
   {
     id: 'deploy',
+    shortLabel: '03 · CI/CD',
     title: '03 · CI/CD Keyless (OIDC + SSM) y Entornos Prod / QA',
     image: '/demos/olist-aws/propuesta-a-deployment.png',
     summary:
@@ -54,9 +97,10 @@ const ARCHITECTURE_SLIDES = [
   },
 ];
 
-const AWS_CODE_SNIPPETS = [
+const AWS_CODE_SNIPPETS: CodeSnippet[] = [
   {
     id: 'lambda',
+    shortLabel: 'Lambda Bronze',
     title: 'AWS Lambda · extract_olist_bronze.py',
     badge: 'Python 3.14 · Serverless + S3 + SSM',
     why: 'Extrae las 9 tablas OLTP en formato .csv.gz + manifest.json hacia S3 Bronze y dispara el orquestador ETL en EC2 vía AWS SSM sin abrir SSH, publicando alertas en SNS ante cualquier falla.',
@@ -73,13 +117,14 @@ ECOMMERCE_TABLES: list[tuple[str, str]] = [
     ("ecommerce", "vendedores"),
 ]
 # Variables de entorno en AWS Lambda:
-# - OLIST_RO_DSN         -> Conexión read-only a Supabase PostgreSQL 17
+# - OLIST_RO_DSN          -> Conexión read-only a Supabase PostgreSQL 17
 # - S3_BUCKET / S3_PREFIX -> s3://<bucket>/bronze/ (archivos .csv.gz + manifest.json)
-# - EC2_INSTANCE_ID      -> Dispara scripts/orchestrator.py vía AWS SSM SendCommand
-# - SNS_TOPIC_ARN        -> Notificación inmediata por email ante errores`,
+# - EC2_INSTANCE_ID       -> Dispara scripts/orchestrator.py vía AWS SSM SendCommand
+# - SNS_TOPIC_ARN         -> Notificación inmediata por email ante errores`,
   },
   {
     id: 'oidc-ssm',
+    shortLabel: 'GitHub Actions',
     title: 'GitHub Actions · deploy-portal.yml (OIDC + AWS SSM)',
     badge: 'CI/CD Keyless · Zero SSH',
     why: 'Ejecuta pytest antes de tocar producción y despliega servicios Docker Compose en la EC2 sin llaves AWS permanentes ni puerto 22 abierto, esperando el resultado real con `aws ssm wait`.',
@@ -105,6 +150,7 @@ jobs:
   },
   {
     id: 'caddy',
+    shortLabel: 'Caddyfile PWA',
     title: 'Reverse Proxy & PWA · infra/docker/caddy/Caddyfile',
     badge: 'HTTPS Automático · /portal/ + /QA/',
     why: 'Unifica en un único dominio HTTPS el portal de producción (`/portal/`), el entorno permanente de pruebas (`/QA/`), Metabase BI y la inyección automática de Service Worker + Manifest PWA.',
@@ -129,21 +175,62 @@ jobs:
   },
 ];
 
+interface DiagramHeightMessage {
+  type?: unknown;
+  height?: unknown;
+}
+
 export default function OlistAwsShowcasePage() {
   const [activeTab, setActiveTab] = useState<TabId>('animated');
   const [slideIdx, setSlideIdx] = useState(0);
   const [codeIdx, setCodeIdx] = useState(0);
+  const [diagramHeight, setDiagramHeight] = useState(860);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const currentSlide = ARCHITECTURE_SLIDES[slideIdx] ?? ARCHITECTURE_SLIDES[0];
   const currentSnippet = AWS_CODE_SNIPPETS[codeIdx] ?? AWS_CODE_SNIPPETS[0];
 
+  useEffect(() => {
+    function handleMessage(event: MessageEvent<DiagramHeightMessage>) {
+      if (event.origin !== window.location.origin) return;
+      const data = event.data;
+      if (!data || data.type !== 'olist-diagram-height') return;
+      if (typeof data.height === 'number' && Number.isFinite(data.height) && data.height > 200) {
+        setDiagramHeight(Math.ceil(data.height) + 4);
+      }
+    }
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, []);
+
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setLightboxOpen(false);
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [lightboxOpen]);
+
+  async function handleCopyCode(snippet: CodeSnippet) {
+    try {
+      await navigator.clipboard.writeText(snippet.code);
+      setCopiedId(snippet.id);
+      window.setTimeout(() => setCopiedId((prev) => (prev === snippet.id ? null : prev)), 1800);
+    } catch {
+      setCopiedId(null);
+    }
+  }
+
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg-canvas)', color: 'var(--ink-primary)' }}>
+      {/* Compact Sticky Header */}
       <header className="site-header">
         <div className="container header-inner">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
             <DemoBackToPortfolioLink href="/?focus=cloud" label="Portafolio" />
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
               <span
                 style={{
                   width: 28,
@@ -154,15 +241,18 @@ export default function OlistAwsShowcasePage() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
+                  flexShrink: 0,
                 }}
               >
-                <Cloud size={16} />
+                <Cloud size={15} />
               </span>
-              <strong style={{ fontSize: '0.92rem' }}>Olist AWS Cloud Architecture · Bootcamp 5.0</strong>
+              <strong style={{ fontSize: '0.92rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                Olist AWS Architecture
+              </strong>
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
             <a
               href="https://dashboard-g10-olist.dev.ar/"
               target="_blank"
@@ -179,24 +269,24 @@ export default function OlistAwsShowcasePage() {
               className="btn btn-secondary btn-sm"
             >
               <Code2 size={13} />
-              Repo GitHub
+              GitHub
             </a>
           </div>
         </div>
       </header>
 
-      <main className="container" style={{ paddingTop: 24, paddingBottom: 48, display: 'grid', gap: 20 }}>
-        {/* Executive Summary Strip */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 16 }}>
-          <div>
-            <p className="eyebrow">Arquitectura Cloud AWS End-to-End · Mi Trabajo de Infraestructura</p>
-            <h1 style={{ margin: 0, fontSize: 'clamp(1.45rem, 2.8vw, 2.15rem)', letterSpacing: '-0.03em' }}>
-              Cómo conecté AWS Lambda, S3 Medallion, SSM/OIDC, EC2 Docker y Bedrock
-            </h1>
-          </div>
-
-          {/* Apple HIG Segmented Control Tabs */}
-          <div className="lens-group" role="tablist" aria-label="Olist AWS sections">
+      <main className="container" style={{ paddingTop: 14, paddingBottom: 40, display: 'grid', gap: 14 }}>
+        {/* Canvas-First Navigation Bar */}
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 10,
+          }}
+        >
+          <div className="lens-group" role="tablist" aria-label="Secciones de arquitectura Olist AWS">
             <button
               type="button"
               role="tab"
@@ -205,7 +295,7 @@ export default function OlistAwsShowcasePage() {
               onClick={() => setActiveTab('animated')}
             >
               <Layers size={13} style={{ display: 'inline', marginRight: 5 }} />
-              Diagrama Animado
+              Arquitectura
             </button>
             <button
               type="button"
@@ -215,7 +305,7 @@ export default function OlistAwsShowcasePage() {
               onClick={() => setActiveTab('slides')}
             >
               <Presentation size={13} style={{ display: 'inline', marginRight: 5 }} />
-              Presentación (3 Planos)
+              Planos (3)
             </button>
             <button
               type="button"
@@ -225,7 +315,7 @@ export default function OlistAwsShowcasePage() {
               onClick={() => setActiveTab('code')}
             >
               <Code2 size={13} style={{ display: 'inline', marginRight: 5 }} />
-              Código AWS Real
+              Código
             </button>
             <button
               type="button"
@@ -235,136 +325,192 @@ export default function OlistAwsShowcasePage() {
               onClick={() => setActiveTab('simulator')}
             >
               <Play size={13} style={{ display: 'inline', marginRight: 5 }} />
-              Simulador ETL + Bedrock
+              Simulador
             </button>
           </div>
+
+          {activeTab === 'animated' && (
+            <a
+              href="/demos/olist-aws/arquitectura-animada.html"
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-secondary btn-sm"
+            >
+              <Maximize2 size={13} />
+              Pantalla completa
+            </a>
+          )}
         </div>
 
-        {/* Tab 1: Real Animated Interactive Architecture HTML from Repo */}
+        {/* Tab 1: Canvas-First Interactive Architecture Diagram */}
         {activeTab === 'animated' && (
-          <div className="surface-card" style={{ padding: 14, display: 'grid', gap: 12 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-              <span style={{ fontSize: '0.84rem', color: 'var(--ink-secondary)' }}>
-                Diagrama interactivo animado original del repositorio (<strong>PR #27</strong>): explorá el flujo en vivo
-                de cada servicio AWS desde Supabase hasta Metabase y Amazon Bedrock.
-              </span>
-              <a
-                href="/demos/olist-aws/arquitectura-animada.html"
-                target="_blank"
-                rel="noreferrer"
-                className="btn btn-secondary btn-sm"
-              >
-                <ExternalLink size={13} />
-                Abrir diagrama en pestaña aparte
-              </a>
-            </div>
-            <div
+          <section style={{ display: 'grid', gap: 16 }}>
+            <iframe
+              src="/demos/olist-aws/arquitectura-animada.html"
+              title="Diagrama interactivo de arquitectura AWS Olist"
+              scrolling="no"
               style={{
-                borderRadius: 'var(--radius-md)',
-                overflow: 'hidden',
-                border: '1px solid var(--border-subtle)',
-                background: '#0f172a',
+                width: '100%',
+                height: diagramHeight,
+                border: 0,
+                display: 'block',
+                background: 'transparent',
               }}
-            >
-              <iframe
-                src="/demos/olist-aws/arquitectura-animada.html"
-                title="Diagrama Animado de Arquitectura AWS Olist"
-                style={{ width: '100%', height: '66vh', minHeight: 460, border: 0, display: 'block' }}
-              />
-            </div>
-          </div>
-        )}
+            />
 
-        {/* Tab 2: 3 Real Architecture Slides */}
-        {activeTab === 'slides' && currentSlide && (
-          <div style={{ display: 'grid', gap: 16 }}>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              {ARCHITECTURE_SLIDES.map((slide, idx) => (
-                <button
-                  key={slide.id}
-                  type="button"
-                  className={`lens-pill ${idx === slideIdx ? 'active' : ''}`}
-                  style={{ border: '1px solid var(--border-subtle)' }}
-                  onClick={() => setSlideIdx(idx)}
+            {/* Executive Summary Metrics — below canvas so diagram owns the first fold */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
+              {KEY_METRICS.map((metric) => (
+                <div
+                  key={metric.label}
+                  className="surface-card"
+                  style={{ padding: '14px 16px', display: 'grid', gap: 4 }}
                 >
-                  {slide.title}
-                </button>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+                    <span
+                      style={{
+                        fontSize: '1.25rem',
+                        fontWeight: 700,
+                        letterSpacing: '-0.02em',
+                        fontVariantNumeric: 'tabular-nums',
+                        color: 'var(--ink-primary)',
+                      }}
+                    >
+                      {metric.value}
+                    </span>
+                    <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--ink-secondary)' }}>
+                      {metric.label}
+                    </span>
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.8rem', lineHeight: 1.4, color: 'var(--ink-muted)' }}>
+                    {metric.detail}
+                  </p>
+                </div>
               ))}
             </div>
+          </section>
+        )}
 
-            <div className="surface-card" style={{ display: 'grid', gap: 16 }}>
-              <div>
-                <h2 style={{ margin: 0, fontSize: '1.15rem' }}>{currentSlide.title}</h2>
-                <p style={{ marginTop: 6 }}>{currentSlide.summary}</p>
+        {/* Tab 2: 3 Architecture Slides with Click-to-Zoom Lightbox */}
+        {activeTab === 'slides' && currentSlide && (
+          <section style={{ display: 'grid', gap: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+              <div className="lens-group" role="tablist" aria-label="Seleccionar plano">
+                {ARCHITECTURE_SLIDES.map((slide, idx) => (
+                  <button
+                    key={slide.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={idx === slideIdx}
+                    className={`lens-pill ${idx === slideIdx ? 'active' : ''}`}
+                    onClick={() => setSlideIdx(idx)}
+                  >
+                    {slide.shortLabel}
+                  </button>
+                ))}
               </div>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => setLightboxOpen(true)}
+              >
+                <Maximize2 size={13} />
+                Ampliar plano
+              </button>
+            </div>
 
-              <div
+            <div className="surface-card" style={{ padding: 14, display: 'grid', gap: 14 }}>
+              <button
+                type="button"
+                onClick={() => setLightboxOpen(true)}
+                aria-label={`Ampliar ${currentSlide.title}`}
                 style={{
                   borderRadius: 'var(--radius-md)',
                   overflow: 'hidden',
                   border: '1px solid var(--border-subtle)',
                   background: '#ffffff',
-                  padding: 12,
+                  padding: 8,
+                  cursor: 'zoom-in',
+                  width: '100%',
                 }}
               >
                 <img
                   src={currentSlide.image}
                   alt={currentSlide.title}
-                  style={{ width: '100%', height: 'auto', maxHeight: '56vh', objectFit: 'contain', display: 'block', margin: '0 auto' }}
+                  style={{ width: '100%', height: 'auto', maxHeight: '62vh', objectFit: 'contain', display: 'block', margin: '0 auto' }}
                 />
+              </button>
+
+              <div>
+                <h2 style={{ margin: 0, fontSize: '1.08rem' }}>{currentSlide.title}</h2>
+                <p style={{ marginTop: 6, marginBottom: 0, fontSize: '0.88rem', lineHeight: 1.5, color: 'var(--ink-secondary)' }}>
+                  {currentSlide.summary}
+                </p>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 10 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 8 }}>
                 {currentSlide.highlights.map((item) => (
                   <div
                     key={item}
                     style={{
-                      padding: '12px 14px',
-                      borderRadius: 'var(--radius-md)',
+                      padding: '10px 12px',
+                      borderRadius: 'var(--radius-sm)',
                       background: 'var(--bg-canvas)',
-                      fontSize: '0.84rem',
+                      fontSize: '0.82rem',
                       display: 'flex',
                       alignItems: 'flex-start',
                       gap: 8,
                     }}
                   >
-                    <ShieldCheck size={16} style={{ color: 'var(--accent-blue)', flexShrink: 0, marginTop: 2 }} />
+                    <ShieldCheck size={15} style={{ color: 'var(--accent-blue)', flexShrink: 0, marginTop: 2 }} />
                     <span>{item}</span>
                   </div>
                 ))}
               </div>
             </div>
-          </div>
+          </section>
         )}
 
-        {/* Tab 3: Real AWS Infrastructure Code from Repo */}
+        {/* Tab 3: Real AWS Infrastructure Code with Copy Button */}
         {activeTab === 'code' && currentSnippet && (
-          <div style={{ display: 'grid', gap: 16 }}>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              {AWS_CODE_SNIPPETS.map((snip, idx) => (
-                <button
-                  key={snip.id}
-                  type="button"
-                  className={`lens-pill ${idx === codeIdx ? 'active' : ''}`}
-                  style={{ border: '1px solid var(--border-subtle)' }}
-                  onClick={() => setCodeIdx(idx)}
-                >
-                  {snip.title}
-                </button>
-              ))}
+          <section style={{ display: 'grid', gap: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+              <div className="lens-group" role="tablist" aria-label="Seleccionar archivo de infraestructura">
+                {AWS_CODE_SNIPPETS.map((snip, idx) => (
+                  <button
+                    key={snip.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={idx === codeIdx}
+                    className={`lens-pill ${idx === codeIdx ? 'active' : ''}`}
+                    onClick={() => setCodeIdx(idx)}
+                  >
+                    {snip.shortLabel}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => void handleCopyCode(currentSnippet)}
+              >
+                {copiedId === currentSnippet.id ? <Check size={13} /> : <Copy size={13} />}
+                {copiedId === currentSnippet.id ? 'Copiado' : 'Copiar código'}
+              </button>
             </div>
 
-            <div className="surface-card" style={{ display: 'grid', gap: 14 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-                <strong style={{ fontSize: '1rem' }}>{currentSnippet.title}</strong>
+            <div className="surface-card" style={{ display: 'grid', gap: 12 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                <strong style={{ fontSize: '0.96rem' }}>{currentSnippet.title}</strong>
                 <span className="tag tag-emerald">{currentSnippet.badge}</span>
               </div>
-              <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--ink-secondary)' }}>
-                <strong>Decisión de arquitectura:</strong> {currentSnippet.why}
+              <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--ink-secondary)' }}>
+                <strong>Decisión técnica:</strong> {currentSnippet.why}
               </p>
               <pre className="code-block">{currentSnippet.code}</pre>
             </div>
-          </div>
+          </section>
         )}
 
         {/* Tab 4: Interactive ETL & Bedrock Simulator */}
@@ -372,6 +518,68 @@ export default function OlistAwsShowcasePage() {
           <OlistAwsSimulator locale="es" liveUrl="https://dashboard-g10-olist.dev.ar/" />
         )}
       </main>
+
+      {/* Lightbox Modal for Architecture Slides */}
+      {lightboxOpen && currentSlide && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={currentSlide.title}
+          onClick={() => setLightboxOpen(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 80,
+            background: 'rgba(0, 0, 0, 0.78)',
+            backdropFilter: 'blur(8px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 20,
+          }}
+        >
+          <div
+            onClick={(event) => event.stopPropagation()}
+            style={{
+              position: 'relative',
+              maxWidth: '94vw',
+              maxHeight: '92vh',
+              background: '#ffffff',
+              borderRadius: 'var(--radius-lg)',
+              padding: 16,
+              boxShadow: 'var(--shadow-lg)',
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setLightboxOpen(false)}
+              aria-label="Cerrar vista ampliada"
+              style={{
+                position: 'absolute',
+                top: 10,
+                right: 10,
+                width: 32,
+                height: 32,
+                borderRadius: 9999,
+                border: '1px solid rgba(0, 0, 0, 0.12)',
+                background: 'rgba(255, 255, 255, 0.92)',
+                color: '#1d1d1f',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+              }}
+            >
+              <X size={16} />
+            </button>
+            <img
+              src={currentSlide.image}
+              alt={currentSlide.title}
+              style={{ maxWidth: '88vw', maxHeight: '84vh', objectFit: 'contain', display: 'block' }}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
