@@ -112,3 +112,20 @@ test('data integrity: unique IDs, valid URLs, and required SEO/CV public assets 
     assert.ok(fs.existsSync(path.join(publicDir, file)), `Missing public asset: ${file}`);
   }
 });
+
+test('all 5 flagship guided ProjectCases reference valid projects with sourced results and tryIt guides', async () => {
+  const { PROJECT_CASES } = await import('../src/data/projectCases');
+  assert.equal(PROJECT_CASES.length, 5);
+  const projectIds = new Set(PROJECTS.map((p) => p.id));
+
+  for (const c of PROJECT_CASES) {
+    assert.ok(projectIds.has(c.projectId), `Unknown projectId in ProjectCase: ${c.projectId}`);
+    assert.ok(c.decisions.length >= 1, `Missing decisions on ${c.slug}`);
+    assert.ok(c.challenges.length >= 1, `Missing challenges on ${c.slug}`);
+    assert.ok(c.results.length >= 2, `Missing sourced results on ${c.slug}`);
+    assert.ok(c.tryIt.length >= 3, `Missing 3 tryIt steps on ${c.slug}`);
+    for (const r of c.results) {
+      assert.ok(r.source.es.length > 5 && r.source.en.length > 5, `Result missing source on ${c.slug}`);
+    }
+  }
+});

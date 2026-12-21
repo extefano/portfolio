@@ -648,8 +648,8 @@ export const PROJECTS: ProjectRecord[] = [
       en: 'Streamlines quick, fair team drafting for tournaments and community events on mobile and desktop.',
     },
     myRole: {
-      es: 'Diseño, algoritmo de reparto, optimización responsive móvil y despliegue en GitHub Pages.',
-      en: 'Design, team-shuffling logic, mobile responsive fixes, and GitHub Pages deployment.',
+      es: 'Diseño, algoritmo de reparto y despliegue en GitHub Pages (publicado desde mi cuenta secundaria @extefanoZ).',
+      en: 'Design, team-shuffling logic, and GitHub Pages deployment (published under my secondary account @extefanoZ).',
     },
     architectureHighlights: {
       es: [
@@ -677,8 +677,8 @@ export const PROJECTS: ProjectRecord[] = [
     featured: false,
     categories: ['product-web', 'aws-cloud'],
     subtitle: {
-      es: 'Implementación full-stack colaborativa de casos de uso para Revisión Técnica Obligatoria (Diseño de Sistemas UTN)',
-      en: 'Collaborative full-stack use-case implementation for vehicle technical inspection (UTN Systems Design)',
+      es: 'Trabajo grupal UTN (Diseño de Sistemas · repo colaborativo del equipo) para Revisión Técnica Obligatoria',
+      en: 'UTN team project (Systems Design · collaborative team repo) for vehicle technical inspection',
     },
     problemAndImpact: {
       es: 'Digitaliza turnos, inspecciones y estados de oblea de un taller RTO traduciendo especificaciones UML de Ingeniería de Sistemas en una aplicación web funcional.',

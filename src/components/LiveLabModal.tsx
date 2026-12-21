@@ -4,11 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ExternalLink, Github, Lock, Monitor, Smartphone, X } from 'lucide-react';
 import type { Locale, ProjectRecord } from '@/data/types';
-import { OlistAwsSimulator } from './demos/OlistAwsSimulator';
-import { UpsTelemetrySimulator } from './demos/UpsTelemetrySimulator';
-import { ConsultoraProSimulator } from './demos/ConsultoraProSimulator';
-import { AnalyXerClaudeSimulator } from './demos/AnalyXerClaudeSimulator';
-import { McpInspectorSimulator, NetScannerSimulator, SddHarnessSimulator } from './demos/McpAndNetSimulators';
+import { ProjectDemo, isIframeDemo } from './ProjectDemo';
 
 interface LiveLabModalProps {
   project: ProjectRecord | null;
@@ -66,7 +62,7 @@ export function LiveLabModal({ project, locale, onClose }: LiveLabModalProps) {
 
   if (!project) return null;
 
-  const isIframeMode = project.demoMode.kind === 'live-iframe' || project.demoMode.kind === 'internal-route';
+  const isIframeMode = isIframeDemo(project.demoMode.kind);
 
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={project.title} onClick={onClose}>
@@ -145,46 +141,7 @@ export function LiveLabModal({ project, locale, onClose }: LiveLabModalProps) {
 
         <div className="modal-body" style={{ display: 'grid', gap: 18 }}>
           {/* Interactive Demo Stage */}
-          {project.demoMode.kind === 'live-iframe' && (
-            <div style={{ display: 'grid', gap: 10 }}>
-              {project.demoMode.fallbackNote && (
-                <div style={{ fontSize: '0.8rem', color: 'var(--accent-amber-ink)' }}>
-                  {project.demoMode.fallbackNote[locale]}
-                </div>
-              )}
-              <div className="iframe-stage">
-                <iframe
-                  src={project.demoMode.url}
-                  title={project.title}
-                  className="iframe-frame"
-                  style={{ width: viewport === 'mobile' ? 390 : '100%' }}
-                  loading="lazy"
-                />
-              </div>
-            </div>
-          )}
-
-          {project.demoMode.kind === 'internal-route' && (
-            <div className="iframe-stage">
-              <iframe
-                src={project.demoMode.route}
-                title={project.title}
-                className="iframe-frame"
-                style={{ width: viewport === 'mobile' ? 390 : '100%' }}
-              />
-            </div>
-          )}
-
-          {project.demoMode.kind === 'aws-olist-sim' && (
-            <OlistAwsSimulator locale={locale} liveUrl={project.demoMode.liveUrl} />
-          )}
-
-          {project.demoMode.kind === 'ups-telemetry-sim' && <UpsTelemetrySimulator locale={locale} />}
-          {project.demoMode.kind === 'consultora-sim' && <ConsultoraProSimulator locale={locale} />}
-          {project.demoMode.kind === 'analyxer-pr-sim' && <AnalyXerClaudeSimulator locale={locale} />}
-          {project.demoMode.kind === 'mcp-inspector-sim' && <McpInspectorSimulator locale={locale} />}
-          {project.demoMode.kind === 'net-scanner-sim' && <NetScannerSimulator locale={locale} />}
-          {project.demoMode.kind === 'sdd-harness-sim' && <SddHarnessSimulator locale={locale} />}
+          <ProjectDemo project={project} locale={locale} variant="modal" viewport={viewport} />
 
           {/* Architecture & Role Breakdown */}
           <div className="sim-grid">

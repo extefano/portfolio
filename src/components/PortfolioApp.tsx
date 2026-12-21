@@ -354,7 +354,7 @@ export function PortfolioApp() {
 
         {/* Interactive 3D Hardware Workstation Stage */}
         <WorkstationStage3D
-          projects={visibleProjects}
+          projects={flagshipProjects.length > 0 ? flagshipProjects : visibleProjects.slice(0, 5)}
           locale={locale}
           onExpandLiveLab={setActiveProject}
         />
@@ -365,17 +365,17 @@ export function PortfolioApp() {
             <div className="section-header">
               <div>
                 <p className="eyebrow">
-                  {locale === 'es' ? 'Portafolio & Live Lab Interactivo' : 'Portfolio & Interactive Live Lab'}
+                  {locale === 'es' ? 'Casos de Ingeniería & Live Lab' : 'Engineering Cases & Live Lab'}
                 </p>
                 <h2 className="section-title">
                   {locale === 'es'
-                    ? 'Probá los proyectos directamente desde acá'
-                    : 'Test and inspect projects right here'}
+                    ? 'Casos principales con ficha guiada'
+                    : 'Flagship cases with guided walkthroughs'}
                 </h2>
                 <p className="section-subtitle">
                   {locale === 'es'
-                    ? 'Ordenados automáticamente según el enfoque activo. Cada tarjeta abre su demo en vivo, app real o simulador interactivo sin depender de servidores dormidos.'
-                    : 'Automatically ranked for the active role lens. Each card opens its live deployment, native app, or interactive simulator without cold-start blockers.'}
+                    ? 'Cada caso principal incluye resumen en 30 s, guía para probar en 60 s, decisiones técnicas, retos y resultados con fuente.'
+                    : 'Each flagship case includes a 30s summary, 60s try-it guide, technical decisions, challenges, and sourced results.'}
                 </p>
               </div>
             </div>
@@ -435,7 +435,7 @@ export function PortfolioApp() {
                           <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 6 }}>
                             <span className="tag mono">{project.year}</span>
                             <span className="tag tag-emerald">
-                              {locale === 'es' ? 'Caso Principal' : 'Flagship'}
+                              {locale === 'es' ? 'Caso Guiado · 2 min' : 'Guided Case · 2 min'}
                             </span>
                             {project.isPrivateRepo && (
                               <span className="tag tag-amber">
@@ -444,7 +444,9 @@ export function PortfolioApp() {
                               </span>
                             )}
                           </div>
-                          <h3 className="project-title">{locale === 'en' && project.titleEn ? project.titleEn : project.title}</h3>
+                          <h3 className="project-title">
+                            {locale === 'en' && project.titleEn ? project.titleEn : project.title}
+                          </h3>
                           <p className="project-subtitle">{project.subtitle[locale]}</p>
                         </div>
                       </div>
@@ -474,33 +476,19 @@ export function PortfolioApp() {
                       </div>
 
                       <div className="project-actions">
+                        <Link href={`/projects/${project.slug}`} className="btn btn-primary btn-sm">
+                          <FileText size={13} />
+                          {locale === 'es' ? 'Leer caso guiado' : 'Read guided case'}
+                        </Link>
+
                         <button
                           type="button"
-                          className="btn btn-primary btn-sm"
+                          className="btn btn-secondary btn-sm"
                           onClick={() => setActiveProject(project)}
                         >
                           <Play size={13} />
-                          {locale === 'es' ? 'Abrir Live Lab' : 'Launch Live Lab'}
+                          {locale === 'es' ? 'Live Lab' : 'Live Lab'}
                         </button>
-
-                        {project.demoMode.kind === 'internal-route' ? (
-                          project.demoMode.route.endsWith('.html') ? (
-                            <a href={project.demoMode.route} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm">
-                              <ExternalLink size={13} />
-                              {locale === 'es' ? 'App Completa' : 'Full App'}
-                            </a>
-                          ) : (
-                            <Link href={project.demoMode.route} className="btn btn-secondary btn-sm">
-                              <ExternalLink size={13} />
-                              {locale === 'es' ? 'App Completa' : 'Full App'}
-                            </Link>
-                          )
-                        ) : project.liveUrl ? (
-                          <a href={project.liveUrl} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm">
-                            <ExternalLink size={13} />
-                            Live
-                          </a>
-                        ) : null}
 
                         {project.repoUrl && (
                           <a href={project.repoUrl} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
@@ -516,102 +504,96 @@ export function PortfolioApp() {
             )}
 
             {otherProjects.length > 0 && (
-              <div style={{ marginTop: flagshipProjects.length > 0 ? 40 : 0 }}>
-                <div style={{ marginBottom: 14 }}>
-                  <h3 style={{ margin: 0, fontSize: '1.02rem', fontWeight: 700 }}>
+              <details
+                className="surface-card"
+                style={{ marginTop: flagshipProjects.length > 0 ? 32 : 0, padding: '18px 22px' }}
+                open={flagshipProjects.length === 0 || Boolean(query.trim())}
+              >
+                <summary
+                  style={{
+                    cursor: 'pointer',
+                    fontWeight: 700,
+                    fontSize: '0.98rem',
+                    listStyle: 'none',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 12,
+                  }}
+                >
+                  <span>
                     {locale === 'es'
-                      ? `Otros proyectos, utilidades y demos académicas (${otherProjects.length})`
-                      : `Other projects, utilities & academic demos (${otherProjects.length})`}
-                  </h3>
-                  <p style={{ margin: '4px 0 0', fontSize: '0.84rem', color: 'var(--ink-secondary)' }}>
-                    {locale === 'es'
-                      ? 'Herramientas operativas, scripts de infraestructura y aplicaciones web/universitarias complementarias.'
-                      : 'Operational tools, infrastructure scripts, and complementary web/academic applications.'}
-                  </p>
+                      ? `Otros proyectos, utilidades operativas y demos académicas (${otherProjects.length})`
+                      : `Other projects, operational tools & academic demos (${otherProjects.length})`}
+                  </span>
+                  <span className="tag">
+                    {locale === 'es' ? 'Ver tabla completa' : 'Toggle table'}
+                  </span>
+                </summary>
+
+                <p style={{ margin: '8px 0 14px', fontSize: '0.84rem', color: 'var(--ink-secondary)' }}>
+                  {locale === 'es'
+                    ? 'Incluye herramientas de infraestructura sanitizadas, proyectos universitarios en equipo y utilidades web. Hacé clic en "Demo" para probarlos.'
+                    : 'Includes sanitized infrastructure tools, team university projects, and web utilities. Click "Demo" to inspect.'}
+                </p>
+
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem', minWidth: 620 }}>
+                    <thead>
+                      <tr style={{ borderBottom: '1px solid var(--border-strong)', textAlign: 'left', color: 'var(--ink-muted)' }}>
+                        <th style={{ padding: '10px 8px' }}>{locale === 'es' ? 'Proyecto' : 'Project'}</th>
+                        <th style={{ padding: '10px 8px' }}>{locale === 'es' ? 'Año' : 'Year'}</th>
+                        <th style={{ padding: '10px 8px' }}>Stack</th>
+                        <th style={{ padding: '10px 8px', textAlign: 'right' }}>{locale === 'es' ? 'Acciones' : 'Actions'}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {otherProjects.map((project) => (
+                        <tr key={project.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                          <td style={{ padding: '12px 8px' }}>
+                            <div style={{ fontWeight: 600 }}>
+                              {locale === 'en' && project.titleEn ? project.titleEn : project.title}
+                            </div>
+                            <div style={{ fontSize: '0.78rem', color: 'var(--ink-secondary)', marginTop: 2 }}>
+                              {project.subtitle[locale]}
+                            </div>
+                          </td>
+                          <td className="mono" style={{ padding: '12px 8px', whiteSpace: 'nowrap', color: 'var(--ink-muted)' }}>
+                            {project.year}
+                          </td>
+                          <td style={{ padding: '12px 8px' }}>
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+                              {project.stack.slice(0, 3).map((tech) => (
+                                <span key={tech} className="tag" style={{ fontSize: '0.72rem' }}>
+                                  {tech}
+                                </span>
+                              ))}
+                            </div>
+                          </td>
+                          <td style={{ padding: '12px 8px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                            <div style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
+                              <button
+                                type="button"
+                                className="btn btn-secondary btn-sm"
+                                onClick={() => setActiveProject(project)}
+                              >
+                                <Play size={12} />
+                                Demo
+                              </button>
+                              {project.repoUrl && (
+                                <a href={project.repoUrl} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
+                                  <Github size={12} />
+                                  Repo
+                                </a>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
-                <div className="projects-grid">
-                  {otherProjects.map((project) => (
-                    <article key={project.id} className="project-card">
-                      <div className="project-card-top">
-                        <div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 6 }}>
-                            <span className="tag mono">{project.year}</span>
-                            {project.isPrivateRepo && (
-                              <span className="tag tag-amber">
-                                <Lock size={11} />
-                                {locale === 'es' ? 'Código privado · Demo verificable' : 'Private code · Verifiable demo'}
-                              </span>
-                            )}
-                          </div>
-                          <h3 className="project-title">{locale === 'en' && project.titleEn ? project.titleEn : project.title}</h3>
-                          <p className="project-subtitle">{project.subtitle[locale]}</p>
-                        </div>
-                      </div>
-
-                      <p className="project-summary">{project.problemAndImpact[locale]}</p>
-
-                      <div className="project-role-box">
-                        <strong>{locale === 'es' ? 'Mi aporte: ' : 'My role: '}</strong>
-                        {project.myRole[locale]}
-                      </div>
-
-                      <div className="project-metrics">
-                        {project.metrics.map((m) => (
-                          <div key={m.label.es} className="project-metric-item">
-                            <span className="project-metric-val">{m.value}</span>
-                            <span className="project-metric-lbl">{m.label[locale]}</span>
-                          </div>
-                        ))}
-                      </div>
-
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                        {project.stack.map((tech) => (
-                          <span key={tech} className="tag">
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-
-                      <div className="project-actions">
-                        <button
-                          type="button"
-                          className="btn btn-primary btn-sm"
-                          onClick={() => setActiveProject(project)}
-                        >
-                          <Play size={13} />
-                          {locale === 'es' ? 'Abrir Live Lab' : 'Launch Live Lab'}
-                        </button>
-
-                        {project.demoMode.kind === 'internal-route' ? (
-                          project.demoMode.route.endsWith('.html') ? (
-                            <a href={project.demoMode.route} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm">
-                              <ExternalLink size={13} />
-                              {locale === 'es' ? 'App Completa' : 'Full App'}
-                            </a>
-                          ) : (
-                            <Link href={project.demoMode.route} className="btn btn-secondary btn-sm">
-                              <ExternalLink size={13} />
-                              {locale === 'es' ? 'App Completa' : 'Full App'}
-                            </Link>
-                          )
-                        ) : project.liveUrl ? (
-                          <a href={project.liveUrl} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm">
-                            <ExternalLink size={13} />
-                            Live
-                          </a>
-                        ) : null}
-
-                        {project.repoUrl && (
-                          <a href={project.repoUrl} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
-                            <Github size={13} />
-                            Repo
-                          </a>
-                        )}
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              </div>
+              </details>
             )}
           </div>
         </section>

@@ -11,11 +11,7 @@ import {
 } from 'lucide-react';
 import type { Locale, ProjectRecord } from '@/data/types';
 import { getProjectHardware } from '@/lib/hardware';
-import { OlistAwsSimulator } from './demos/OlistAwsSimulator';
-import { UpsTelemetrySimulator } from './demos/UpsTelemetrySimulator';
-import { ConsultoraProSimulator } from './demos/ConsultoraProSimulator';
-import { AnalyXerClaudeSimulator } from './demos/AnalyXerClaudeSimulator';
-import { McpInspectorSimulator, NetScannerSimulator, SddHarnessSimulator } from './demos/McpAndNetSimulators';
+import { ProjectDemo } from './ProjectDemo';
 
 interface WorkstationStage3DProps {
   projects: ProjectRecord[];
@@ -208,47 +204,9 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
   if (!activeProject) return null;
   const activeHardware = getProjectHardware(activeProject);
 
-  const renderLiveScreenContent = (project: ProjectRecord, expanded: boolean) => {
-    if (project.demoMode.kind === 'internal-route') {
-      return (
-        <iframe
-          src={project.demoMode.route}
-          title={project.title}
-          className="screen-live-iframe"
-          loading="lazy"
-        />
-      );
-    }
-    if (project.demoMode.kind === 'live-iframe') {
-      return (
-        <iframe
-          src={project.demoMode.url}
-          title={project.title}
-          className="screen-live-iframe"
-          loading="lazy"
-        />
-      );
-    }
-    return (
-      <div
-        style={
-          expanded
-            ? { padding: 24, maxWidth: 1200, margin: '0 auto' }
-            : { padding: 14, transform: 'scale(0.92)', transformOrigin: 'top left', width: '108%' }
-        }
-      >
-        {project.demoMode.kind === 'aws-olist-sim' && (
-          <OlistAwsSimulator locale={locale} liveUrl={project.demoMode.liveUrl} />
-        )}
-        {project.demoMode.kind === 'ups-telemetry-sim' && <UpsTelemetrySimulator locale={locale} />}
-        {project.demoMode.kind === 'consultora-sim' && <ConsultoraProSimulator locale={locale} />}
-        {project.demoMode.kind === 'analyxer-pr-sim' && <AnalyXerClaudeSimulator locale={locale} />}
-        {project.demoMode.kind === 'mcp-inspector-sim' && <McpInspectorSimulator locale={locale} />}
-        {project.demoMode.kind === 'net-scanner-sim' && <NetScannerSimulator locale={locale} />}
-        {project.demoMode.kind === 'sdd-harness-sim' && <SddHarnessSimulator locale={locale} />}
-      </div>
-    );
-  };
+  const renderLiveScreenContent = (project: ProjectRecord, expanded: boolean) => (
+    <ProjectDemo project={project} locale={locale} variant="screen" expanded={expanded} />
+  );
 
   return (
     <section
