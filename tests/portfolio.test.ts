@@ -111,6 +111,21 @@ test('data integrity: unique IDs, valid URLs, and required SEO/CV public assets 
   for (const file of ['Estefano-Zappa-CV.pdf', 'og-image.png', 'robots.txt', 'sitemap.xml']) {
     assert.ok(fs.existsSync(path.join(publicDir, file)), `Missing public asset: ${file}`);
   }
+
+  for (const p of PROJECTS) {
+    assert.ok(p.preview.light.startsWith('/previews/'), `Invalid preview.light on ${p.id}`);
+    assert.ok(
+      fs.existsSync(path.join(publicDir, p.preview.light.replace(/^\//, ''))),
+      `Missing preview.light asset on ${p.id}: ${p.preview.light}`,
+    );
+    if (p.preview.dark) {
+      assert.ok(p.preview.dark.startsWith('/previews/'), `Invalid preview.dark on ${p.id}`);
+      assert.ok(
+        fs.existsSync(path.join(publicDir, p.preview.dark.replace(/^\//, ''))),
+        `Missing preview.dark asset on ${p.id}: ${p.preview.dark}`,
+      );
+    }
+  }
 });
 
 test('all 5 flagship guided ProjectCases reference valid projects with sourced results and tryIt guides', async () => {

@@ -1,4 +1,11 @@
-import type { EducationItem, ExperienceItem, FocusLens, LocalizedText, QualityGate } from './types';
+import type {
+  EducationItem,
+  ExperienceItem,
+  FocusLens,
+  LinkedInPreview,
+  LocalizedText,
+  QualityGate,
+} from './types';
 
 export const PROFILE = {
   fullName: 'Estéfano Zappa',
@@ -323,3 +330,40 @@ export const EDUCATION: EducationItem[] = [
     },
   },
 ];
+
+export const LINKEDIN_PREVIEW: LinkedInPreview = {
+  url: PROFILE.linkedinUrl,
+  vanity: 'estefanozappa',
+  handle: 'linkedin.com/in/estefanozappa',
+  fullName: PROFILE.fullName,
+  headline: {
+    es: 'Full-Stack & Cloud Engineer · Next.js / TypeScript / AWS · AI Workflows (MCP) · Ing. en Sistemas (UTN)',
+    en: 'Full-Stack & Cloud Engineer · Next.js / TypeScript / AWS · AI Workflows (MCP) · Systems Engineering (UTN)',
+  },
+  location: {
+    es: 'Corrientes / Resistencia, Argentina · Remoto (UTC-3)',
+    en: 'Corrientes / Resistencia, Argentina · Remote (UTC-3)',
+  },
+  currentRole: {
+    es: 'Personal de Sistemas · Catastro Corrientes',
+    en: 'Systems Specialist · Catastro Corrientes',
+  },
+  education: {
+    es: 'UTN — Facultad Regional Resistencia',
+    en: 'UTN — Resistencia Regional Faculty',
+  },
+  availability: {
+    es: 'Open to Work · AR / Remoto Global',
+    en: 'Open to Work · Global Remote (US ET overlap)',
+  },
+  bannerSrc: '/linkedin-banner.jpg',
+  avatarSrc: '/linkedin-avatar.png',
+  bannerLabel: {
+    es: 'Build · Ship · Scale on Cloud',
+    en: 'Build · Ship · Scale on Cloud',
+  },
+  highlights: {
+    es: ['Next.js & TS', 'AWS Cloud', 'Inglés B2', 'UTC-3 · US ET'],
+    en: ['Next.js & TS', 'AWS Cloud', 'English B2', 'UTC-3 · US ET'],
+  },
+};

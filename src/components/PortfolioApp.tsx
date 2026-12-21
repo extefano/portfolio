@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import {
   Check,
   Copy,
@@ -14,21 +14,18 @@ import {
   Linkedin,
   Lock,
   Mail,
-  MapPin,
   Moon,
   Play,
   Sun,
 } from 'lucide-react';
-import { HERO_METRICS, LENS_COPY, PROFILE } from '@/data/profile';
+import { PROFILE } from '@/data/profile';
 import { PROJECTS } from '@/data/projects';
 import type { FocusLens, Locale, ProjectRecord, TechCategory, ThemeMode } from '@/data/types';
-import { filterProjects, normalizeLens } from '@/lib/format';
+import { filterProjects } from '@/lib/format';
 import { EngineeringMethodology } from './EngineeringMethodology';
 import { ExperienceSection } from './ExperienceSection';
 import { LiveLabModal } from './LiveLabModal';
 import { WorkstationStage3D } from './WorkstationStage3D';
-
-const LENSES: FocusLens[] = ['all', 'cloud', 'fintech', 'ai'];
 
 const FLAGSHIP_IDS = new Set([
   'olist-aws-cloud',
@@ -46,18 +43,16 @@ const CATEGORY_TABS: Array<{ id: TechCategory; es: string; en: string }> = [
   { id: 'product-web', es: 'Producto & Web Apps', en: 'Product & Web Apps' },
 ];
 
+const DEFAULT_LENS: FocusLens = 'all';
+
 export function PortfolioApp() {
-  const router = useRouter();
   const searchParams = useSearchParams();
 
-  const initialLens = normalizeLens(searchParams.get('focus'));
-  const [lens, setLens] = useState<FocusLens>(initialLens);
   const [locale, setLocale] = useState<Locale>(searchParams.get('lang') === 'en' ? 'en' : 'es');
   const [theme, setTheme] = useState<ThemeMode>('light');
   const [category, setCategory] = useState<TechCategory>('all');
   const [query, setQuery] = useState('');
   const [activeProject, setActiveProject] = useState<ProjectRecord | null>(null);
-  const [copiedLink, setCopiedLink] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [isInsideFrame, setIsInsideFrame] = useState(false);
 
@@ -68,10 +63,6 @@ export function PortfolioApp() {
       setIsInsideFrame(true);
     }
   }, []);
-
-  useEffect(() => {
-    setLens(normalizeLens(searchParams.get('focus')));
-  }, [searchParams]);
 
   useEffect(() => {
     const saved = document.documentElement.getAttribute('data-theme');
@@ -89,30 +80,6 @@ export function PortfolioApp() {
     }
   }, [theme]);
 
-  const handleSelectLens = (nextLens: FocusLens) => {
-    setLens(nextLens);
-    const params = new URLSearchParams(searchParams.toString());
-    if (nextLens === 'all') {
-      params.delete('focus');
-    } else {
-      params.set('focus', nextLens);
-    }
-    const qs = params.toString();
-    router.replace(qs ? `/?${qs}` : '/', { scroll: false });
-  };
-
-  const handleCopyFocusedUrl = async () => {
-    const url = new URL(window.location.href);
-    if (lens === 'all') {
-      url.searchParams.delete('focus');
-    } else {
-      url.searchParams.set('focus', lens);
-    }
-    await navigator.clipboard.writeText(url.toString());
-    setCopiedLink(true);
-    window.setTimeout(() => setCopiedLink(false), 2200);
-  };
-
   const handleCopyEmail = async () => {
     await navigator.clipboard.writeText(PROFILE.email);
     setCopiedEmail(true);
@@ -120,8 +87,8 @@ export function PortfolioApp() {
   };
 
   const visibleProjects = useMemo(
-    () => filterProjects(PROJECTS, lens, category, query),
-    [lens, category, query],
+    () => filterProjects(PROJECTS, DEFAULT_LENS, category, query),
+    [category, query],
   );
 
   const flagshipProjects = useMemo(
@@ -132,9 +99,6 @@ export function PortfolioApp() {
     () => visibleProjects.filter((p) => !FLAGSHIP_IDS.has(p.id)),
     [visibleProjects],
   );
-
-  const lensCopy = LENS_COPY[lens];
-  const cvHref = `/cv?focus=${lens}&lang=${locale}`;
 
   if (isInsideFrame) {
     return (
@@ -193,10 +157,10 @@ export function PortfolioApp() {
           </a>
 
           <nav className="nav-links" aria-label={locale === 'es' ? 'Navegación principal' : 'Main navigation'}>
+            <a href="#experience">{locale === 'es' ? 'Sobre mí' : 'About'}</a>
             <a href="#studio-3d">{locale === 'es' ? 'Estudio 3D' : '3D Studio'}</a>
             <a href="#projects">{locale === 'es' ? 'Casos y Demos' : 'Cases & Demos'}</a>
             <a href="#methodology">{locale === 'es' ? 'CI/CD y Calidad' : 'CI/CD & Quality'}</a>
-            <a href="#experience">{locale === 'es' ? 'Experiencia' : 'Experience'}</a>
             <a href="#contact">{locale === 'es' ? 'Contacto' : 'Contact'}</a>
           </nav>
 
@@ -226,136 +190,15 @@ export function PortfolioApp() {
         </div>
       </header>
 
-      {/* Shareable Role Focus Lens Bar */}
-      <div className="lens-bar-wrap">
-        <div className="container lens-bar">
-          <div
-            className="lens-group"
-            role="group"
-            aria-label={locale === 'es' ? 'Filtrar por enfoque de rol' : 'Filter by role focus'}
-          >
-            <span className="lens-label">{locale === 'es' ? 'Enfoque:' : 'Focus:'}</span>
-            {LENSES.map((item) => (
-              <button
-                key={item}
-                type="button"
-                aria-pressed={lens === item}
-                className={`lens-pill ${lens === item ? 'active' : ''}`}
-                onClick={() => handleSelectLens(item)}
-              >
-                {LENS_COPY[item].label[locale]}
-              </button>
-            ))}
-          </div>
-
-          <button type="button" className="btn btn-ghost btn-sm" onClick={handleCopyFocusedUrl}>
-            {copiedLink ? <Check size={13} /> : <Copy size={13} />}
-            {copiedLink
-              ? locale === 'es'
-                ? 'Link copiado'
-                : 'Link copied'
-              : locale === 'es'
-                ? 'Copiar link con este enfoque'
-                : 'Copy focused link'}
-          </button>
-        </div>
-      </div>
-
       <main id="top">
-        {/* Hero */}
-        <section className="hero-section">
-          <div className="container hero-grid">
-            <div>
-              <p className="hero-kicker">{lensCopy.kicker[locale]}</p>
-              <h1 className="hero-title">{lensCopy.headline[locale]}</h1>
-              <p className="hero-lead">{lensCopy.lead[locale]}</p>
-
-              <div className="hero-cta-row">
-                <a href="/Estefano-Zappa-CV.pdf" download className="btn btn-primary">
-                  <Download size={15} />
-                  {locale === 'es' ? 'Descargar CV (PDF)' : 'Download CV (PDF)'}
-                </a>
-                <Link href={cvHref} className="btn btn-secondary">
-                  <FileText size={15} />
-                  {locale === 'es' ? 'Ver CV por rol' : 'Role-Tailored CV'}
-                </Link>
-                <a href="#contact" className="btn btn-secondary">
-                  <Mail size={15} />
-                  {locale === 'es' ? 'Contactar' : 'Contact'}
-                </a>
-              </div>
-
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
-                <Link href="/demos/olist-aws" className="tag tag-blue">
-                  Olist AWS (Lambda · S3 · OIDC/SSM) →
-                </Link>
-                <a href="https://github.com/extefano/AnalyXer" target="_blank" rel="noreferrer" className="tag">
-                  AnalyXer (Claude Code Headless) →
-                </a>
-                <a href="https://github.com/extefano/MCP-Infostat" target="_blank" rel="noreferrer" className="tag">
-                  MCP-Infostat & Jamovi (Python/Docker) →
-                </a>
-              </div>
-
-              <div className="hero-meta-row">
-                <span className="hero-meta-item">
-                  <MapPin size={14} />
-                  {PROFILE.location}
-                </span>
-                <span className="hero-meta-item">
-                  <Globe size={14} />
-                  {PROFILE.englishLevel}
-                </span>
-                <a href={PROFILE.githubUrl} target="_blank" rel="noreferrer" className="hero-meta-item">
-                  <Github size={14} />
-                  github.com/extefano
-                </a>
-                <a href={PROFILE.linkedinUrl} target="_blank" rel="noreferrer" className="hero-meta-item">
-                  <Linkedin size={14} />
-                  in/estefanozappa
-                </a>
-              </div>
-            </div>
-
-            <aside
-              className="hero-side-card"
-              aria-label={locale === 'es' ? 'Resumen técnico verificable' : 'Verified engineering summary'}
-            >
-              <h2 className="hero-side-title">
-                {locale === 'es' ? 'Señales verificables de ingeniería' : 'Verified Engineering Signals'}
-              </h2>
-              <div className="metric-list">
-                {HERO_METRICS.map((metric) => (
-                  <div key={metric.value} className="metric-box">
-                    <div className="metric-value">{metric.value}</div>
-                    <div className="metric-label">{metric.label[locale]}</div>
-                  </div>
-                ))}
-              </div>
-              <div className="stack-strip">
-                {[
-                  'AWS Lambda/S3/SSM',
-                  'Docker & Linux',
-                  'PostgreSQL / PostGIS',
-                  'Next.js 15 / React 19',
-                  'TypeScript (Strict)',
-                  'GitHub Actions CI',
-                  'Python & MCP',
-                  'Claude Code & TDD',
-                ].map((tech) => (
-                  <span key={tech} className="tag">
-                    {tech}
-                  </span>
-                ))}
-              </div>
-            </aside>
-          </div>
-        </section>
+        {/* Primera entrada: Sobre mí + Preview de LinkedIn + Trayectoria */}
+        <ExperienceSection locale={locale} lens={DEFAULT_LENS} />
 
         {/* Interactive 3D Hardware Workstation Stage */}
         <WorkstationStage3D
           projects={flagshipProjects.length > 0 ? flagshipProjects : visibleProjects.slice(0, 5)}
           locale={locale}
+          theme={theme}
           onExpandLiveLab={setActiveProject}
         />
 
@@ -600,9 +443,6 @@ export function PortfolioApp() {
 
         {/* CI/CD & Quality Methodology */}
         <EngineeringMethodology locale={locale} />
-
-        {/* Experience & Education */}
-        <ExperienceSection locale={locale} lens={lens} />
 
         {/* Direct Contact */}
         <section id="contact" className="section">

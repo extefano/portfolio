@@ -9,7 +9,7 @@
       "subtitle": "Capas de Pressman, Ralph & Wand, modelos Cascada, Prototipos, Espiral de Boehm y Proceso Unificado.",
       "term": "1er Cuatrimestre",
       "pdfPages": "2–11",
-      "file": "/data/u1_metodologias.json",
+      "file": "./data/u1_metodologias.json",
       "exerciseCount": 9,
       "accentColor": "emerald"
     },
@@ -20,7 +20,7 @@
       "subtitle": "Salidas y entradas, WIMP, 8 Reglas de Shneiderman, UCD, Usabilidad de Nielsen, WCAG/ONTI, Morville y Design Thinking.",
       "term": "1er Cuatrimestre",
       "pdfPages": "11–39",
-      "file": "/data/u2_ui_ux.json",
+      "file": "./data/u2_ui_ux.json",
       "exerciseCount": 9,
       "accentColor": "blue"
     },
@@ -31,7 +31,7 @@
       "subtitle": "Estado/comportamiento/identidad, mensajes, responsabilidad Larman, pilares de Booch, polimorfismo, CRC y estereotipos BCE.",
       "term": "1er Cuatrimestre",
       "pdfPages": "39–50",
-      "file": "/data/u3_1_poo.json",
+      "file": "./data/u3_1_poo.json",
       "exerciseCount": 7,
       "accentColor": "violet"
     },
@@ -42,7 +42,7 @@
       "subtitle": "Bloques de construcción, visibilidad, asociaciones, generalización, dependencias, estados, secuencia y diagramas de despliegue.",
       "term": "1er Cuatrimestre",
       "pdfPages": "50–104",
-      "file": "/data/u3_2_uml.json",
+      "file": "./data/u3_2_uml.json",
       "exerciseCount": 9,
       "accentColor": "teal"
     },
@@ -53,7 +53,7 @@
       "subtitle": "Principios SOLID, Ley de Demeter, 9 patrones GRASP, escala de cohesión, acoplamiento y principios DRY/KISS/YAGNI.",
       "term": "2do Cuatrimestre",
       "pdfPages": "104–110, 126–132",
-      "file": "/data/u3_3_solid_grasp.json",
+      "file": "./data/u3_3_solid_grasp.json",
       "exerciseCount": 9,
       "accentColor": "amber"
     },
@@ -64,7 +64,7 @@
       "subtitle": "Bass et al., vistas C&C/Módulos/Asignación, escenarios de calidad, tácticas, estilos arquitectónicos, Kruchten 4+1, SOA y Microservicios.",
       "term": "2do Cuatrimestre",
       "pdfPages": "110–124, 132–169",
-      "file": "/data/u4_arquitectura.json",
+      "file": "./data/u4_arquitectura.json",
       "exerciseCount": 10,
       "accentColor": "blue"
     },
@@ -75,7 +75,7 @@
       "subtitle": "Las 4P+H, fases y flujos de RUP, Manifiesto Ágil, Scrum, XP, Crystal, FDD y DSDM.",
       "term": "2do Cuatrimestre",
       "pdfPages": "199–225",
-      "file": "/data/u5_puds_agil.json",
+      "file": "./data/u5_puds_agil.json",
       "exerciseCount": 8,
       "accentColor": "emerald"
     },
@@ -86,7 +86,7 @@
       "subtitle": "Reutilización sistemática, catálogo de Gamma et al., patrones Creacionales, Estructurales y de Comportamiento.",
       "term": "2do Cuatrimestre",
       "pdfPages": "169–199",
-      "file": "/data/u6_reutilizacion_gof.json",
+      "file": "./data/u6_reutilizacion_gof.json",
       "exerciseCount": 9,
       "accentColor": "violet"
     },
@@ -97,7 +97,7 @@
       "subtitle": "5 puntos de vista de calidad, modelos McCall e ISO/IEC 25010, costos de calidad, revisiones formales, SQA y SQC.",
       "term": "Transversal",
       "pdfPages": "225–240",
-      "file": "/data/calidad_software.json",
+      "file": "./data/calidad_software.json",
       "exerciseCount": 8,
       "accentColor": "rose"
     }
