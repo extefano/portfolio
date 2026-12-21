@@ -68,7 +68,7 @@ export function ProfileCardSection({ locale, lens }: ProfileCardSectionProps) {
                   <h2 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 750, letterSpacing: '-0.02em' }}>
                     {PROFILE.fullName}
                   </h2>
-                  <span className="tag tag-emerald">
+                  <span className="tag tag-watermelon">
                     {locale === 'es' ? 'Sobre mí · Resumen clave' : 'About me · Key snapshot'}
                   </span>
                 </div>

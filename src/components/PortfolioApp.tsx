@@ -201,6 +201,7 @@ export function PortfolioApp() {
             aria-label={locale === 'es' ? 'Navegación principal' : 'Main navigation'}
           >
             <a href="#about">{locale === 'es' ? 'Sobre mí' : 'About'}</a>
+            <a href="#experience">{locale === 'es' ? 'Trayectoria' : 'Experience'}</a>
             <a href="#studio-3d">{locale === 'es' ? 'Estudio 3D' : '3D Studio'}</a>
             <a href="#projects">{locale === 'es' ? 'Casos y Demos' : 'Cases & Demos'}</a>
             <a href="#methodology">{locale === 'es' ? 'CI/CD y Calidad' : 'CI/CD & Quality'}</a>
@@ -304,6 +305,9 @@ export function PortfolioApp() {
         {/* Simplified Glassmorphic Profile Card ("Sobre mí" — 3 Key Facts + Top Case CTA) */}
         <ProfileCardSection locale={locale} lens={lens} />
 
+        {/* Experience & Education ("Trayectoria" arriba junto a Sobre mí) */}
+        <ExperienceSection locale={locale} lens={lens} />
+
         {/* Interactive 3D Hardware Workstation Stage */}
         <WorkstationStage3D
           projects={flagshipProjects.length > 0 ? flagshipProjects : visibleProjects.slice(0, 5)}
@@ -392,7 +396,7 @@ export function PortfolioApp() {
                       accentKind === 'cloud'
                         ? 'tag-teal'
                         : accentKind === 'fintech'
-                          ? 'tag-amber'
+                          ? 'tag-watermelon'
                           : 'tag-emerald';
 
                     return (
@@ -416,7 +420,7 @@ export function PortfolioApp() {
                                   {locale === 'es' ? 'Caso Guiado · 2 min' : 'Guided Case · 2 min'}
                                 </span>
                                 {project.isPrivateRepo ? (
-                                  <span className="tag tag-amber">
+                                  <span className="tag tag-watermelon">
                                     <Lock size={11} />
                                     {locale === 'es'
                                       ? 'Código privado · Demo verificable'
@@ -651,9 +655,6 @@ export function PortfolioApp() {
 
         {/* CI/CD & Quality Methodology */}
         <EngineeringMethodology locale={locale} />
-
-        {/* Experience & Education */}
-        <ExperienceSection locale={locale} lens={lens} />
 
         {/* Highlighted Forest-Emerald Contact Closing Block */}
         <section id="contact" className="section" style={{ borderBottom: 'none' }}>

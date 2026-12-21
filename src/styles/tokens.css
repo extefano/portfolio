@@ -50,7 +50,16 @@
   /* Vivid Emerald Banner for AI / Claude Code & MCP */
   --accent-ai-banner: #ecfdf5;
 
-  /* Warm Amber for Fintech & Full-Stack Product */
+  /* Rosado Sandía Emphasis System (Crema + Verde Principal + Rosado Sandía) */
+  --accent-watermelon: #e14968;
+  --accent-watermelon-hover: #c93857;
+  --accent-watermelon-vivid: #f25c7a;
+  --accent-watermelon-soft: rgba(225, 73, 104, 0.11);
+  --accent-watermelon-ring: rgba(225, 73, 104, 0.34);
+  --accent-watermelon-ink: #b82e4d;
+  --accent-watermelon-banner: #fff1f4;
+
+  /* Warm Amber for semantic warnings */
   --accent-amber: #d97706;
   --accent-amber-soft: rgba(217, 119, 6, 0.13);
   --accent-amber-ink: #b45309;
@@ -62,8 +71,9 @@
   --accent-danger: #dc2626;
   --accent-danger-soft: rgba(220, 38, 38, 0.12);
 
-  /* Ambient Radial Glow behind 3D Monitor (Emerald + Warm Amber) */
+  /* Ambient Radial Glow behind 3D Monitor (Emerald + Rosado Sandía) */
   --glow-stage-emerald: rgba(16, 185, 129, 0.20);
+  --glow-stage-watermelon: rgba(225, 73, 104, 0.16);
   --glow-stage-amber: rgba(245, 158, 11, 0.20);
 
   /* Warm Slate Tinted Elevation */
@@ -135,6 +145,14 @@ html[data-theme='dark'] {
 
   --accent-ai-banner: rgba(16, 185, 129, 0.16);
 
+  --accent-watermelon: #fb7185;
+  --accent-watermelon-hover: #fda4af;
+  --accent-watermelon-vivid: #fb7185;
+  --accent-watermelon-soft: rgba(251, 113, 133, 0.16);
+  --accent-watermelon-ring: rgba(251, 113, 133, 0.42);
+  --accent-watermelon-ink: #fda4af;
+  --accent-watermelon-banner: rgba(225, 73, 104, 0.16);
+
   --accent-amber: #f59e0b;
   --accent-amber-soft: rgba(245, 158, 11, 0.16);
   --accent-amber-ink: #fbbf24;
@@ -147,6 +165,7 @@ html[data-theme='dark'] {
   --accent-danger-soft: rgba(248, 113, 113, 0.16);
 
   --glow-stage-emerald: rgba(16, 185, 129, 0.24);
+  --glow-stage-watermelon: rgba(251, 113, 133, 0.18);
   --glow-stage-amber: rgba(245, 158, 11, 0.16);
 
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.42);

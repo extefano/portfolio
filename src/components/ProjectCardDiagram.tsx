@@ -24,9 +24,9 @@ export function ProjectCardDiagram({ project }: ProjectCardDiagramProps) {
   const accent = getProjectAccentKind(project);
 
   const strokeMain =
-    accent === 'cloud' ? '#0f766e' : accent === 'ai' ? '#059669' : '#d97706';
+    accent === 'cloud' ? '#0f766e' : accent === 'ai' ? '#059669' : '#e14968';
   const fillBadge =
-    accent === 'cloud' ? '#ccfbf1' : accent === 'ai' ? '#d1fae5' : '#fef3c7';
+    accent === 'cloud' ? '#ccfbf1' : accent === 'ai' ? '#d1fae5' : '#ffe4ea';
   const strokeLine = 'rgba(100, 116, 139, 0.45)';
 
   if (project.id === 'olist-aws-cloud') {
@@ -162,7 +162,7 @@ export function ProjectCardDiagram({ project }: ProjectCardDiagramProps) {
 
           <rect x="264" y="36" width="46" height="36" rx="8" fill={strokeMain} />
           <text x="287" y="52" textAnchor="middle" fontSize="8" fontWeight="700" fill="#ffffff">8 Gates</text>
-          <text x="287" y="63" textAnchor="middle" fontSize="6.8" fontFamily="var(--font-mono)" fill="#fffbeb">&lt;60s</text>
+          <text x="287" y="63" textAnchor="middle" fontSize="6.8" fontFamily="var(--font-mono)" fill="#fff1f4">&lt;60s</text>
         </svg>
       </div>
     );
