@@ -1,9 +1,24 @@
 import type { Metadata } from 'next';
+import localFont from 'next/font/local';
 import '@/styles/tokens.css';
 import '@/styles/globals.css';
 import '@/styles/studio3d.css';
 import '@/styles/cursor.css';
 import { CustomCursorSystem } from '@/components/CustomCursorSystem';
+
+const inter = localFont({
+  src: './fonts/inter-latin.woff2',
+  weight: '400 700',
+  display: 'swap',
+  variable: '--font-inter',
+});
+
+const jetbrainsMono = localFont({
+  src: './fonts/jetbrains-mono-latin.woff2',
+  weight: '400 700',
+  display: 'swap',
+  variable: '--font-jetbrains-mono',
+});
 
 const SITE_URL = 'https://estefano-zappa.cloud.run';
 
@@ -70,7 +85,12 @@ const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('ez-theme'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" data-theme="light" suppressHydrationWarning>
+    <html
+      lang="es"
+      data-theme="light"
+      className={`${inter.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <script

@@ -304,10 +304,22 @@ select:focus-visible {
 }
 
 .lens-pill.active {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   background: var(--bg-segmented-thumb);
-  color: var(--ink-primary);
-  font-weight: 600;
+  color: var(--accent-watermelon-ink);
+  font-weight: 650;
   box-shadow: var(--shadow-thumb);
+}
+
+.lens-pill.active::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent-watermelon);
+  flex-shrink: 0;
 }
 
 /* ==========================================================================
@@ -339,6 +351,10 @@ select:focus-visible {
   letter-spacing: 0.07em;
   color: var(--accent-emerald-ink);
   margin: 0 0 10px;
+}
+
+.eyebrow-watermelon {
+  color: var(--accent-watermelon-ink);
 }
 
 .section-title {
@@ -385,6 +401,15 @@ select:focus-visible {
   font-weight: 650;
   margin: 0 0 16px;
   letter-spacing: -0.005em;
+}
+
+.hero-kicker::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent-watermelon);
+  flex-shrink: 0;
 }
 
 .hero-title {
@@ -644,6 +669,13 @@ select:focus-visible {
   background: var(--accent-amber-soft);
   border-color: transparent;
   color: var(--accent-amber-ink);
+  font-weight: 600;
+}
+
+.tag-watermelon {
+  background: var(--accent-watermelon-soft);
+  border-color: transparent;
+  color: var(--accent-watermelon-ink);
   font-weight: 600;
 }
 
@@ -961,8 +993,8 @@ select:focus-visible {
 }
 
 .project-card[data-accent='fintech'] {
-  --card-accent: var(--accent-amber);
-  --card-banner-bg: var(--accent-amber-banner);
+  --card-accent: var(--accent-watermelon);
+  --card-banner-bg: var(--accent-watermelon-banner);
 }
 
 .project-card:hover {
@@ -1399,7 +1431,7 @@ select:focus-visible {
   padding: 44px 40px;
   background:
     radial-gradient(circle at 88% 18%, rgba(16, 185, 129, 0.28) 0%, rgba(16, 185, 129, 0) 48%),
-    radial-gradient(circle at 12% 92%, rgba(245, 158, 11, 0.14) 0%, rgba(245, 158, 11, 0) 44%),
+    radial-gradient(circle at 12% 92%, rgba(242, 92, 122, 0.22) 0%, rgba(242, 92, 122, 0) 46%),
     linear-gradient(135deg, #052e24 0%, #064e3b 56%, #0b3b2e 100%);
   color: #f8fafc;
   border: 1px solid rgba(52, 211, 153, 0.24);

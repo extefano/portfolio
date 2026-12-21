@@ -114,10 +114,10 @@ function DynamicCvContent() {
               <div key={proj.id}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
                   <strong style={{ fontSize: '0.9rem' }}>{proj.title}</strong>
-                  <span style={{ fontSize: '0.78rem', color: '#4b5563', fontFamily: 'monospace' }}>{proj.year}</span>
+                  <span style={{ fontSize: '0.78rem', color: '#4b5563', fontFamily: 'var(--font-mono)' }}>{proj.year}</span>
                 </div>
                 <div style={{ fontSize: '0.82rem', color: '#374151' }}>{proj.myRole[locale]}</div>
-                <div style={{ fontSize: '0.76rem', color: '#6b7280', fontFamily: 'monospace' }}>
+                <div style={{ fontSize: '0.76rem', color: '#6b7280', fontFamily: 'var(--font-mono)' }}>
                   Stack: {proj.stack.join(' · ')}
                 </div>
               </div>
@@ -136,7 +136,7 @@ function DynamicCvContent() {
                   <strong style={{ fontSize: '0.88rem' }}>
                     {exp.role[locale]} — {exp.organization}
                   </strong>
-                  <span style={{ fontSize: '0.78rem', color: '#4b5563', fontFamily: 'monospace' }}>
+                  <span style={{ fontSize: '0.78rem', color: '#4b5563', fontFamily: 'var(--font-mono)' }}>
                     {exp.period[locale]}
                   </span>
                 </div>

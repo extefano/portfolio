@@ -64,8 +64,8 @@ const LAYERS: readonly [LayerSpec, LayerSpec, LayerSpec] = [
     },
     caseSlug: 'muunar-escrow',
     caseLabel: { es: 'Caso Muunar', en: 'Muunar Case' },
-    accent: '#d97706',
-    softBg: 'rgba(217, 119, 6, 0.13)',
+    accent: '#e14968',
+    softBg: 'rgba(225, 73, 104, 0.12)',
   },
 ];
 
@@ -135,7 +135,7 @@ export function HeroArchitectureDemo({ locale, lens }: HeroArchitectureDemoProps
             </linearGradient>
             <linearGradient id="hero-flow-grad-2" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stopColor="#0f766e" />
-              <stop offset="100%" stopColor="#d97706" />
+              <stop offset="100%" stopColor="#e14968" />
             </linearGradient>
           </defs>
 
@@ -302,13 +302,13 @@ export function HeroArchitectureDemo({ locale, lens }: HeroArchitectureDemoProps
               width="148"
               height="96"
               rx="14"
-              fill={activeLayerId === 'product' ? 'var(--accent-amber-soft)' : 'var(--bg-canvas)'}
-              stroke={activeLayerId === 'product' ? '#d97706' : pulseStep === 2 ? 'rgba(217,119,6,0.55)' : 'var(--border-strong)'}
+              fill={activeLayerId === 'product' ? 'var(--accent-watermelon-soft)' : 'var(--bg-canvas)'}
+              stroke={activeLayerId === 'product' ? '#e14968' : pulseStep === 2 ? 'rgba(225,73,104,0.55)' : 'var(--border-strong)'}
               strokeWidth={activeLayerId === 'product' ? '2' : '1.2'}
             />
-            <circle cx="406" cy="40" r="10" fill="rgba(217, 119, 6, 0.16)" />
-            <circle cx="406" cy="40" r="4" fill="#d97706" />
-            <text x="422" y="43" fontSize="9.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent-amber-ink)">
+            <circle cx="406" cy="40" r="10" fill="rgba(225, 73, 104, 0.14)" />
+            <circle cx="406" cy="40" r="4" fill="#e14968" />
+            <text x="422" y="43" fontSize="9.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent-watermelon-ink)">
               WEB &amp; FINTECH
             </text>
             <text x="398" y="67" fontSize="12" fontWeight="700" fill="var(--ink-primary)">

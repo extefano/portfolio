@@ -17,14 +17,14 @@ export function ExperienceSection({ locale, lens }: ExperienceSectionProps) {
           {/* Columna izquierda: Sobre mí + Preview de LinkedIn */}
           <aside className="experience-sidebar">
             <div className="experience-intro">
-              <p className="eyebrow">
+              <p className="eyebrow eyebrow-watermelon">
                 {locale === 'es' ? 'Sobre mí · Trayectoria' : 'About · Track Record'}
               </p>
-              <h1 className="section-title">
+              <h2 className="section-title">
                 {locale === 'es'
                   ? 'De infraestructura crítica a producto web y cloud en producción'
                   : 'From critical infrastructure to production web & cloud software'}
-              </h1>
+              </h2>
               <p className="experience-copy">
                 {locale === 'es'
                   ? 'Trabajo en el cruce entre ingeniería de software, cloud y operación real. Con base en Argentina (UTC-3, overlap con US Eastern) e inglés B2, colaboro con equipos locales e internacionales priorizando ownership end-to-end, código tipado y entregas medibles.'
@@ -168,7 +168,7 @@ export function ExperienceSection({ locale, lens }: ExperienceSectionProps) {
             <div className="experience-education-grid">
               {EDUCATION.map((edu) => (
                 <article key={edu.institution} className="surface-card" data-cursor="spotlight">
-                  <div className="mono" style={{ fontSize: '0.75rem', color: 'var(--accent-amber-ink)' }}>
+                  <div className="mono" style={{ fontSize: '0.75rem', color: 'var(--accent-watermelon-ink)' }}>
                     {edu.period[locale]}
                   </div>
                   <h3 style={{ marginTop: 6 }}>{edu.degree[locale]}</h3>

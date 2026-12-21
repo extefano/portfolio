@@ -60,7 +60,7 @@ html[data-theme='dark'] .wheel-hint-pill {
   pointer-events: none;
   background:
     radial-gradient(380px 300px at 36% 52%, var(--glow-stage-emerald) 0%, rgba(16, 185, 129, 0) 74%),
-    radial-gradient(360px 290px at 62% 44%, var(--glow-stage-amber) 0%, rgba(245, 158, 11, 0) 74%);
+    radial-gradient(360px 290px at 62% 44%, var(--glow-stage-watermelon) 0%, rgba(225, 73, 104, 0) 74%);
   filter: blur(18px);
 }
 
