@@ -242,7 +242,10 @@ select:focus-visible {
   color: var(--ink-secondary);
   font-size: 0.8rem;
   font-weight: 500;
-  transition: all var(--transition-fast);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .lens-pill:hover {
@@ -510,7 +513,9 @@ a.hero-meta-item:hover {
   justify-content: space-between;
   gap: 8px;
   font-size: 0.81rem;
-  transition: all var(--transition-fast);
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
 }
 
 .gate-step:hover {
@@ -787,6 +792,7 @@ a.hero-meta-item:hover {
   font-family: var(--font-mono);
   font-size: 0.79rem;
   line-height: 1.58;
+  max-width: 100%;
   overflow-x: auto;
   color: var(--ink-primary);
 }
@@ -838,6 +844,38 @@ a.hero-meta-item:hover {
 
   .nav-links {
     display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .brand-mark {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .lens-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .lens-group {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
+
+  .lens-pill {
+    white-space: nowrap;
+    min-height: 40px;
+  }
+
+  .btn {
+    min-height: 44px;
+  }
+
+  .btn-sm {
+    min-height: 40px;
   }
 }
 

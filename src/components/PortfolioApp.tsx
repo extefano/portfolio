@@ -405,8 +405,8 @@ export function PortfolioApp() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={
                   locale === 'es'
-                    ? 'Buscar por tecnología, AWS, Claude, Next.js...'
-                    : 'Search stack, AWS, Claude, Next.js...'
+                    ? 'Buscar stack, AWS, Claude...'
+                    : 'Search stack, AWS, Claude...'
                 }
                 className="search-input"
                 aria-label={locale === 'es' ? 'Buscar proyectos' : 'Search projects'}
@@ -444,7 +444,7 @@ export function PortfolioApp() {
                               </span>
                             )}
                           </div>
-                          <h3 className="project-title">{project.title}</h3>
+                          <h3 className="project-title">{locale === 'en' && project.titleEn ? project.titleEn : project.title}</h3>
                           <p className="project-subtitle">{project.subtitle[locale]}</p>
                         </div>
                       </div>
@@ -543,7 +543,7 @@ export function PortfolioApp() {
                               </span>
                             )}
                           </div>
-                          <h3 className="project-title">{project.title}</h3>
+                          <h3 className="project-title">{locale === 'en' && project.titleEn ? project.titleEn : project.title}</h3>
                           <p className="project-subtitle">{project.subtitle[locale]}</p>
                         </div>
                       </div>

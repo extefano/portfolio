@@ -27,15 +27,13 @@
   font-size: 0.78rem;
   font-weight: 500;
   color: var(--ink-secondary);
-  background: var(--bg-material);
-  backdrop-filter: saturate(180%) blur(18px);
-  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  box-shadow: var(--shadow-sm);
 }
 
 html[data-theme='dark'] .wheel-hint-pill {
-  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  box-shadow: var(--shadow-sm);
 }
 
 /* 3D Cover-Flow Stage */
@@ -68,18 +66,16 @@ html[data-theme='dark'] .wheel-hint-pill {
   width: min(650px, 88vw);
   transform-style: preserve-3d;
   transition:
-    transform 480ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 380ms cubic-bezier(0.22, 1, 0.36, 1),
-    filter 380ms ease;
-  will-change: transform, opacity;
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stage-3d-slot:not(.is-neighbor) {
+  will-change: transform;
 }
 
 .stage-3d-slot.is-neighbor {
   cursor: pointer;
-}
-
-.stage-3d-slot.is-neighbor:hover {
-  filter: brightness(1.04);
 }
 
 /* Release 3D containing-block & stacking-context traps when a PC is zoomed fullscreen */
@@ -96,15 +92,13 @@ html[data-theme='dark'] .wheel-hint-pill {
   transform: none;
 }
 
-/* Seamless In-Place Fullscreen Mac/PC Zoom (true viewport fixed, zero route change, zero iframe reload) */
+/* Seamless In-Place Fullscreen Mac/PC Zoom (solid translucent backdrop for smooth 60fps over live iframes) */
 .stage-3d-backdrop {
   position: fixed;
   inset: 0;
   z-index: 90;
-  background: rgba(0, 0, 0, 0.56);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  animation: fadeInBackdrop 220ms ease forwards;
+  background: rgba(15, 23, 42, 0.78);
+  animation: fadeInBackdrop 200ms ease forwards;
 }
 
 @keyframes fadeInBackdrop {
@@ -552,14 +546,22 @@ html[data-theme='dark'] .liquid-glass-dock {
 
 @media (max-width: 768px) {
   .stage-3d-viewport {
-    min-height: 460px;
+    min-height: 440px;
   }
 
   .stage-3d-track {
-    height: 420px;
+    height: 400px;
   }
 
   .device-screen-glass {
     height: 300px;
+  }
+
+  .dock-dots {
+    display: none;
+  }
+
+  .screen-url-pill {
+    display: none;
   }
 }

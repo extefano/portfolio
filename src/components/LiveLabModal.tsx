@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ExternalLink, Github, Lock, Monitor, Smartphone, X } from 'lucide-react';
 import type { Locale, ProjectRecord } from '@/data/types';
@@ -18,14 +18,50 @@ interface LiveLabModalProps {
 
 export function LiveLabModal({ project, locale, onClose }: LiveLabModalProps) {
   const [viewport, setViewport] = useState<'desktop' | 'mobile'>('desktop');
+  const panelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!project) return;
+    const prevFocused = document.activeElement as HTMLElement | null;
+    const panel = panelRef.current;
+
+    const getFocusable = () =>
+      panel
+        ? Array.from(
+            panel.querySelectorAll<HTMLElement>(
+              'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+            ),
+          )
+        : [];
+
+    const initialFocusable = getFocusable();
+    (initialFocusable[0] ?? panel)?.focus();
+
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const focusables = getFocusable();
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last?.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first?.focus();
+      }
     };
+
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      prevFocused?.focus();
+    };
   }, [project, onClose]);
 
   if (!project) return null;
@@ -34,11 +70,13 @@ export function LiveLabModal({ project, locale, onClose }: LiveLabModalProps) {
 
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={project.title} onClick={onClose}>
-      <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
+      <div ref={panelRef} tabIndex={-1} className="modal-panel" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              <strong style={{ fontSize: '1rem' }}>{project.title}</strong>
+              <strong style={{ fontSize: '1rem' }}>
+                {locale === 'en' && project.titleEn ? project.titleEn : project.title}
+              </strong>
               {project.isPrivateRepo && (
                 <span className="tag tag-amber">
                   <Lock size={11} />

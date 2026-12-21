@@ -31,6 +31,7 @@ export interface ProjectRecord {
   id: string;
   slug: string;
   title: string;
+  titleEn?: string;
   year: string;
   featured: boolean;
   categories: Exclude<TechCategory, 'all'>[];
