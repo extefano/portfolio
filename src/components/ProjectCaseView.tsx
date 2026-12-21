@@ -78,13 +78,27 @@ export function ProjectCaseView({ project, caseData, nextCase }: ProjectCaseView
               {locale.toUpperCase()}
             </button>
             {project.liveUrl && (
-              <a href={project.liveUrl} target="_blank" rel="noreferrer" className="btn btn-primary btn-sm">
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-primary btn-sm"
+                data-cursor="pill"
+                data-cursor-label={locale === 'es' ? 'Ver demo' : 'View demo'}
+              >
                 <ExternalLink size={13} />
                 Live
               </a>
             )}
             {project.repoUrl && (
-              <a href={project.repoUrl} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm">
+              <a
+                href={project.repoUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-secondary btn-sm"
+                data-cursor="pill"
+                data-cursor-label={locale === 'es' ? 'Abrir' : 'Open'}
+              >
                 <Github size={13} />
                 GitHub
               </a>

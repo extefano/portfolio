@@ -302,6 +302,7 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
       <div
         ref={stageRef}
         className={`stage-3d-viewport ${isFullscreen ? 'is-stage-fullscreen' : ''}`}
+        data-cursor={isFullscreen ? undefined : 'reticle'}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         onTouchStart={(e) => {
@@ -356,6 +357,8 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
                 key={project.id}
                 ref={isCenter ? centerSlotRef : undefined}
                 className={`stage-3d-slot chassis-${hw.chassis} ${!isCenter ? 'is-neighbor' : ''} ${isExpandedNow ? 'is-fullscreen' : ''}`}
+                data-cursor={!isCenter ? 'pill' : undefined}
+                data-cursor-label={!isCenter ? (locale === 'es' ? 'Abrir' : 'Open') : undefined}
                 style={
                   isExpandedNow
                     ? undefined
@@ -511,6 +514,8 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
                       {!isExpandedNow && isCenter && (
                         <div
                           className="screen-interact-overlay"
+                          data-cursor="pill"
+                          data-cursor-label={locale === 'es' ? 'Ver demo' : 'View demo'}
                           role="button"
                           tabIndex={0}
                           aria-label={

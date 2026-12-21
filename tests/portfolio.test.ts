@@ -144,3 +144,65 @@ test('all 5 flagship guided ProjectCases reference valid projects with sourced r
     }
   }
 });
+
+test('custom cursor helpers resolve all 4 minimalist states and compute bounded magnetic/tilt motion', async () => {
+  const {
+    computeCardTilt,
+    computeMagneticOffset,
+    formatReticleCoords,
+    resolveCursorFromAttributes,
+  } = await import('../src/lib/cursor');
+
+  // 1) Default & interactive magnetic ring
+  assert.deepEqual(resolveCursorFromAttributes({ isInteractive: true }), {
+    variant: 'ring',
+    label: '',
+    isInteractive: true,
+    isMagnetic: true,
+  });
+
+  // 2) Precision reticle + formatted coordinates
+  assert.deepEqual(resolveCursorFromAttributes({ explicitVariant: 'reticle' }), {
+    variant: 'reticle',
+    label: '',
+    isInteractive: false,
+    isMagnetic: false,
+  });
+  assert.equal(formatReticleCoords(341.7, 180.2), '[ X: 342, Y: 180 ]');
+
+  // 3) Contextual pill badge
+  assert.deepEqual(
+    resolveCursorFromAttributes({ explicitVariant: 'pill', explicitLabel: 'Ver demo' }),
+    {
+      variant: 'pill',
+      label: 'Ver demo',
+      isInteractive: true,
+      isMagnetic: false,
+    },
+  );
+
+  // 4) Glassmorphic spotlight on cards
+  assert.deepEqual(resolveCursorFromAttributes({ isCard: true }), {
+    variant: 'spotlight',
+    label: '',
+    isInteractive: false,
+    isMagnetic: false,
+  });
+
+  // Safety: native inputs and iframes hide custom cursor
+  assert.equal(resolveCursorFromAttributes({ isNativeInput: true, explicitVariant: 'pill' }).variant, 'hidden');
+  assert.equal(resolveCursorFromAttributes({ isIframe: true, explicitVariant: 'reticle' }).variant, 'hidden');
+
+  // Bounded magnetic pull
+  const mag = computeMagneticOffset(150, 50, { left: 100, top: 40, width: 100, height: 40 }, 0.25, 6);
+  assert.equal(mag.x, 0);
+  assert.ok(mag.y < 0 && mag.y >= -6);
+
+  // Bounded 3D card tilt + radial spotlight percentages
+  const tilt = computeCardTilt(200, 100, { left: 100, top: 100, width: 200, height: 100 }, 2);
+  assert.equal(tilt.mxPct, 50);
+  assert.equal(tilt.myPct, 0);
+  assert.equal(tilt.rx, 2);
+  assert.equal(tilt.ry, 0);
+});
+

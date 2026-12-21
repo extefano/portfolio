@@ -74,7 +74,7 @@ export function EngineeringMethodology({ locale }: EngineeringMethodologyProps) 
           {pillars.map((pillar) => {
             const Icon = pillar.icon;
             return (
-              <article key={pillar.title} className="surface-card">
+              <article key={pillar.title} className="surface-card" data-cursor="spotlight">
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
                   <span className="tag tag-emerald" style={{ padding: '6px' }}>
                     <Icon size={16} />
@@ -87,7 +87,7 @@ export function EngineeringMethodology({ locale }: EngineeringMethodologyProps) 
           })}
         </div>
 
-        <div className="gate-pipeline">
+        <div className="gate-pipeline" data-cursor="spotlight">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
             <div>
               <span className="eyebrow" style={{ marginBottom: 2 }}>

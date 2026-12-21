@@ -272,7 +272,7 @@ export function PortfolioApp() {
                 </div>
                 <div className="projects-grid">
                   {flagshipProjects.map((project) => (
-                    <article key={project.id} className="project-card">
+                    <article key={project.id} className="project-card" data-cursor="spotlight">
                       <div className="project-card-top">
                         <div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 6 }}>
@@ -319,7 +319,12 @@ export function PortfolioApp() {
                       </div>
 
                       <div className="project-actions">
-                        <Link href={`/projects/${project.slug}`} className="btn btn-primary btn-sm">
+                        <Link
+                          href={`/projects/${project.slug}`}
+                          className="btn btn-primary btn-sm"
+                          data-cursor="pill"
+                          data-cursor-label={locale === 'es' ? 'Abrir' : 'Open'}
+                        >
                           <FileText size={13} />
                           {locale === 'es' ? 'Leer caso guiado' : 'Read guided case'}
                         </Link>
@@ -327,6 +332,8 @@ export function PortfolioApp() {
                         <button
                           type="button"
                           className="btn btn-secondary btn-sm"
+                          data-cursor="pill"
+                          data-cursor-label={locale === 'es' ? 'Ver demo' : 'View demo'}
                           onClick={() => setActiveProject(project)}
                         >
                           <Play size={13} />
@@ -334,7 +341,14 @@ export function PortfolioApp() {
                         </button>
 
                         {project.repoUrl && (
-                          <a href={project.repoUrl} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
+                          <a
+                            href={project.repoUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="btn btn-ghost btn-sm"
+                            data-cursor="pill"
+                            data-cursor-label={locale === 'es' ? 'Abrir' : 'Open'}
+                          >
                             <Github size={13} />
                             Repo
                           </a>
@@ -418,13 +432,22 @@ export function PortfolioApp() {
                               <button
                                 type="button"
                                 className="btn btn-secondary btn-sm"
+                                data-cursor="pill"
+                                data-cursor-label={locale === 'es' ? 'Ver demo' : 'View demo'}
                                 onClick={() => setActiveProject(project)}
                               >
                                 <Play size={12} />
                                 Demo
                               </button>
                               {project.repoUrl && (
-                                <a href={project.repoUrl} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
+                                <a
+                                  href={project.repoUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="btn btn-ghost btn-sm"
+                                  data-cursor="pill"
+                                  data-cursor-label={locale === 'es' ? 'Abrir' : 'Open'}
+                                >
                                   <Github size={12} />
                                   Repo
                                 </a>
@@ -447,7 +470,7 @@ export function PortfolioApp() {
         {/* Direct Contact */}
         <section id="contact" className="section">
           <div className="container">
-            <div className="surface-card" style={{ padding: '32px' }}>
+            <div className="surface-card" data-cursor="spotlight" style={{ padding: '32px' }}>
               <p className="eyebrow">{locale === 'es' ? 'Disponibilidad inmediata · UTC-3' : 'Available Immediately · UTC-3'}</p>
               <h2 className="section-title" style={{ marginBottom: 10 }}>
                 {locale === 'es'

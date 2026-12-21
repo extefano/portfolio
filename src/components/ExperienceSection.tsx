@@ -45,6 +45,7 @@ export function ExperienceSection({ locale, lens }: ExperienceSectionProps) {
 
             <article
               className="linkedin-card"
+              data-cursor="spotlight"
               aria-label={locale === 'es' ? 'Vista previa de LinkedIn' : 'LinkedIn profile preview'}
             >
               <div className="linkedin-card-banner">
@@ -117,6 +118,8 @@ export function ExperienceSection({ locale, lens }: ExperienceSectionProps) {
                     target="_blank"
                     rel="noreferrer"
                     className="btn btn-primary btn-sm"
+                    data-cursor="pill"
+                    data-cursor-label={locale === 'es' ? 'Abrir' : 'Open'}
                   >
                     {locale === 'es' ? 'Ver perfil' : 'View profile'}
                     <ArrowUpRight size={14} />
@@ -135,6 +138,7 @@ export function ExperienceSection({ locale, lens }: ExperienceSectionProps) {
                   <article
                     key={item.id}
                     className="timeline-item"
+                    data-cursor="spotlight"
                     style={
                       highlighted
                         ? { borderColor: 'var(--accent-emerald)', background: 'var(--bg-surface-elevated)' }
@@ -163,7 +167,7 @@ export function ExperienceSection({ locale, lens }: ExperienceSectionProps) {
 
             <div className="experience-education-grid">
               {EDUCATION.map((edu) => (
-                <article key={edu.institution} className="surface-card">
+                <article key={edu.institution} className="surface-card" data-cursor="spotlight">
                   <div className="mono" style={{ fontSize: '0.75rem', color: 'var(--accent-amber-ink)' }}>
                     {edu.period[locale]}
                   </div>
