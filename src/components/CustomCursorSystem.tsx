@@ -210,16 +210,9 @@ export function CustomCursorSystem() {
       syncRootState();
     };
 
-    const tick = () => {
-      const dx = targetX - smoothX;
-      const dy = targetY - smoothY;
-      smoothX = lerp(smoothX, targetX, 0.2);
-      smoothY = lerp(smoothY, targetY, 0.2);
-
-      // Subtle velocity-driven reticle tilt for precision feel
-      const targetAngle = Math.max(-14, Math.min(14, dx * 0.35));
-      reticleAngle = lerp(reticleAngle, targetAngle, 0.16);
-
+    // Posiciona TODAS las capas (incluidas las ocultas) para que al cambiar de
+    // variante la capa nueva ya esté bajo el puntero y no aparezca en (0,0).
+    const applyPositions = () => {
       dot.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
       ring.style.transform = `translate3d(${smoothX}px, ${smoothY}px, 0)`;
       reticle.style.transform = `translate3d(${smoothX}px, ${smoothY}px, 0)`;
@@ -235,6 +228,19 @@ export function CustomCursorSystem() {
           reticleCoords.textContent = formatReticleCoords(targetX, targetY);
         }
       }
+    };
+
+    const tick = () => {
+      const dx = targetX - smoothX;
+      const dy = targetY - smoothY;
+      smoothX = lerp(smoothX, targetX, 0.2);
+      smoothY = lerp(smoothY, targetY, 0.2);
+
+      // Subtle velocity-driven reticle tilt for precision feel
+      const targetAngle = Math.max(-14, Math.min(14, dx * 0.35));
+      reticleAngle = lerp(reticleAngle, targetAngle, 0.16);
+
+      applyPositions();
 
       if (Math.abs(dx) > 0.1 || Math.abs(dy) > 0.1 || Math.abs(reticleAngle) > 0.08) {
         rafId = window.requestAnimationFrame(tick);
@@ -267,6 +273,8 @@ export function CustomCursorSystem() {
         document.documentElement.classList.add('has-custom-cursor');
       }
 
+      // Posicionar antes de cambiar la variante evita el salto a la esquina.
+      applyPositions();
       inspectTarget(e.target, e.clientX, e.clientY);
       scheduleTick();
     };
