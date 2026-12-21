@@ -2,12 +2,13 @@
   /* Warm Editorial Off-White Canvas & Crisp Glassmorphic Surfaces */
   --bg-canvas: #f8f7f4;
   --bg-canvas-subtle: #f1efe9;
+  --bg-subtle: #f1efe9;
   --bg-surface: #ffffff;
   --bg-surface-elevated: #fcfcfa;
   --bg-surface-hover: #f3f2ed;
   --bg-code: #f1f0eb;
-  --bg-material: rgba(255, 255, 255, 0.82);
-  --bg-glass-card: rgba(255, 255, 255, 0.86);
+  --bg-material: rgba(255, 255, 255, 0.84);
+  --bg-glass-card: rgba(255, 255, 255, 0.88);
   --bg-segmented-track: rgba(15, 23, 42, 0.065);
   --bg-segmented-thumb: #ffffff;
 
@@ -15,31 +16,31 @@
   --dot-grid-color: rgba(15, 23, 42, 0.085);
   --dot-grid-size: 22px;
 
-  /* Refined Slate-Navy Typography (softer & more editorial than pure black) */
+  /* Refined Slate-Navy Typography (WCAG AA/AAA verified on warm canvas) */
   --ink-primary: #0f172a;
   --ink-secondary: #334155;
-  --ink-muted: #64748b;
+  --ink-muted: #475569;
 
-  --border-subtle: rgba(15, 23, 42, 0.08);
-  --border-strong: rgba(15, 23, 42, 0.15);
+  --border-subtle: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.16);
   --border-glass-highlight: rgba(255, 255, 255, 0.78);
 
-  /* Editorial Emerald Primary System (replaces electric blue across the whole UI) */
-  --accent-emerald: #059669;
-  --accent-emerald-hover: #047857;
+  /* Editorial Emerald Primary System (WCAG AA verified button contrast) */
+  --accent-emerald: #047857;
+  --accent-emerald-hover: #065f46;
   --accent-emerald-vivid: #10b981;
   --accent-emerald-soft: rgba(16, 185, 129, 0.11);
-  --accent-emerald-ring: rgba(16, 185, 129, 0.34);
+  --accent-emerald-ring: rgba(16, 185, 129, 0.36);
   --accent-emerald-ink: #047857;
 
-  /* Alias legacy blue tokens to emerald so zero residual blue leaks anywhere */
-  --accent-blue: var(--accent-emerald);
-  --accent-blue-hover: var(--accent-emerald-hover);
-  --accent-blue-soft: var(--accent-emerald-soft);
-  --accent-blue-ring: var(--accent-emerald-ring);
+  /* Primary Button Tokens (Light: white on #047857 = 5.48:1) */
+  --btn-primary-bg: #047857;
+  --btn-primary-bg-hover: #065f46;
+  --btn-primary-ink: #ffffff;
 
-  --accent-green: #16a34a;
-  --accent-green-soft: rgba(22, 163, 74, 0.13);
+  /* Semantic Status & Accent Tokens */
+  --accent-green: #15803d;
+  --accent-green-soft: rgba(21, 128, 61, 0.12);
 
   /* Deep Teal / Forest for Cloud & AWS */
   --accent-teal: #0f766e;
@@ -51,25 +52,34 @@
   --accent-ai-banner: #ecfdf5;
 
   /* Rosado Sandía Emphasis System (Crema + Verde Principal + Rosado Sandía) */
-  --accent-watermelon: #e14968;
-  --accent-watermelon-hover: #c93857;
-  --accent-watermelon-vivid: #f25c7a;
+  --accent-watermelon: #c93857;
+  --accent-watermelon-hover: #a62b46;
+  --accent-watermelon-vivid: #e14968;
   --accent-watermelon-soft: rgba(225, 73, 104, 0.11);
   --accent-watermelon-ring: rgba(225, 73, 104, 0.34);
-  --accent-watermelon-ink: #b82e4d;
+  --accent-watermelon-ink: #9f1239;
   --accent-watermelon-banner: #fff1f4;
 
   /* Warm Amber for semantic warnings */
-  --accent-amber: #d97706;
+  --accent-amber: #b45309;
   --accent-amber-soft: rgba(217, 119, 6, 0.13);
-  --accent-amber-ink: #b45309;
+  --accent-amber-ink: #92400e;
   --accent-amber-banner: #fffbeb;
 
-  --accent-sky: #0f766e;
-  --accent-sky-soft: rgba(15, 118, 110, 0.11);
+  --accent-danger: #b91c1c;
+  --accent-danger-ink: #b91c1c;
+  --accent-danger-soft: rgba(185, 28, 28, 0.11);
 
-  --accent-danger: #dc2626;
-  --accent-danger-soft: rgba(220, 38, 38, 0.12);
+  /* Adaptive SVG Diagram Tokens (Light) */
+  --diagram-node-bg: #ffffff;
+  --diagram-node-border: rgba(15, 23, 42, 0.16);
+  --diagram-ink: #0f172a;
+  --diagram-ink-muted: #475569;
+  --diagram-line: rgba(71, 85, 105, 0.45);
+  --diagram-badge-cloud: #ccfbf1;
+  --diagram-badge-ai: #d1fae5;
+  --diagram-badge-fintech: #ffe4ea;
+  --diagram-badge-ink-fintech: #9f1239;
 
   /* Ambient Radial Glow behind 3D Monitor (Emerald + Rosado Sandía) */
   --glow-stage-emerald: rgba(16, 185, 129, 0.20);
@@ -90,26 +100,37 @@
   --radius-xl: 24px;
   --radius-pill: 980px;
 
-  /* Editorial-Technical Typography Stack (system SF Pro on macOS, self-hosted Inter on Windows/Linux) */
+  /* Layering Scale */
+  --z-base: 1;
+  --z-header: 45;
+  --z-modal: 80;
+  --z-stage-bg: 90;
+  --z-stage-front: 95;
+  --z-cursor: 9999;
+
+  /* Editorial-Technical Typography Stack (self-hosted Inter & JetBrains Mono via next/font/local) */
   --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', var(--font-inter), 'Inter', 'Segoe UI', 'Helvetica Neue', sans-serif;
   --font-mono: var(--font-jetbrains-mono), 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, Monaco, monospace;
 
   --max-width: 1160px;
   --header-height: 54px;
+  --ease-aeri: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
   --transition-fast: 180ms cubic-bezier(0.25, 0.1, 0.25, 1);
   --transition-base: 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html[data-theme='dark'] {
-  /* Deep Forest-Charcoal Dark Mode (no pure #000000) */
+  /* Deep Forest-Charcoal Dark Mode */
   --bg-canvas: #0b100e;
   --bg-canvas-subtle: #101715;
+  --bg-subtle: #101715;
   --bg-surface: #131b18;
   --bg-surface-elevated: #1a2420;
   --bg-surface-hover: #212e29;
   --bg-code: #0e1412;
-  --bg-material: rgba(19, 27, 24, 0.82);
-  --bg-glass-card: rgba(19, 27, 24, 0.86);
+  --bg-material: rgba(19, 27, 24, 0.84);
+  --bg-glass-card: rgba(19, 27, 24, 0.88);
   --bg-segmented-track: rgba(255, 255, 255, 0.08);
   --bg-segmented-thumb: #24332d;
 
@@ -130,18 +151,18 @@ html[data-theme='dark'] {
   --accent-emerald-ring: rgba(16, 185, 129, 0.42);
   --accent-emerald-ink: #34d399;
 
-  --accent-blue: var(--accent-emerald);
-  --accent-blue-hover: var(--accent-emerald-hover);
-  --accent-blue-soft: var(--accent-emerald-soft);
-  --accent-blue-ring: var(--accent-emerald-ring);
+  /* Primary Button Tokens (Dark: #052e24 on #10b981 = 6.72:1; hover #34d399 = 9.40:1) */
+  --btn-primary-bg: #10b981;
+  --btn-primary-bg-hover: #34d399;
+  --btn-primary-ink: #052e24;
 
-  --accent-green: #22c55e;
+  --accent-green: #4ade80;
   --accent-green-soft: rgba(34, 197, 94, 0.16);
 
   --accent-teal: #2dd4bf;
   --accent-teal-soft: rgba(45, 212, 191, 0.15);
   --accent-teal-ink: #5eead4;
-  --accent-teal-banner: rgba(15, 118, 110, 0.18);
+  --accent-teal-banner: rgba(15, 118, 110, 0.22);
 
   --accent-ai-banner: rgba(16, 185, 129, 0.16);
 
@@ -151,18 +172,27 @@ html[data-theme='dark'] {
   --accent-watermelon-soft: rgba(251, 113, 133, 0.16);
   --accent-watermelon-ring: rgba(251, 113, 133, 0.42);
   --accent-watermelon-ink: #fda4af;
-  --accent-watermelon-banner: rgba(225, 73, 104, 0.16);
+  --accent-watermelon-banner: rgba(225, 73, 104, 0.18);
 
   --accent-amber: #f59e0b;
   --accent-amber-soft: rgba(245, 158, 11, 0.16);
   --accent-amber-ink: #fbbf24;
   --accent-amber-banner: rgba(217, 119, 6, 0.16);
 
-  --accent-sky: #2dd4bf;
-  --accent-sky-soft: rgba(45, 212, 191, 0.15);
-
   --accent-danger: #f87171;
+  --accent-danger-ink: #fca5a5;
   --accent-danger-soft: rgba(248, 113, 113, 0.16);
+
+  /* Adaptive SVG Diagram Tokens (Dark — zero white boxes) */
+  --diagram-node-bg: #16201c;
+  --diagram-node-border: rgba(255, 255, 255, 0.18);
+  --diagram-ink: #f1f5f9;
+  --diagram-ink-muted: #94a3b8;
+  --diagram-line: rgba(148, 163, 184, 0.42);
+  --diagram-badge-cloud: rgba(45, 212, 191, 0.2);
+  --diagram-badge-ai: rgba(16, 185, 129, 0.2);
+  --diagram-badge-fintech: rgba(251, 113, 133, 0.2);
+  --diagram-badge-ink-fintech: #fda4af;
 
   --glow-stage-emerald: rgba(16, 185, 129, 0.24);
   --glow-stage-watermelon: rgba(251, 113, 133, 0.18);

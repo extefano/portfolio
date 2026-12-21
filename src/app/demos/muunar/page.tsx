@@ -102,7 +102,7 @@ export default function MuunarDemoPage() {
     .reduce((acc, l) => acc + l.amountUsdc, 0);
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg-canvas)', color: 'var(--ink-primary)' }}>
+    <div style={{ minHeight: '100dvh', background: 'var(--bg-canvas)', color: 'var(--ink-primary)' }}>
       <header className="site-header">
         <div className="container header-inner">
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>

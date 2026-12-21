@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -12,11 +12,13 @@ import {
   Globe,
   Layers,
   Lock,
+  Moon,
   Play,
+  Sun,
   Users,
 } from 'lucide-react';
 import type { ProjectCase, StackArea } from '@/data/projectCases';
-import type { Locale, ProjectRecord } from '@/data/types';
+import type { Locale, ProjectRecord, ThemeMode } from '@/data/types';
 import { ProjectDemo, isIframeDemo } from './ProjectDemo';
 
 interface ProjectCaseViewProps {
@@ -42,12 +44,67 @@ const AREA_LABELS: Record<StackArea, { es: string; en: string }> = {
 
 export function ProjectCaseView({ project, caseData, nextCase }: ProjectCaseViewProps) {
   const [locale, setLocale] = useState<Locale>('es');
+  const [theme, setTheme] = useState<ThemeMode>('light');
+  const [focusParam, setFocusParam] = useState<string>('');
   const [demoStarted, setDemoStarted] = useState(!isIframeDemo(project.demoMode.kind));
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const paramLang = params.get('lang');
+    const storedLang = (() => {
+      try {
+        return window.localStorage.getItem('ez-locale');
+      } catch {
+        return null;
+      }
+    })();
+    if (paramLang === 'en' || paramLang === 'es') {
+      setLocale(paramLang);
+    } else if (storedLang === 'en' || storedLang === 'es') {
+      setLocale(storedLang);
+    }
+    const focus = params.get('focus');
+    if (focus === 'fintech' || focus === 'cloud' || focus === 'ai') {
+      setFocusParam(focus);
+    }
+    const currentTheme = document.documentElement.getAttribute('data-theme');
+    if (currentTheme === 'dark' || currentTheme === 'light') {
+      setTheme(currentTheme);
+    }
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    try {
+      window.localStorage.setItem('ez-locale', locale);
+    } catch {
+      // ignore storage restrictions
+    }
+  }, [locale]);
+
+  const handleToggleTheme = () => {
+    const next: ThemeMode = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    document.documentElement.setAttribute('data-theme', next);
+    try {
+      window.localStorage.setItem('ez-theme', next);
+    } catch {
+      // ignore storage restrictions
+    }
+  };
+
+  const backQuery = new URLSearchParams();
+  if (focusParam) backQuery.set('focus', focusParam);
+  if (locale === 'en') backQuery.set('lang', 'en');
+  const backQs = backQuery.toString();
+  const backHref = backQs ? `/?${backQs}#projects` : '/#projects';
+  const nextHrefSuffix = backQs ? `?${backQs}` : '';
 
   const title = locale === 'en' && project.titleEn ? project.titleEn : project.title;
   const periodLabel = caseData.period.to
-    ? `${caseData.period.from} – ${caseData.period.to}`
+    ? `${caseData.period.from} - ${caseData.period.to}`
     : caseData.period.from;
+  const previewSrc = theme === 'dark' && project.preview.dark ? project.preview.dark : project.preview.light;
 
   const groupedStack = caseData.stackByArea.reduce<Record<StackArea, string[]>>(
     (acc, item) => {
@@ -58,24 +115,32 @@ export function ProjectCaseView({ project, caseData, nextCase }: ProjectCaseView
   );
 
   return (
-    <div style={{ minHeight: '100vh', color: 'var(--ink-primary)' }}>
+    <div style={{ minHeight: '100dvh', color: 'var(--ink-primary)' }}>
       {/* Floating Glass Pill Header */}
       <header className="site-header-float">
         <div className="site-header-pill">
-          <Link href="/#projects" className="btn btn-ghost btn-sm">
+          <Link href={backHref} className="btn btn-ghost btn-sm">
             <ArrowLeft size={14} />
             {locale === 'es' ? 'Volver al Portafolio' : 'Back to Portfolio'}
           </Link>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
             <button
               type="button"
               className="btn btn-ghost btn-sm"
               onClick={() => setLocale((l) => (l === 'es' ? 'en' : 'es'))}
-              aria-label={locale === 'es' ? 'Cambiar idioma' : 'Toggle language'}
+              aria-label={locale === 'es' ? 'Idioma actual español. Cambiar a inglés' : 'Current language English. Switch to Spanish'}
             >
               <Globe size={14} />
-              {locale.toUpperCase()}
+              {locale === 'es' ? 'ES → EN' : 'EN → ES'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={handleToggleTheme}
+              aria-label={locale === 'es' ? 'Cambiar tema claro u oscuro' : 'Toggle light or dark theme'}
+            >
+              {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
             </button>
             {project.liveUrl && (
               <a
@@ -108,11 +173,11 @@ export function ProjectCaseView({ project, caseData, nextCase }: ProjectCaseView
       </header>
 
       <main className="container" style={{ maxWidth: 960, padding: '36px 20px 80px', display: 'grid', gap: 28 }}>
-        {/* 1. Cabecera */}
+        {/* Cabecera */}
         <section style={{ display: 'grid', gap: 12 }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
             <span className="tag tag-emerald">{STATUS_LABELS[caseData.status][locale]}</span>
-            <span className="tag mono">{periodLabel}</span>
+            <span className="tag mono tabular">{periodLabel}</span>
             <span className="tag">
               <Clock size={12} />
               {locale === 'es' ? `Lectura: ${caseData.readingTime}` : `Read: ${caseData.readingTime}`}
@@ -143,7 +208,7 @@ export function ProjectCaseView({ project, caseData, nextCase }: ProjectCaseView
               marginTop: 4,
             }}
           >
-            <Users size={15} style={{ color: 'var(--accent-blue)', flexShrink: 0 }} />
+            <Users size={15} style={{ color: 'var(--accent-emerald-ink)', flexShrink: 0 }} />
             <span>{caseData.teamContext[locale]}</span>
           </div>
 
@@ -222,37 +287,36 @@ export function ProjectCaseView({ project, caseData, nextCase }: ProjectCaseView
               <ProjectDemo project={project} locale={locale} variant="page" />
             </div>
           ) : (
-            <div
-              style={{
-                padding: '28px 20px',
-                borderRadius: 'var(--radius-md)',
-                background: 'var(--bg-subtle)',
-                border: '1px solid var(--border-subtle)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: 12,
-              }}
-            >
-              <span style={{ fontSize: '0.9rem', color: 'var(--ink-secondary)' }}>
-                {locale === 'es'
-                  ? 'La demo interactiva se carga bajo demanda para mantener la página instantánea.'
-                  : 'The interactive demo loads on demand to keep this page fast.'}
-              </span>
-              <button type="button" className="btn btn-primary btn-sm" onClick={() => setDemoStarted(true)}>
-                <Play size={14} />
-                {locale === 'es' ? 'Iniciar demo aquí' : 'Launch demo here'}
-              </button>
+            <div className="case-demo-placeholder">
+              <div className="case-demo-preview-wrap">
+                <img
+                  src={previewSrc}
+                  alt={locale === 'es' ? `Vista previa de ${title}` : `Preview of ${title}`}
+                  width={1280}
+                  height={720}
+                  className="case-demo-preview-img"
+                />
+              </div>
+              <div className="case-demo-cta-bar">
+                <span style={{ fontSize: '0.9rem', color: 'var(--ink-secondary)' }}>
+                  {locale === 'es'
+                    ? 'La demo interactiva se carga bajo demanda para mantener la página instantánea.'
+                    : 'The interactive demo loads on demand to keep this page fast.'}
+                </span>
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => setDemoStarted(true)}>
+                  <Play size={14} />
+                  {locale === 'es' ? 'Iniciar demo aquí' : 'Launch demo here'}
+                </button>
+              </div>
             </div>
           )}
         </section>
 
-        {/* 4. Decisiones técnicas y Retos */}
-        <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 18 }}>
+        {/* Decisiones técnicas y Retos */}
+        <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 18 }}>
           <div className="surface-card" style={{ padding: 22, display: 'grid', gap: 12 }}>
             <div className="eyebrow" style={{ margin: 0 }}>
-              {locale === 'es' ? '3 · Decisiones técnicas' : '3 · Technical Decisions'}
+              {locale === 'es' ? 'Decisiones técnicas' : 'Technical Decisions'}
             </div>
             {caseData.decisions.map((d) => (
               <div
@@ -260,7 +324,7 @@ export function ProjectCaseView({ project, caseData, nextCase }: ProjectCaseView
                 style={{
                   padding: '10px 12px',
                   borderRadius: 'var(--radius-sm)',
-                  background: 'var(--bg-subtle)',
+                  background: 'var(--bg-canvas-subtle)',
                   border: '1px solid var(--border-subtle)',
                 }}
               >
@@ -272,7 +336,7 @@ export function ProjectCaseView({ project, caseData, nextCase }: ProjectCaseView
 
           <div className="surface-card" style={{ padding: 22, display: 'grid', gap: 12 }}>
             <div className="eyebrow" style={{ margin: 0 }}>
-              {locale === 'es' ? '4 · Retos y soluciones' : '4 · Challenges & Fixes'}
+              {locale === 'es' ? 'Retos y soluciones' : 'Challenges & Fixes'}
             </div>
             {caseData.challenges.map((c) => (
               <div
@@ -280,7 +344,7 @@ export function ProjectCaseView({ project, caseData, nextCase }: ProjectCaseView
                 style={{
                   padding: '10px 12px',
                   borderRadius: 'var(--radius-sm)',
-                  background: 'var(--bg-subtle)',
+                  background: 'var(--bg-canvas-subtle)',
                   border: '1px solid var(--border-subtle)',
                 }}
               >
@@ -297,10 +361,10 @@ export function ProjectCaseView({ project, caseData, nextCase }: ProjectCaseView
           </div>
         </section>
 
-        {/* 5. Resultados con fuente */}
+        {/* Resultados con fuente */}
         <section className="surface-card" style={{ padding: 22, display: 'grid', gap: 14 }}>
           <div className="eyebrow" style={{ margin: 0 }}>
-            {locale === 'es' ? '5 · Resultados verificables (con fuente)' : '5 · Verifiable Results (with source)'}
+            {locale === 'es' ? 'Resultados verificables (con fuente)' : 'Verifiable Results (with source)'}
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
             {caseData.results.map((r) => (
@@ -321,12 +385,12 @@ export function ProjectCaseView({ project, caseData, nextCase }: ProjectCaseView
           </div>
         </section>
 
-        {/* 6. Stack agrupado por área + 7. Aprendizajes */}
-        <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 18 }}>
+        {/* Stack agrupado por área + Aprendizajes */}
+        <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 18 }}>
           <div className="surface-card" style={{ padding: 22, display: 'grid', gap: 12 }}>
             <div className="eyebrow" style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 6 }}>
               <Layers size={13} />
-              {locale === 'es' ? '6 · Stack agrupado por área' : '6 · Stack by Area'}
+              {locale === 'es' ? 'Stack agrupado por área' : 'Stack by Area'}
             </div>
             {(Object.keys(groupedStack) as StackArea[])
               .filter((area) => groupedStack[area].length > 0)
@@ -348,13 +412,13 @@ export function ProjectCaseView({ project, caseData, nextCase }: ProjectCaseView
 
           <div className="surface-card" style={{ padding: 22, display: 'grid', gap: 12, alignContent: 'start' }}>
             <div className="eyebrow" style={{ margin: 0 }}>
-              {locale === 'es' ? '7 · Aprendizajes' : '7 · Key Learnings'}
+              {locale === 'es' ? 'Aprendizajes' : 'Key Learnings'}
             </div>
-            <ul style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 8, fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>
+            <ul className="case-learnings-list">
               {caseData.learnings.map((l) => (
-                <li key={l.es}>
-                  <CheckCircle2 size={13} style={{ display: 'inline', marginRight: 6, color: 'var(--accent-emerald-ink)' }} />
-                  {l[locale]}
+                <li key={l.es} className="case-learning-item">
+                  <CheckCircle2 size={14} className="case-learning-icon" aria-hidden="true" />
+                  <span>{l[locale]}</span>
                 </li>
               ))}
             </ul>
@@ -366,16 +430,18 @@ export function ProjectCaseView({ project, caseData, nextCase }: ProjectCaseView
           aria-label={locale === 'es' ? 'Navegación de casos' : 'Case study navigation'}
           style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}
         >
-          <Link href="/#projects" className="btn btn-secondary">
+          <Link href={backHref} className="btn btn-secondary">
             <ArrowLeft size={14} />
             {locale === 'es' ? 'Todos los casos' : 'All cases'}
           </Link>
 
           {nextCase && (
-            <Link href={`/projects/${nextCase.slug}`} className="btn btn-primary">
-              {locale === 'es' ? 'Siguiente caso: ' : 'Next case: '}
-              {locale === 'en' && nextCase.titleEn ? nextCase.titleEn : nextCase.title}
-              <ArrowRight size={14} />
+            <Link href={`/projects/${nextCase.slug}${nextHrefSuffix}`} className="btn btn-primary case-next-btn">
+              <span>
+                {locale === 'es' ? 'Siguiente: ' : 'Next: '}
+                {locale === 'en' && nextCase.titleEn ? nextCase.titleEn : nextCase.title}
+              </span>
+              <ArrowRight size={14} style={{ flexShrink: 0 }} />
             </Link>
           )}
         </nav>

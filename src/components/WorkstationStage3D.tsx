@@ -358,6 +358,15 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
               <div
                 key={project.id}
                 ref={isCenter ? centerSlotRef : undefined}
+                role={!isCenter ? 'button' : undefined}
+                tabIndex={!isCenter ? 0 : undefined}
+                aria-label={
+                  !isCenter
+                    ? locale === 'es'
+                      ? `Enfocar ${displayTitle}`
+                      : `Focus ${displayTitle}`
+                    : undefined
+                }
                 className={`stage-3d-slot chassis-${hw.chassis} ${!isCenter ? 'is-neighbor' : ''} ${isExpandedNow ? 'is-fullscreen' : ''}`}
                 data-cursor={!isCenter ? 'pill' : undefined}
                 data-cursor-label={!isCenter ? (locale === 'es' ? 'Abrir' : 'Open') : undefined}
@@ -372,6 +381,13 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
                 }
                 onClick={() => {
                   if (!isCenter) {
+                    closeFullscreen();
+                    setActiveIndex(idx);
+                  }
+                }}
+                onKeyDown={(e) => {
+                  if (!isCenter && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault();
                     closeFullscreen();
                     setActiveIndex(idx);
                   }
@@ -449,7 +465,7 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
                               target="_blank"
                               rel="noreferrer"
                               className="btn btn-ghost btn-sm"
-                              style={{ minHeight: 24, padding: '0 8px', fontSize: '0.7rem' }}
+                              style={{ minHeight: 28, padding: '0 8px', fontSize: '0.7rem' }}
                               onClick={(e) => e.stopPropagation()}
                             >
                               <ExternalLink size={11} />
@@ -459,7 +475,7 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
                           <button
                             type="button"
                             className={`btn btn-sm ${isExpandedNow ? 'btn-primary' : 'btn-ghost'}`}
-                            style={{ minHeight: 24, padding: '0 10px', fontSize: '0.7rem' }}
+                            style={{ minHeight: 28, padding: '0 10px', fontSize: '0.7rem' }}
                             onClick={(e) => {
                               e.stopPropagation();
                               if (isExpandedNow) {
@@ -482,7 +498,7 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
                             <button
                               type="button"
                               className="btn btn-ghost btn-sm"
-                              style={{ minHeight: 24, padding: '0 8px', fontSize: '0.68rem' }}
+                              style={{ minHeight: 28, padding: '0 8px', fontSize: '0.68rem' }}
                               onClick={(e) => {
                                 e.stopPropagation();
                                 onExpandLiveLab(project);
@@ -506,6 +522,8 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
                               ? `Vista previa de ${displayTitle}`
                               : `Preview of ${displayTitle}`
                           }
+                          width={1280}
+                          height={720}
                           className="screen-preview-img"
                           loading={isCenter ? 'eager' : 'lazy'}
                           decoding="async"
@@ -606,26 +624,33 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
 
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
             <div style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--ink-primary)' }}>
-              {activeDisplayTitle.split('—')[0]?.trim()}{' '}
+              {activeDisplayTitle.split(/[—|]/)[0]?.trim()}{' '}
               <span className="mono tabular" style={{ color: 'var(--ink-muted)', fontWeight: 500 }}>
                 ({String(safeIndex + 1).padStart(2, '0')}/{String(projects.length).padStart(2, '0')})
               </span>
             </div>
-            <div className="dock-dots" role="tablist" aria-label="Select 3D workstation">
-              {projects.map((p, i) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={i === safeIndex}
-                  aria-label={p.title}
-                  className={`dock-dot ${i === safeIndex ? 'active' : ''}`}
-                  onClick={() => {
-                    closeFullscreen();
-                    setActiveIndex(i);
-                  }}
-                />
-              ))}
+            <div
+              className="dock-dots"
+              role="tablist"
+              aria-label={locale === 'es' ? 'Seleccionar estación 3D' : 'Select 3D workstation'}
+            >
+              {projects.map((p, i) => {
+                const dotTitle = locale === 'en' && p.titleEn ? p.titleEn : p.title;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={i === safeIndex}
+                    aria-label={dotTitle}
+                    className={`dock-dot ${i === safeIndex ? 'active' : ''}`}
+                    onClick={() => {
+                      closeFullscreen();
+                      setActiveIndex(i);
+                    }}
+                  />
+                );
+              })}
             </div>
           </div>
 

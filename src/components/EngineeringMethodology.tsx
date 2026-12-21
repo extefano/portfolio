@@ -110,9 +110,9 @@ export function EngineeringMethodology({ locale }: EngineeringMethodologyProps) 
           })}
         </div>
 
-        {/* Sleek Dark Charcoal #18181B Terminal Console */}
+        {/* Sleek Dark Charcoal Terminal Console with subtle Border Beam */}
         <div
-          className="gate-terminal"
+          className="gate-terminal interactive-surface border-beam-host"
           data-cursor-theme="dark"
           role="region"
           aria-label={
@@ -121,24 +121,20 @@ export function EngineeringMethodology({ locale }: EngineeringMethodologyProps) 
               : 'Interactive 8 Quality Gates console'
           }
         >
+          <span className="border-beam" aria-hidden="true" />
           <div className="gate-terminal-chrome">
-            <span className="gate-chrome-dots" aria-hidden="true">
-              <span className="gate-chrome-dot" />
-              <span className="gate-chrome-dot" />
-              <span className="gate-chrome-dot" />
-            </span>
             <span
               className="mono"
               style={{
-                fontSize: '0.7rem',
-                color: '#71717a',
+                fontSize: '0.72rem',
+                color: '#a1a1aa',
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 6,
               }}
             >
               <Terminal size={12} />
-              ci-quality-pipeline · zsh
+              {locale === 'es' ? 'pipeline-de-calidad · ci' : 'ci-quality-pipeline · zsh'}
             </span>
           </div>
 
@@ -153,17 +149,17 @@ export function EngineeringMethodology({ locale }: EngineeringMethodologyProps) 
                 </span>
               </div>
 
-              {activeGate && (
-                <span className="gate-cmd-pill">
-                  $ {activeGate.command}
-                </span>
-              )}
+              <span className="mono tabular" style={{ fontSize: '0.72rem', color: '#a1a1aa' }}>
+                {String(activeIndex + 1).padStart(2, '0')} / {String(QUALITY_GATES.length).padStart(2, '0')}
+              </span>
             </div>
 
             <div className="gate-steps">
               {QUALITY_GATES.map((gate, index) => {
                 const isSelected = gate.id === selectedGateId;
                 const gateNumber = String(index + 1).padStart(2, '0');
+                const badgeText = gate.badge ?? 'PASS';
+                const isVerified = badgeText === 'VERIFIED';
                 return (
                   <button
                     key={gate.id}
@@ -184,12 +180,12 @@ export function EngineeringMethodology({ locale }: EngineeringMethodologyProps) 
                             width: 6,
                             height: 6,
                             borderRadius: '50%',
-                            background: '#10b981',
+                            background: isVerified ? '#2dd4bf' : '#10b981',
                             display: 'inline-block',
                           }}
                           aria-hidden="true"
                         />
-                        {gate.badge ?? 'PASS'}
+                        {badgeText}
                       </div>
                     </div>
                     <span className="gate-check-badge" aria-hidden="true">
@@ -203,7 +199,7 @@ export function EngineeringMethodology({ locale }: EngineeringMethodologyProps) 
             {activeGate && (
               <div className="gate-cli-drawer">
                 <div style={{ color: '#e4e4e7' }}>
-                  <span style={{ color: '#71717a' }}>$_ </span>
+                  <span style={{ color: '#a1a1aa' }}>$_ </span>
                   {locale === 'es' ? 'inspeccionando' : 'inspecting'}{' '}
                   <strong style={{ color: '#ffffff' }}>
                     GATE {String(activeIndex + 1).padStart(2, '0')}: {activeGate.name}
@@ -217,8 +213,9 @@ export function EngineeringMethodology({ locale }: EngineeringMethodologyProps) 
                   {activeGate.command}
                 </div>
                 <div style={{ color: '#a1a1aa' }}>
-                  <span style={{ color: '#34d399', fontWeight: 700 }}>
-                    {activeGate.badge ?? 'PASS'} · REQUIRED BEFORE MERGE
+                  <span style={{ color: activeGate.badge === 'VERIFIED' ? '#5eead4' : '#34d399', fontWeight: 700 }}>
+                    {activeGate.badge ?? 'PASS'} ·{' '}
+                    {locale === 'es' ? 'REQUERIDO ANTES DE MERGE' : 'REQUIRED BEFORE MERGE'}
                   </span>{' '}
                   · {activeGate.purpose[locale]}
                 </div>

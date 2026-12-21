@@ -424,7 +424,6 @@ html[data-theme='dark'] .ez-cursor-spotlight-visual,
   .nav-links a,
   .brand-mark,
   .lens-pill,
-  .hero-meta-item,
   .wheel-hint-pill,
   [data-magnetic='true'] {
     translate: var(--mag-x, 0px) var(--mag-y, 0px);
@@ -446,8 +445,8 @@ html[data-theme='dark'] .ez-cursor-spotlight-visual,
 
   .btn-primary:hover {
     box-shadow:
-      0 12px 26px -6px rgba(5, 150, 105, 0.42),
-      0 4px 10px -2px rgba(5, 150, 105, 0.24);
+      0 12px 26px -6px rgba(4, 120, 87, 0.42),
+      0 4px 10px -2px rgba(4, 120, 87, 0.24);
   }
 
   .btn-ghost:hover {
@@ -475,13 +474,14 @@ html[data-theme='dark'] .ez-cursor-spotlight-visual,
       background-color 180ms ease;
   }
 
-  /* Universal elevated card & panel hover motion (LinkedIn-style ambient halo) */
+  /* Universal elevated card & panel hover motion (single source of truth) */
   .linkedin-card,
   .project-card,
   .surface-card,
-  .hero-side-card,
+  .profile-card-clean,
+  .hero-arch-card,
   .timeline-item,
-  .gate-pipeline,
+  .gate-terminal,
   .sim-panel,
   .interactive-surface {
     position: relative;
@@ -498,9 +498,9 @@ html[data-theme='dark'] .ez-cursor-spotlight-visual,
   .linkedin-card::before,
   .project-card::before,
   .surface-card::before,
-  .hero-side-card::before,
+  .profile-card-clean::before,
+  .hero-arch-card::before,
   .timeline-item::before,
-  .gate-pipeline::before,
   .sim-panel::before,
   .interactive-surface::before {
     content: '';
@@ -520,9 +520,9 @@ html[data-theme='dark'] .ez-cursor-spotlight-visual,
   html[data-theme='dark'] .linkedin-card::before,
   html[data-theme='dark'] .project-card::before,
   html[data-theme='dark'] .surface-card::before,
-  html[data-theme='dark'] .hero-side-card::before,
+  html[data-theme='dark'] .profile-card-clean::before,
+  html[data-theme='dark'] .hero-arch-card::before,
   html[data-theme='dark'] .timeline-item::before,
-  html[data-theme='dark'] .gate-pipeline::before,
   html[data-theme='dark'] .sim-panel::before,
   html[data-theme='dark'] .interactive-surface::before {
     background: radial-gradient(
@@ -533,18 +533,59 @@ html[data-theme='dark'] .ez-cursor-spotlight-visual,
     );
   }
 
+  /* Directional Glowing Border (adaptado de aerimusic.app glowing-effect) */
+  [data-glow='true'] {
+    --glow-angle: 0;
+    --glow-active: 0;
+    --glow-spread: 44;
+    --glow-bw: 1.5px;
+  }
+
+  [data-glow='true']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    border: var(--glow-bw) solid transparent;
+    z-index: 2;
+    background:
+      conic-gradient(
+        from 0deg at 50% 50%,
+        #10b981 0deg,
+        #0f766e 120deg,
+        #e14968 240deg,
+        #10b981 360deg
+      );
+    background-attachment: fixed;
+    opacity: var(--glow-active);
+    transition: opacity 280ms ease;
+    --cone: conic-gradient(
+      from calc((var(--glow-angle) - var(--glow-spread)) * 1deg),
+      transparent 0deg,
+      #000 calc(var(--glow-spread) * 1deg),
+      transparent calc(var(--glow-spread) * 2deg)
+    );
+    -webkit-mask-image: var(--cone), linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+    mask-image: var(--cone), linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+    -webkit-mask-clip: border-box, padding-box, border-box;
+    mask-clip: border-box, padding-box, border-box;
+    -webkit-mask-composite: source-in, xor, source-over;
+    mask-composite: intersect, exclude, add;
+  }
+
   .linkedin-card:hover,
   .linkedin-card[data-surface-hover='true'],
   .project-card:hover,
   .project-card[data-surface-hover='true'],
   .surface-card:hover,
   .surface-card[data-surface-hover='true'],
-  .hero-side-card:hover,
-  .hero-side-card[data-surface-hover='true'],
+  .profile-card-clean:hover,
+  .profile-card-clean[data-surface-hover='true'],
+  .hero-arch-card:hover,
+  .hero-arch-card[data-surface-hover='true'],
   .timeline-item:hover,
   .timeline-item[data-surface-hover='true'],
-  .gate-pipeline:hover,
-  .gate-pipeline[data-surface-hover='true'],
   .sim-panel:hover,
   .sim-panel[data-surface-hover='true'],
   .interactive-surface:hover,
@@ -558,18 +599,24 @@ html[data-theme='dark'] .ez-cursor-spotlight-visual,
       0 0 0 1px rgba(15, 23, 42, 0.04);
   }
 
+  /* Keep terminal grounded without 3D tilt jitter */
+  .gate-terminal:hover,
+  .gate-terminal[data-surface-hover='true'] {
+    transform: none;
+  }
+
   html[data-theme='dark'] .linkedin-card:hover,
   html[data-theme='dark'] .linkedin-card[data-surface-hover='true'],
   html[data-theme='dark'] .project-card:hover,
   html[data-theme='dark'] .project-card[data-surface-hover='true'],
   html[data-theme='dark'] .surface-card:hover,
   html[data-theme='dark'] .surface-card[data-surface-hover='true'],
-  html[data-theme='dark'] .hero-side-card:hover,
-  html[data-theme='dark'] .hero-side-card[data-surface-hover='true'],
+  html[data-theme='dark'] .profile-card-clean:hover,
+  html[data-theme='dark'] .profile-card-clean[data-surface-hover='true'],
+  html[data-theme='dark'] .hero-arch-card:hover,
+  html[data-theme='dark'] .hero-arch-card[data-surface-hover='true'],
   html[data-theme='dark'] .timeline-item:hover,
   html[data-theme='dark'] .timeline-item[data-surface-hover='true'],
-  html[data-theme='dark'] .gate-pipeline:hover,
-  html[data-theme='dark'] .gate-pipeline[data-surface-hover='true'],
   html[data-theme='dark'] .sim-panel:hover,
   html[data-theme='dark'] .sim-panel[data-surface-hover='true'],
   html[data-theme='dark'] .interactive-surface:hover,
@@ -583,9 +630,9 @@ html[data-theme='dark'] .ez-cursor-spotlight-visual,
   .linkedin-card[data-surface-hover='true']::before,
   .project-card[data-surface-hover='true']::before,
   .surface-card[data-surface-hover='true']::before,
-  .hero-side-card[data-surface-hover='true']::before,
+  .profile-card-clean[data-surface-hover='true']::before,
+  .hero-arch-card[data-surface-hover='true']::before,
   .timeline-item[data-surface-hover='true']::before,
-  .gate-pipeline[data-surface-hover='true']::before,
   .sim-panel[data-surface-hover='true']::before,
   .interactive-surface[data-surface-hover='true']::before {
     opacity: 1;
@@ -635,14 +682,23 @@ html[data-theme='dark'] .ez-cursor-spotlight-visual,
 @media (prefers-reduced-motion: reduce) {
   .project-card:hover,
   .surface-card:hover,
-  .hero-side-card:hover,
+  .linkedin-card:hover,
+  .profile-card-clean:hover,
+  .hero-arch-card:hover,
+  .interactive-surface:hover,
   .timeline-item:hover,
-  .gate-pipeline:hover,
+  .gate-terminal:hover,
   .sim-panel:hover,
   .metric-box:hover,
   .gate-step:hover,
+  .wheel-hint-pill:hover,
+  a.tag:hover,
   .btn:hover {
     transform: none !important;
     translate: none !important;
+  }
+
+  [data-glow='true']::after {
+    display: none !important;
   }
 }

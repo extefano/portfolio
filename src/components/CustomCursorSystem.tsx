@@ -10,6 +10,8 @@ import {
   type CursorVariant,
 } from '@/lib/cursor';
 
+import { computeGlowAngle } from '@/lib/motion';
+
 const INTERACTIVE_SELECTOR = [
   'a[href]',
   'button:not(:disabled)',
@@ -28,7 +30,6 @@ const MAGNETIC_SELECTOR = [
   '.nav-links a',
   '.brand-mark',
   '.lens-pill',
-  '.hero-meta-item',
   '.wheel-hint-pill',
   '[data-magnetic="true"]',
 ].join(', ');
@@ -39,9 +40,10 @@ const SURFACE_CARD_SELECTOR = [
   '.linkedin-card',
   '.project-card',
   '.surface-card',
-  '.hero-side-card',
+  '.profile-card-clean',
+  '.hero-arch-card',
   '.timeline-item',
-  '.gate-pipeline',
+  '.gate-terminal',
   '.metric-box',
   '.sim-panel',
   '.interactive-surface',
@@ -98,6 +100,7 @@ export function CustomCursorSystem() {
     let activeMagneticEl: HTMLElement | null = null;
     let activeSurfaceEl: HTMLElement | null = null;
     let activeReticleContainer: HTMLElement | null = null;
+    let activeGlowAngle = 0;
     let rafId: number | null = null;
 
     const resetMagnetic = () => {
@@ -235,22 +238,30 @@ export function CustomCursorSystem() {
         resetMagnetic();
       }
 
-      // Surface elevation + ambient spotlight + micro-tilt (LinkedIn-card feel)
+      // Surface elevation + ambient spotlight + micro-tilt + glowing-effect border angle
       if (surfaceEl && !isIframe) {
         if (activeSurfaceEl && activeSurfaceEl !== surfaceEl) {
+          activeSurfaceEl.style.setProperty('--glow-active', '0');
           resetSurface();
+          activeGlowAngle = 0;
         }
         activeSurfaceEl = surfaceEl;
         const rect = surfaceEl.getBoundingClientRect();
         const tilt = computeCardTilt(clientX, clientY, rect, 2.0);
+        activeGlowAngle = computeGlowAngle(activeGlowAngle, clientX, clientY, rect, 0.22);
         surfaceEl.style.setProperty('--card-rx', `${tilt.rx}deg`);
         surfaceEl.style.setProperty('--card-ry', `${tilt.ry}deg`);
         surfaceEl.style.setProperty('--mx', `${tilt.mxPct}%`);
         surfaceEl.style.setProperty('--my', `${tilt.myPct}%`);
         surfaceEl.style.setProperty('--mx-px', `${Math.round(clientX - rect.left)}px`);
         surfaceEl.style.setProperty('--my-px', `${Math.round(clientY - rect.top)}px`);
+        surfaceEl.style.setProperty('--glow-angle', activeGlowAngle.toFixed(2));
+        surfaceEl.style.setProperty('--glow-active', '1');
         surfaceEl.setAttribute('data-surface-hover', 'true');
       } else {
+        if (activeSurfaceEl) {
+          activeSurfaceEl.style.setProperty('--glow-active', '0');
+        }
         resetSurface();
       }
 
@@ -347,6 +358,7 @@ export function CustomCursorSystem() {
       isVisible = false;
       isPressed = false;
       resetMagnetic();
+      if (activeSurfaceEl) activeSurfaceEl.style.setProperty('--glow-active', '0');
       resetSurface();
       syncRootState();
     };
@@ -355,8 +367,20 @@ export function CustomCursorSystem() {
       isVisible = false;
       isPressed = false;
       resetMagnetic();
+      if (activeSurfaceEl) activeSurfaceEl.style.setProperty('--glow-active', '0');
       resetSurface();
       syncRootState();
+    };
+
+    const handleMediaChange = () => {
+      if (!finePointerMq.matches || reducedMotionMq.matches) {
+        document.documentElement.classList.remove('has-custom-cursor');
+        isVisible = false;
+        resetMagnetic();
+        if (activeSurfaceEl) activeSurfaceEl.style.setProperty('--glow-active', '0');
+        resetSurface();
+        syncRootState();
+      }
     };
 
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
@@ -366,6 +390,8 @@ export function CustomCursorSystem() {
     window.addEventListener('scroll', handleScroll, { passive: true });
     document.documentElement.addEventListener('mouseleave', handlePointerLeave);
     window.addEventListener('blur', handleWindowBlur);
+    finePointerMq.addEventListener('change', handleMediaChange);
+    reducedMotionMq.addEventListener('change', handleMediaChange);
 
     return () => {
       window.removeEventListener('pointermove', handlePointerMove);
@@ -375,8 +401,11 @@ export function CustomCursorSystem() {
       window.removeEventListener('scroll', handleScroll);
       document.documentElement.removeEventListener('mouseleave', handlePointerLeave);
       window.removeEventListener('blur', handleWindowBlur);
+      finePointerMq.removeEventListener('change', handleMediaChange);
+      reducedMotionMq.removeEventListener('change', handleMediaChange);
       document.documentElement.classList.remove('has-custom-cursor');
       resetMagnetic();
+      if (activeSurfaceEl) activeSurfaceEl.style.setProperty('--glow-active', '0');
       resetSurface();
       if (rafId !== null) window.cancelAnimationFrame(rafId);
     };

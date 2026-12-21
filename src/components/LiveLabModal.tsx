@@ -17,8 +17,14 @@ export function LiveLabModal({ project, locale, onClose }: LiveLabModalProps) {
   const panelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    setViewport('desktop');
+  }, [project?.id]);
+
+  useEffect(() => {
     if (!project) return;
     const prevFocused = document.activeElement as HTMLElement | null;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const panel = panelRef.current;
 
     const getFocusable = () =>
@@ -55,6 +61,7 @@ export function LiveLabModal({ project, locale, onClose }: LiveLabModalProps) {
 
     window.addEventListener('keydown', onKeyDown);
     return () => {
+      document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
       prevFocused?.focus();
     };
@@ -63,16 +70,26 @@ export function LiveLabModal({ project, locale, onClose }: LiveLabModalProps) {
   if (!project) return null;
 
   const isIframeMode = isIframeDemo(project.demoMode.kind);
+  const displayTitle = locale === 'en' && project.titleEn ? project.titleEn : project.title;
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={project.title} onClick={onClose}>
-      <div ref={panelRef} tabIndex={-1} className="modal-panel" onClick={(e) => e.stopPropagation()}>
+    <div
+      className="modal-backdrop modal-enter"
+      role="dialog"
+      aria-modal="true"
+      aria-label={displayTitle}
+      onClick={onClose}
+    >
+      <div
+        ref={panelRef}
+        tabIndex={-1}
+        className="modal-panel modal-panel-enter"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="modal-header">
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              <strong style={{ fontSize: '1rem' }}>
-                {locale === 'en' && project.titleEn ? project.titleEn : project.title}
-              </strong>
+              <strong style={{ fontSize: '1rem' }}>{displayTitle}</strong>
               {project.isPrivateRepo && (
                 <span className="tag tag-amber">
                   <Lock size={11} />
@@ -87,20 +104,28 @@ export function LiveLabModal({ project, locale, onClose }: LiveLabModalProps) {
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             {isIframeMode && (
-              <div style={{ display: 'inline-flex', gap: 4 }}>
+              <div
+                style={{ display: 'inline-flex', gap: 4 }}
+                role="group"
+                aria-label={locale === 'es' ? 'Tamaño de vista previa' : 'Preview viewport'}
+              >
                 <button
                   type="button"
+                  aria-pressed={viewport === 'desktop'}
+                  aria-label={locale === 'es' ? 'Vista escritorio' : 'Desktop view'}
                   className={`btn btn-ghost btn-sm ${viewport === 'desktop' ? 'active' : ''}`}
                   onClick={() => setViewport('desktop')}
-                  title="Desktop"
+                  title={locale === 'es' ? 'Escritorio' : 'Desktop'}
                 >
                   <Monitor size={14} />
                 </button>
                 <button
                   type="button"
+                  aria-pressed={viewport === 'mobile'}
+                  aria-label={locale === 'es' ? 'Vista móvil (390px)' : 'Mobile view (390px)'}
                   className={`btn btn-ghost btn-sm ${viewport === 'mobile' ? 'active' : ''}`}
                   onClick={() => setViewport('mobile')}
-                  title="Mobile (390px)"
+                  title={locale === 'es' ? 'Móvil (390px)' : 'Mobile (390px)'}
                 >
                   <Smartphone size={14} />
                 </button>
@@ -133,17 +158,20 @@ export function LiveLabModal({ project, locale, onClose }: LiveLabModalProps) {
               </a>
             )}
 
-            <button type="button" className="btn btn-ghost btn-sm" onClick={onClose} aria-label="Close">
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={onClose}
+              aria-label={locale === 'es' ? 'Cerrar modal' : 'Close modal'}
+            >
               <X size={16} />
             </button>
           </div>
         </div>
 
         <div className="modal-body" style={{ display: 'grid', gap: 18 }}>
-          {/* Interactive Demo Stage */}
           <ProjectDemo project={project} locale={locale} variant="modal" viewport={viewport} />
 
-          {/* Architecture & Role Breakdown */}
           <div className="sim-grid">
             <div className="sim-panel">
               <div className="eyebrow">{locale === 'es' ? 'Mi Rol y Decisiones' : 'My Role & Decisions'}</div>

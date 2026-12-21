@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type KeyboardEvent } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, Bot, Cloud, Globe2 } from 'lucide-react';
 import type { FocusLens, Locale } from '@/data/types';
@@ -21,13 +21,14 @@ interface LayerSpec {
   caseSlug: string;
   caseLabel: Record<Locale, string>;
   accent: string;
+  accentInk: string;
   softBg: string;
 }
 
 const LAYERS: readonly [LayerSpec, LayerSpec, LayerSpec] = [
   {
     id: 'agents',
-    code: '01 · AI / MCP',
+    code: 'AI / MCP',
     title: { es: 'Agentes & MCP', en: 'Agents & MCP' },
     stackLine: 'Claude Code · MCP · Docker',
     proof: {
@@ -36,12 +37,13 @@ const LAYERS: readonly [LayerSpec, LayerSpec, LayerSpec] = [
     },
     caseSlug: 'analyxer-claude-code',
     caseLabel: { es: 'Caso AnalyXer', en: 'AnalyXer Case' },
-    accent: '#10b981',
-    softBg: 'rgba(16, 185, 129, 0.13)',
+    accent: 'var(--accent-emerald)',
+    accentInk: 'var(--accent-emerald-ink)',
+    softBg: 'var(--accent-emerald-soft)',
   },
   {
     id: 'cloud',
-    code: '02 · AWS CLOUD',
+    code: 'AWS CLOUD',
     title: { es: 'AWS & Datos', en: 'AWS & Data' },
     stackLine: 'OIDC/SSM · Lambda · S3 · PG16',
     proof: {
@@ -50,12 +52,13 @@ const LAYERS: readonly [LayerSpec, LayerSpec, LayerSpec] = [
     },
     caseSlug: 'olist-aws-cloud',
     caseLabel: { es: 'Caso Olist AWS', en: 'Olist AWS Case' },
-    accent: '#0f766e',
-    softBg: 'rgba(15, 118, 110, 0.13)',
+    accent: 'var(--accent-teal)',
+    accentInk: 'var(--accent-teal-ink)',
+    softBg: 'var(--accent-teal-soft)',
   },
   {
     id: 'product',
-    code: '03 · PRODUCT UI',
+    code: 'PRODUCT UI',
     title: { es: 'Frontend & Fintech', en: 'Frontend & Fintech' },
     stackLine: 'Next.js 16 · Strict TS · RLS',
     proof: {
@@ -64,8 +67,9 @@ const LAYERS: readonly [LayerSpec, LayerSpec, LayerSpec] = [
     },
     caseSlug: 'muunar-escrow',
     caseLabel: { es: 'Caso Muunar', en: 'Muunar Case' },
-    accent: '#e14968',
-    softBg: 'rgba(225, 73, 104, 0.12)',
+    accent: 'var(--accent-watermelon-vivid)',
+    accentInk: 'var(--accent-watermelon-ink)',
+    softBg: 'var(--accent-watermelon-soft)',
   },
 ];
 
@@ -95,9 +99,28 @@ export function HeroArchitectureDemo({ locale, lens }: HeroArchitectureDemoProps
 
   const activeLayer = LAYERS.find((l) => l.id === activeLayerId) ?? LAYERS[1];
 
+  const handleNodeKeyDown = (e: KeyboardEvent<Element>, layerId: LayerId) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      setActiveLayerId(layerId);
+    }
+  };
+
+  const handleTabKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      const next = LAYERS[(index + 1) % LAYERS.length];
+      if (next) setActiveLayerId(next.id);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const prev = LAYERS[(index - 1 + LAYERS.length) % LAYERS.length];
+      if (prev) setActiveLayerId(prev.id);
+    }
+  };
+
   return (
     <aside
-      className="hero-arch-card"
+      className="hero-arch-card interactive-surface"
       aria-label={
         locale === 'es'
           ? 'Arquitectura interactiva en producción: Agentes MCP, AWS Cloud y Producto Web'
@@ -117,98 +140,94 @@ export function HeroArchitectureDemo({ locale, lens }: HeroArchitectureDemoProps
       </div>
 
       <div className="hero-arch-stage">
+        {/* Desktop SVG diagram with ytm-rs / aerimusic.app Bézier Animated Beams */}
         <svg
-          viewBox="0 0 540 156"
+          className="hero-arch-svg"
+          viewBox="0 0 540 162"
           width="100%"
-          role="img"
+          role="group"
           aria-label={
             locale === 'es'
               ? 'Flujo conectado entre Agentes Claude/MCP, Infraestructura AWS Cloud y aplicaciones Next.js TypeScript'
               : 'Connected flow across Claude/MCP Agents, AWS Cloud Infrastructure, and Next.js TypeScript apps'
           }
-          style={{ display: 'block', overflow: 'visible' }}
         >
           <defs>
-            <linearGradient id="hero-flow-grad-1" x1="0%" y1="0%" x2="100%" y2="0%">
+            <linearGradient id="hero-beam-grad-1" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stopColor="#10b981" />
               <stop offset="100%" stopColor="#0f766e" />
             </linearGradient>
-            <linearGradient id="hero-flow-grad-2" x1="0%" y1="0%" x2="100%" y2="0%">
+            <linearGradient id="hero-beam-grad-2" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stopColor="#0f766e" />
               <stop offset="100%" stopColor="#e14968" />
             </linearGradient>
+            <linearGradient id="hero-beam-return" x1="100%" y1="0%" x2="0%" y2="0%">
+              <stop offset="0%" stopColor="#e14968" />
+              <stop offset="50%" stopColor="#0f766e" />
+              <stop offset="100%" stopColor="#10b981" />
+            </linearGradient>
           </defs>
 
-          {/* Base connection rails */}
-          <line
-            x1="154"
-            y1="68"
-            x2="196"
-            y2="68"
-            stroke="var(--border-strong)"
-            strokeWidth="2"
-          />
-          <line
-            x1="344"
-            y1="68"
-            x2="386"
-            y2="68"
-            stroke="var(--border-strong)"
-            strokeWidth="2"
-          />
-
-          {/* Animated packet streams */}
-          <line
-            x1="154"
-            y1="68"
-            x2="196"
-            y2="68"
-            stroke="url(#hero-flow-grad-1)"
-            strokeWidth="2.5"
-            className="arch-flow-animated"
-          />
-          <line
-            x1="344"
-            y1="68"
-            x2="386"
-            y2="68"
-            stroke="url(#hero-flow-grad-2)"
-            strokeWidth="2.5"
-            className="arch-flow-animated"
-          />
-
-          {/* Return verification telemetry arc */}
+          {/* Cubic Bézier base tracks (aerimusic.app animated-beam style) */}
           <path
-            d="M 462 118 C 462 144, 78 144, 78 118"
-            fill="none"
-            stroke="var(--border-strong)"
-            strokeWidth="1.4"
-            strokeDasharray="4 4"
+            d="M 154 72 C 175 72, 175 56, 196 56"
+            className="arch-beam-track"
           />
+          <path
+            d="M 344 56 C 365 56, 365 72, 386 72"
+            className="arch-beam-track"
+          />
+          <path
+            d="M 462 118 C 462 148, 78 148, 78 118"
+            className="arch-beam-track"
+          />
+
+          {/* Glowing traveling beam pulses */}
+          <path
+            d="M 154 72 C 175 72, 175 56, 196 56"
+            pathLength="1000"
+            stroke="url(#hero-beam-grad-1)"
+            className="arch-beam-pulse"
+            style={{ ['--beam-color' as string]: '#10b981', ['--beam-dur' as string]: '2.8s', ['--beam-delay' as string]: '0s' }}
+          />
+          <path
+            d="M 344 56 C 365 56, 365 72, 386 72"
+            pathLength="1000"
+            stroke="url(#hero-beam-grad-2)"
+            className="arch-beam-pulse"
+            style={{ ['--beam-color' as string]: '#e14968', ['--beam-dur' as string]: '2.8s', ['--beam-delay' as string]: '0.85s' }}
+          />
+          <path
+            d="M 462 118 C 462 148, 78 148, 78 118"
+            pathLength="1000"
+            stroke="url(#hero-beam-return)"
+            className="arch-beam-pulse arch-beam-pulse--return"
+            style={{ ['--beam-color' as string]: '#10b981', ['--beam-dur' as string]: '4.6s', ['--beam-delay' as string]: '1.4s' }}
+          />
+
           <rect
-            x="194"
-            y="129"
-            width="152"
-            height="18"
-            rx="9"
+            x="184"
+            y="132"
+            width="172"
+            height="20"
+            rx="10"
             fill="var(--bg-canvas)"
             stroke="var(--border-subtle)"
           />
           <text
             x="270"
-            y="141"
+            y="145"
             textAnchor="middle"
             fontSize="9.2"
             fontFamily="var(--font-mono)"
             fill="var(--ink-muted)"
           >
-            CI/CD · 8 Quality Gates
+            {locale === 'es' ? 'CI/CD · 8 controles de calidad' : 'CI/CD · 8 Quality Gates'}
           </text>
 
-          {/* Protocol pills above connectors */}
           <text
             x="175"
-            y="55"
+            y="45"
             textAnchor="middle"
             fontSize="8.5"
             fontFamily="var(--font-mono)"
@@ -219,7 +238,7 @@ export function HeroArchitectureDemo({ locale, lens }: HeroArchitectureDemoProps
           </text>
           <text
             x="365"
-            y="55"
+            y="45"
             textAnchor="middle"
             fontSize="8.5"
             fontFamily="var(--font-mono)"
@@ -231,117 +250,148 @@ export function HeroArchitectureDemo({ locale, lens }: HeroArchitectureDemoProps
 
           {/* Node 1: Agents & MCP */}
           <g
+            role="button"
+            tabIndex={0}
+            aria-label={locale === 'es' ? 'Inspeccionar capa Agentes y MCP' : 'Inspect Agents and MCP layer'}
+            aria-pressed={activeLayerId === 'agents'}
             onClick={() => setActiveLayerId('agents')}
-            style={{ cursor: 'pointer' }}
+            onKeyDown={(e) => handleNodeKeyDown(e, 'agents')}
+            className="hero-svg-node"
           >
             <rect
               x="6"
               y="20"
               width="148"
-              height="96"
+              height="98"
               rx="14"
-              fill={activeLayerId === 'agents' ? 'var(--accent-emerald-soft)' : 'var(--bg-canvas)'}
-              stroke={activeLayerId === 'agents' ? '#10b981' : pulseStep === 0 ? 'rgba(16,185,129,0.55)' : 'var(--border-strong)'}
+              fill={activeLayerId === 'agents' ? 'var(--accent-emerald-soft)' : 'var(--diagram-node-bg)'}
+              stroke={activeLayerId === 'agents' ? 'var(--accent-emerald-vivid)' : pulseStep === 0 ? 'rgba(16,185,129,0.55)' : 'var(--diagram-node-border)'}
               strokeWidth={activeLayerId === 'agents' ? '2' : '1.2'}
             />
-            <circle cx="26" cy="40" r="10" fill="rgba(16, 185, 129, 0.16)" />
-            <circle cx="26" cy="40" r="4" fill="#10b981" />
+            <circle cx="26" cy="40" r="10" fill="var(--accent-emerald-soft)" />
+            <circle cx="26" cy="40" r="4" fill="var(--accent-emerald-vivid)" />
             <text x="42" y="43" fontSize="9.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent-emerald-ink)">
               MCP &amp; CLAUDE
             </text>
-            <text x="18" y="67" fontSize="12" fontWeight="700" fill="var(--ink-primary)">
+            <text x="18" y="68" fontSize="12" fontWeight="700" fill="var(--diagram-ink)">
               {locale === 'es' ? 'Agentes & Sandbox' : 'Agents & Sandbox'}
             </text>
-            <text x="18" y="85" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--ink-secondary)">
+            <text x="18" y="86" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--ink-secondary)">
               Docker · stdio · SDD
             </text>
-            <text x="18" y="102" fontSize="8.8" fill="var(--ink-muted)">
+            <text x="18" y="103" fontSize="8.8" fill="var(--diagram-ink-muted)">
               AnalyXer · InfoStat/R
             </text>
           </g>
 
           {/* Node 2: AWS Cloud & Data */}
           <g
+            role="button"
+            tabIndex={0}
+            aria-label={locale === 'es' ? 'Inspeccionar capa AWS Cloud y Datos' : 'Inspect AWS Cloud and Data layer'}
+            aria-pressed={activeLayerId === 'cloud'}
             onClick={() => setActiveLayerId('cloud')}
-            style={{ cursor: 'pointer' }}
+            onKeyDown={(e) => handleNodeKeyDown(e, 'cloud')}
+            className="hero-svg-node"
           >
             <rect
               x="196"
-              y="16"
+              y="14"
               width="148"
               height="104"
               rx="14"
-              fill={activeLayerId === 'cloud' ? 'var(--accent-teal-soft)' : 'var(--bg-canvas)'}
-              stroke={activeLayerId === 'cloud' ? '#0f766e' : pulseStep === 1 ? 'rgba(15,118,110,0.55)' : 'var(--border-strong)'}
+              fill={activeLayerId === 'cloud' ? 'var(--accent-teal-soft)' : 'var(--diagram-node-bg)'}
+              stroke={activeLayerId === 'cloud' ? 'var(--accent-teal)' : pulseStep === 1 ? 'rgba(15,118,110,0.55)' : 'var(--diagram-node-border)'}
               strokeWidth={activeLayerId === 'cloud' ? '2' : '1.2'}
             />
-            <circle cx="216" cy="37" r="10" fill="rgba(15, 118, 110, 0.16)" />
-            <circle cx="216" cy="37" r="4" fill="#0f766e" />
-            <text x="232" y="40" fontSize="9.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent-teal-ink)">
+            <circle cx="216" cy="36" r="10" fill="var(--accent-teal-soft)" />
+            <circle cx="216" cy="36" r="4" fill="var(--accent-teal)" />
+            <text x="232" y="39" fontSize="9.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent-teal-ink)">
               AWS CLOUD
             </text>
-            <text x="208" y="65" fontSize="12" fontWeight="700" fill="var(--ink-primary)">
+            <text x="208" y="64" fontSize="12" fontWeight="700" fill="var(--diagram-ink)">
               Lambda · S3 · DW
             </text>
             <text x="208" y="83" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--ink-secondary)">
               SSM · PG16 · Bedrock
             </text>
-            <text x="208" y="102" fontSize="8.8" fill="var(--ink-muted)">
-              1.55M+ rows · 0 SSH
+            <text x="208" y="102" fontSize="8.8" fill="var(--diagram-ink-muted)">
+              {locale === 'es' ? '1.55M+ filas · 0 SSH' : '1.55M+ rows · 0 SSH'}
             </text>
           </g>
 
           {/* Node 3: Product Web & Fintech */}
           <g
+            role="button"
+            tabIndex={0}
+            aria-label={locale === 'es' ? 'Inspeccionar capa Frontend y Fintech' : 'Inspect Frontend and Fintech layer'}
+            aria-pressed={activeLayerId === 'product'}
             onClick={() => setActiveLayerId('product')}
-            style={{ cursor: 'pointer' }}
+            onKeyDown={(e) => handleNodeKeyDown(e, 'product')}
+            className="hero-svg-node"
           >
             <rect
               x="386"
               y="20"
               width="148"
-              height="96"
+              height="98"
               rx="14"
-              fill={activeLayerId === 'product' ? 'var(--accent-watermelon-soft)' : 'var(--bg-canvas)'}
-              stroke={activeLayerId === 'product' ? '#e14968' : pulseStep === 2 ? 'rgba(225,73,104,0.55)' : 'var(--border-strong)'}
+              fill={activeLayerId === 'product' ? 'var(--accent-watermelon-soft)' : 'var(--diagram-node-bg)'}
+              stroke={activeLayerId === 'product' ? 'var(--accent-watermelon-vivid)' : pulseStep === 2 ? 'rgba(225,73,104,0.55)' : 'var(--diagram-node-border)'}
               strokeWidth={activeLayerId === 'product' ? '2' : '1.2'}
             />
-            <circle cx="406" cy="40" r="10" fill="rgba(225, 73, 104, 0.14)" />
-            <circle cx="406" cy="40" r="4" fill="#e14968" />
+            <circle cx="406" cy="40" r="10" fill="var(--accent-watermelon-soft)" />
+            <circle cx="406" cy="40" r="4" fill="var(--accent-watermelon-vivid)" />
             <text x="422" y="43" fontSize="9.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent-watermelon-ink)">
               WEB &amp; FINTECH
             </text>
-            <text x="398" y="67" fontSize="12" fontWeight="700" fill="var(--ink-primary)">
+            <text x="398" y="68" fontSize="12" fontWeight="700" fill="var(--diagram-ink)">
               Next.js · Strict TS
             </text>
-            <text x="398" y="85" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--ink-secondary)">
+            <text x="398" y="86" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--ink-secondary)">
               RLS · USDC · PWA
             </text>
-            <text x="398" y="102" fontSize="8.8" fill="var(--ink-muted)">
+            <text x="398" y="103" fontSize="8.8" fill="var(--diagram-ink-muted)">
               Muunar · Paciscore
             </text>
           </g>
         </svg>
 
-        <div className="hero-arch-nodes" role="tablist" aria-label={locale === 'es' ? 'Capas de arquitectura' : 'Architecture layers'}>
-          {LAYERS.map((layer) => {
+        <div
+          className="hero-arch-nodes"
+          role="tablist"
+          aria-label={locale === 'es' ? 'Capas de arquitectura' : 'Architecture layers'}
+        >
+          {LAYERS.map((layer, index) => {
             const isActive = layer.id === activeLayerId;
             const Icon = layer.id === 'agents' ? Bot : layer.id === 'cloud' ? Cloud : Globe2;
             return (
               <button
                 key={layer.id}
+                id={`arch-tab-${layer.id}`}
                 type="button"
                 role="tab"
                 aria-selected={isActive}
+                aria-controls={`arch-panel-${layer.id}`}
+                tabIndex={isActive ? 0 : -1}
                 className={`hero-arch-node-btn ${isActive ? 'is-active' : ''}`}
+                style={
+                  isActive
+                    ? {
+                        borderColor: layer.accent,
+                        background: layer.softBg,
+                      }
+                    : undefined
+                }
                 onClick={() => setActiveLayerId(layer.id)}
+                onKeyDown={(e) => handleTabKeyDown(e, index)}
               >
                 <span
                   className="mono"
                   style={{
                     fontSize: '0.67rem',
                     fontWeight: 700,
-                    color: isActive ? 'var(--accent-emerald-ink)' : 'var(--ink-muted)',
+                    color: isActive ? layer.accentInk : 'var(--ink-muted)',
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: 5,
@@ -350,10 +400,10 @@ export function HeroArchitectureDemo({ locale, lens }: HeroArchitectureDemoProps
                   <Icon size={12} />
                   {layer.code}
                 </span>
-                <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--ink-primary)' }}>
+                <span style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--ink-primary)' }}>
                   {layer.title[locale]}
                 </span>
-                <span className="mono" style={{ fontSize: '0.69rem', color: 'var(--ink-secondary)' }}>
+                <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--ink-secondary)' }}>
                   {layer.stackLine}
                 </span>
               </button>
@@ -362,7 +412,12 @@ export function HeroArchitectureDemo({ locale, lens }: HeroArchitectureDemoProps
         </div>
       </div>
 
-      <div className="hero-arch-detail">
+      <div
+        id={`arch-panel-${activeLayer.id}`}
+        role="tabpanel"
+        aria-labelledby={`arch-tab-${activeLayer.id}`}
+        className="hero-arch-detail"
+      >
         <p style={{ margin: 0, color: 'var(--ink-secondary)', flex: '1 1 240px', lineHeight: 1.48 }}>
           <strong style={{ color: 'var(--ink-primary)' }}>{activeLayer.title[locale]}: </strong>
           {activeLayer.proof[locale]}

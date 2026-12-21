@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Calculator, Car, CheckCircle2, Fuel, Gauge, MessageCircle, Search, X } from 'lucide-react';
 import { DemoBackToPortfolioLink } from '@/components/DemoBackToPortfolioLink';
 import { GASTON_VEHICLES } from '@/data/gastonVehicles';
@@ -33,8 +33,22 @@ export default function GastonAutomotoresDemoPage() {
     return calculateMonthlyInstallment(selectedVehicle.price, downPaymentPct, months, annualRate);
   }, [selectedVehicle, downPaymentPct, months]);
 
+  useEffect(() => {
+    if (!selectedVehicle) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedVehicle(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [selectedVehicle]);
+
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg-canvas)', color: 'var(--ink-primary)' }}>
+    <div style={{ minHeight: '100dvh', background: 'var(--bg-canvas)', color: 'var(--ink-primary)' }}>
       <header className="site-header">
         <div className="container header-inner">
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
@@ -45,7 +59,7 @@ export default function GastonAutomotoresDemoPage() {
                   width: 28,
                   height: 28,
                   borderRadius: 6,
-                  background: '#dc2626',
+                  background: '#b91c1c',
                   color: '#fff',
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -63,7 +77,7 @@ export default function GastonAutomotoresDemoPage() {
 
       <main className="container" style={{ paddingTop: 32, paddingBottom: 56 }}>
         <div style={{ marginBottom: 26 }}>
-          <p className="eyebrow" style={{ color: '#ef4444' }}>
+          <p className="eyebrow" style={{ color: 'var(--accent-danger-ink)' }}>
             Concesionaria de Usados Seleccionados · Corrientes &amp; Chaco
           </p>
           <h1 style={{ margin: 0, fontSize: 'clamp(1.7rem, 3.2vw, 2.5rem)', letterSpacing: '-0.03em' }}>
@@ -252,6 +266,8 @@ export default function GastonAutomotoresDemoPage() {
                         <button
                           key={img}
                           type="button"
+                          aria-label={`Ver foto ${idx + 1} de ${selectedVehicle.make} ${selectedVehicle.model}`}
+                          aria-pressed={idx === activeImageIdx}
                           onClick={() => setActiveImageIdx(idx)}
                           style={{
                             width: 72,

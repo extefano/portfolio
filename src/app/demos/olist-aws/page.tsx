@@ -223,8 +223,22 @@ export default function OlistAwsShowcasePage() {
     }
   }
 
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [lightboxOpen]);
+
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg-canvas)', color: 'var(--ink-primary)' }}>
+    <div style={{ minHeight: '100dvh', background: 'var(--bg-canvas)', color: 'var(--ink-primary)' }}>
       {/* Compact Sticky Header */}
       <header className="site-header">
         <div className="container header-inner">
@@ -462,7 +476,7 @@ export default function OlistAwsShowcasePage() {
                       gap: 8,
                     }}
                   >
-                    <ShieldCheck size={15} style={{ color: 'var(--accent-blue)', flexShrink: 0, marginTop: 2 }} />
+                    <ShieldCheck size={15} style={{ color: 'var(--accent-emerald-ink)', flexShrink: 0, marginTop: 2 }} />
                     <span>{item}</span>
                   </div>
                 ))}
@@ -543,8 +557,9 @@ export default function OlistAwsShowcasePage() {
             style={{
               position: 'relative',
               maxWidth: '94vw',
-              maxHeight: '92vh',
-              background: '#ffffff',
+              maxHeight: '92dvh',
+              background: 'var(--bg-surface)',
+              border: '1px solid var(--border-subtle)',
               borderRadius: 'var(--radius-lg)',
               padding: 16,
               boxShadow: 'var(--shadow-lg)',
@@ -558,12 +573,12 @@ export default function OlistAwsShowcasePage() {
                 position: 'absolute',
                 top: 10,
                 right: 10,
-                width: 32,
-                height: 32,
+                width: 34,
+                height: 34,
                 borderRadius: 9999,
-                border: '1px solid rgba(0, 0, 0, 0.12)',
-                background: 'rgba(255, 255, 255, 0.92)',
-                color: '#1d1d1f',
+                border: '1px solid var(--border-strong)',
+                background: 'var(--bg-material)',
+                color: 'var(--ink-primary)',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -575,7 +590,7 @@ export default function OlistAwsShowcasePage() {
             <img
               src={currentSlide.image}
               alt={currentSlide.title}
-              style={{ maxWidth: '88vw', maxHeight: '84vh', objectFit: 'contain', display: 'block' }}
+              style={{ maxWidth: '88vw', maxHeight: '84dvh', objectFit: 'contain', display: 'block' }}
             />
           </div>
         </div>

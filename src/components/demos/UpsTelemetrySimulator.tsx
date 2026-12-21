@@ -200,9 +200,9 @@ export function UpsTelemetrySimulator({ locale }: UpsTelemetrySimulatorProps) {
           </defs>
 
           {/* Grid Node */}
-          <rect x="16" y="42" width="140" height="72" rx="10" fill="var(--bg-surface-elevated)" stroke={mode === 'ONLINE' ? '#10b981' : '#ef4444'} strokeWidth="2" />
+          <rect x="16" y="42" width="140" height="72" rx="10" fill="var(--bg-surface-elevated)" stroke={mode === 'ONLINE' ? '#10b981' : 'var(--accent-danger)'} strokeWidth="2" />
           <text x="86" y="72" textAnchor="middle" fill="var(--ink-primary)" fontSize="13" fontWeight="700">Red Eléctrica</text>
-          <text x="86" y="94" textAnchor="middle" fill={mode === 'ONLINE' ? '#34d399' : '#ef4444'} fontSize="12" fontFamily="monospace">{inputVoltage}</text>
+          <text x="86" y="94" textAnchor="middle" fill={mode === 'ONLINE' ? 'var(--accent-emerald-ink)' : 'var(--accent-danger-ink)'} fontSize="12" fontFamily="monospace">{inputVoltage}</text>
 
           {/* Line Grid -> Inverter */}
           <line
@@ -210,7 +210,7 @@ export function UpsTelemetrySimulator({ locale }: UpsTelemetrySimulatorProps) {
             y1="78"
             x2="310"
             y2="78"
-            stroke={mode === 'ONLINE' ? '#10b981' : '#ef4444'}
+            stroke={mode === 'ONLINE' ? '#10b981' : 'var(--accent-danger)'}
             strokeWidth="3"
             className={mode === 'ONLINE' ? 'flow-active' : undefined}
             strokeDasharray={mode === 'ONLINE' ? undefined : '4 6'}

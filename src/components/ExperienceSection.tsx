@@ -31,7 +31,7 @@ export function ExperienceSection({ locale, lens }: ExperienceSectionProps) {
                   : 'I operate at the intersection of software engineering, cloud architecture, and real-world operations. Based in Argentina (UTC-3, US Eastern overlap) with B2 English, I partner with local and distributed teams focused on end-to-end ownership, strict typing, and measurable delivery.'}
               </p>
               <div className="experience-market-pills">
-                <span className="tag tag-sky">
+                <span className="tag tag-teal">
                   {locale === 'es' ? 'Remoto AR / LATAM / Global' : 'Remote LATAM / Global'}
                 </span>
                 <span className="tag">
@@ -53,6 +53,8 @@ export function ExperienceSection({ locale, lens }: ExperienceSectionProps) {
                   <img
                     src={LINKEDIN_PREVIEW.bannerSrc}
                     alt={locale === 'es' ? 'Banner de perfil de LinkedIn' : 'LinkedIn profile banner'}
+                    width={420}
+                    height={112}
                     className="linkedin-card-banner-img"
                   />
                 ) : (
@@ -74,6 +76,8 @@ export function ExperienceSection({ locale, lens }: ExperienceSectionProps) {
                       <img
                         src={LINKEDIN_PREVIEW.avatarSrc}
                         alt={LINKEDIN_PREVIEW.fullName}
+                        width={72}
+                        height={72}
                         className="linkedin-card-avatar-img"
                       />
                     ) : (

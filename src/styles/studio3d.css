@@ -129,10 +129,10 @@ html[data-theme='dark'] .wheel-hint-pill {
   position: fixed !important;
   inset: 16px !important;
   width: calc(100vw - 32px) !important;
-  height: calc(100vh - 32px) !important;
+  height: calc(100dvh - 32px) !important;
   max-width: none !important;
   opacity: 1 !important;
-  z-index: 95 !important;
+  z-index: var(--z-stage-front) !important;
   display: flex;
   flex-direction: column;
   transform-origin: center center;
@@ -166,13 +166,20 @@ html[data-theme='dark'] .wheel-hint-pill {
 }
 
 .tl-btn {
-  width: 11px;
-  height: 11px;
+  position: relative;
+  width: 12px;
+  height: 12px;
   padding: 0;
   border: 0;
   border-radius: 50%;
   display: inline-block;
   transition: transform 150ms ease, filter 150ms ease;
+}
+
+.tl-btn::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
 }
 
 .tl-btn:hover {
@@ -369,7 +376,7 @@ html[data-theme='dark'] .device-floor-shadow {
 }
 
 .screen-spin-icon {
-  color: var(--accent-blue);
+  color: var(--accent-emerald);
   animation: screenSpin 900ms linear infinite;
 }
 
@@ -425,14 +432,15 @@ html[data-theme='dark'] .device-floor-shadow {
 
 .chassis-macbook-pro .macbook-notch {
   position: absolute;
-  top: 12px;
+  top: 2px;
   left: 50%;
   transform: translateX(-50%);
-  width: 84px;
-  height: 11px;
-  border-radius: 0 0 8px 8px;
+  width: 72px;
+  height: 8px;
+  border-radius: 0 0 6px 6px;
   background: #0d0d0f;
   z-index: 4;
+  pointer-events: none;
 }
 
 .chassis-macbook-pro .macbook-base {
@@ -577,14 +585,15 @@ html[data-theme='dark'] .liquid-glass-dock {
 .dock-dots {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
   flex-wrap: wrap;
   justify-content: center;
 }
 
 .dock-dot {
-  width: 8px;
-  height: 8px;
+  position: relative;
+  width: 10px;
+  height: 10px;
   padding: 0;
   border-radius: var(--radius-pill);
   border: 0;
@@ -592,8 +601,14 @@ html[data-theme='dark'] .liquid-glass-dock {
   transition: width 220ms ease, background 220ms ease;
 }
 
+.dock-dot::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+}
+
 .dock-dot.active {
-  width: 24px;
+  width: 26px;
   background: var(--accent-emerald);
 }
 
@@ -605,7 +620,14 @@ html[data-theme='dark'] .liquid-glass-dock {
   .site-header-pill,
   .hero-arch-card,
   .profile-card-clean,
-  .modal-header {
+  .modal-header,
+  .modal-backdrop,
+  .lens-bar,
+  .screen-zoom-badge,
+  .screen-connecting-pill,
+  .linkedin-banner-kicker,
+  .btn-contact-glass,
+  .ez-reticle-coords {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     background: var(--bg-surface) !important;

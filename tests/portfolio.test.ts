@@ -16,6 +16,7 @@ test('curated catalog contains all 17 verified projects with ES and EN copy', ()
   assert.equal(PROJECTS.length, 17);
   for (const project of PROJECTS) {
     assert.ok(project.title.length > 3);
+    assert.ok(project.titleEn && project.titleEn.length > 3, `Missing titleEn on ${project.id}`);
     assert.ok(project.subtitle.es.length > 10);
     assert.ok(project.subtitle.en.length > 10);
     assert.ok(project.myRole.es.length > 10);
