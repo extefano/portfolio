@@ -121,13 +121,46 @@ export function CustomCursorSystem() {
       root.dataset.pressed = isPressed ? 'true' : 'false';
     };
 
+    // Posiciona TODAS las capas (incluidas las ocultas). El tooltip pill y el
+    // retículo usan las coordenadas exactas del puntero para aparecer siempre
+    // directo bajo el cursor, sin recorrido ni salto desde la esquina.
+    const applyPositions = () => {
+      dot.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
+      ring.style.transform = `translate3d(${smoothX}px, ${smoothY}px, 0)`;
+      reticle.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
+      reticle.style.setProperty('--reticle-rot', `${reticleAngle.toFixed(1)}deg`);
+      pill.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
+      spotlight.style.transform = `translate3d(${smoothX}px, ${smoothY}px, 0)`;
+
+      // Evita que la etiqueta pill se recorte contra el borde derecho del viewport.
+      const flipLeft = targetX > window.innerWidth - 150;
+      pill.dataset.flip = flipLeft ? 'true' : 'false';
+
+      if (activeVariant === 'reticle') {
+        if (activeReticleContainer) {
+          const rect = activeReticleContainer.getBoundingClientRect();
+          reticleCoords.textContent = formatReticleCoords(targetX - rect.left, targetY - rect.top);
+        } else {
+          reticleCoords.textContent = formatReticleCoords(targetX, targetY);
+        }
+      }
+    };
+
     const inspectTarget = (target: EventTarget | null, clientX: number, clientY: number) => {
+      const previousVariant = activeVariant;
+
       if (!isElement(target)) {
         resetMagnetic();
         resetSurface();
         activeReticleContainer = null;
         activeVariant = 'ring';
         activeIsInteractive = false;
+        if (previousVariant !== activeVariant) {
+          smoothX = targetX;
+          smoothY = targetY;
+          reticleAngle = 0;
+          applyPositions();
+        }
         syncRootState();
         return;
       }
@@ -173,6 +206,15 @@ export function CustomCursorSystem() {
         pillLabel.textContent = activeLabel;
       }
 
+      // Al cambiar de variante, encajamos la posición suavizada en el puntero
+      // real para que la nueva capa aparezca exactamente donde está el mouse.
+      if (previousVariant !== activeVariant) {
+        smoothX = targetX;
+        smoothY = targetY;
+        reticleAngle = 0;
+        applyPositions();
+      }
+
       // Magnetic pull on interactive controls
       if (resolution.isMagnetic && magneticEl && !isNativeInput && !isIframe) {
         if (activeMagneticEl && activeMagneticEl !== magneticEl) {
@@ -210,41 +252,25 @@ export function CustomCursorSystem() {
       syncRootState();
     };
 
-    // Posiciona TODAS las capas (incluidas las ocultas) para que al cambiar de
-    // variante la capa nueva ya esté bajo el puntero y no aparezca en (0,0).
-    const applyPositions = () => {
-      dot.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
-      ring.style.transform = `translate3d(${smoothX}px, ${smoothY}px, 0)`;
-      reticle.style.transform = `translate3d(${smoothX}px, ${smoothY}px, 0)`;
-      reticle.style.setProperty('--reticle-rot', `${reticleAngle.toFixed(1)}deg`);
-      pill.style.transform = `translate3d(${smoothX}px, ${smoothY}px, 0)`;
-      spotlight.style.transform = `translate3d(${smoothX}px, ${smoothY}px, 0)`;
-
-      if (activeVariant === 'reticle') {
-        if (activeReticleContainer) {
-          const rect = activeReticleContainer.getBoundingClientRect();
-          reticleCoords.textContent = formatReticleCoords(targetX - rect.left, targetY - rect.top);
-        } else {
-          reticleCoords.textContent = formatReticleCoords(targetX, targetY);
-        }
-      }
-    };
-
     const tick = () => {
       const dx = targetX - smoothX;
       const dy = targetY - smoothY;
-      smoothX = lerp(smoothX, targetX, 0.2);
-      smoothY = lerp(smoothY, targetY, 0.2);
+      smoothX = lerp(smoothX, targetX, 0.34);
+      smoothY = lerp(smoothY, targetY, 0.34);
 
       // Subtle velocity-driven reticle tilt for precision feel
-      const targetAngle = Math.max(-14, Math.min(14, dx * 0.35));
-      reticleAngle = lerp(reticleAngle, targetAngle, 0.16);
+      const targetAngle = Math.max(-10, Math.min(10, dx * 0.25));
+      reticleAngle = lerp(reticleAngle, targetAngle, 0.2);
 
       applyPositions();
 
       if (Math.abs(dx) > 0.1 || Math.abs(dy) > 0.1 || Math.abs(reticleAngle) > 0.08) {
         rafId = window.requestAnimationFrame(tick);
       } else {
+        smoothX = targetX;
+        smoothY = targetY;
+        reticleAngle = 0;
+        applyPositions();
         rafId = null;
       }
     };
@@ -254,6 +280,9 @@ export function CustomCursorSystem() {
         rafId = window.requestAnimationFrame(tick);
       }
     };
+
+    // Inicializamos fuera de pantalla antes del primer movimiento real.
+    applyPositions();
 
     const handlePointerMove = (e: PointerEvent) => {
       if (e.pointerType === 'touch') {
@@ -273,15 +302,28 @@ export function CustomCursorSystem() {
         document.documentElement.classList.add('has-custom-cursor');
       }
 
-      // Posicionar antes de cambiar la variante evita el salto a la esquina.
       applyPositions();
       inspectTarget(e.target, e.clientX, e.clientY);
       scheduleTick();
     };
 
+    const handleScroll = () => {
+      if (!isVisible || targetX < 0 || targetY < 0) return;
+      smoothX = targetX;
+      smoothY = targetY;
+      reticleAngle = 0;
+      applyPositions();
+      inspectTarget(document.elementFromPoint(targetX, targetY), targetX, targetY);
+    };
+
     const handlePointerDown = (e: PointerEvent) => {
       if (e.pointerType === 'touch') return;
+      targetX = e.clientX;
+      targetY = e.clientY;
+      smoothX = targetX;
+      smoothY = targetY;
       isPressed = true;
+      applyPositions();
       syncRootState();
     };
 
@@ -309,6 +351,8 @@ export function CustomCursorSystem() {
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('pointerdown', handlePointerDown, { passive: true });
     window.addEventListener('pointerup', handlePointerUp, { passive: true });
+    window.addEventListener('pointercancel', handlePointerUp, { passive: true });
+    window.addEventListener('scroll', handleScroll, { passive: true });
     document.documentElement.addEventListener('mouseleave', handlePointerLeave);
     window.addEventListener('blur', handleWindowBlur);
 
@@ -316,6 +360,8 @@ export function CustomCursorSystem() {
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerUp);
+      window.removeEventListener('scroll', handleScroll);
       document.documentElement.removeEventListener('mouseleave', handlePointerLeave);
       window.removeEventListener('blur', handleWindowBlur);
       document.documentElement.classList.remove('has-custom-cursor');
@@ -336,33 +382,43 @@ export function CustomCursorSystem() {
       data-pressed="false"
     >
       {/* 01 / Magnetic Ring + Crisp Center Dot */}
-      <div ref={dotRef} className="ez-cursor-dot" />
-      <div ref={ringRef} className="ez-cursor-ring" />
+      <div ref={dotRef} className="ez-cursor-dot">
+        <span className="ez-cursor-dot-visual" />
+      </div>
+      <div ref={ringRef} className="ez-cursor-ring">
+        <span className="ez-cursor-ring-visual" />
+      </div>
 
       {/* 02 / Precision Reticle for 3D Studio & Canvas */}
       <div ref={reticleRef} className="ez-cursor-reticle">
-        <span className="ez-reticle-cross-h" />
-        <span className="ez-reticle-cross-v" />
-        <span className="ez-reticle-ticks-h" />
-        <span className="ez-reticle-ticks-v" />
-        <span className="ez-reticle-center" />
-        <span ref={reticleCoordsRef} className="ez-reticle-coords mono tabular">
-          [ X: 0, Y: 0 ]
-        </span>
+        <div className="ez-cursor-reticle-visual">
+          <span className="ez-reticle-cross-h" />
+          <span className="ez-reticle-cross-v" />
+          <span className="ez-reticle-ticks-h" />
+          <span className="ez-reticle-ticks-v" />
+          <span className="ez-reticle-center" />
+          <span ref={reticleCoordsRef} className="ez-reticle-coords mono tabular">
+            [ X: 0, Y: 0 ]
+          </span>
+        </div>
       </div>
 
       {/* 03 / Contextual Pill Badge ("Ver demo ↗" / "Abrir ↗") */}
-      <div ref={pillRef} className="ez-cursor-pill">
-        <span ref={pillLabelRef} className="ez-cursor-pill-label">
-          Ver demo
-        </span>
-        <span className="ez-cursor-pill-arrow" aria-hidden="true">
-          ↗
-        </span>
+      <div ref={pillRef} className="ez-cursor-pill" data-flip="false">
+        <div className="ez-cursor-pill-visual">
+          <span ref={pillLabelRef} className="ez-cursor-pill-label">
+            Ver demo
+          </span>
+          <span className="ez-cursor-pill-arrow" aria-hidden="true">
+            ↗
+          </span>
+        </div>
       </div>
 
       {/* 04 / Glassmorphic Spotlight Glow */}
-      <div ref={spotlightRef} className="ez-cursor-spotlight" />
+      <div ref={spotlightRef} className="ez-cursor-spotlight">
+        <span className="ez-cursor-spotlight-visual" />
+      </div>
     </div>
   );
 }

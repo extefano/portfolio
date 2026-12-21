@@ -80,9 +80,9 @@
   --radius-xl: 24px;
   --radius-pill: 980px;
 
-  /* Editorial-Technical Typography Stack */
-  --font-sans: 'Plus Jakarta Sans', 'Geist', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, Monaco, monospace;
+  /* Editorial-Technical Typography Stack (system SF Pro on macOS, self-hosted Inter on Windows/Linux) */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', var(--font-inter), 'Inter', 'Segoe UI', 'Helvetica Neue', sans-serif;
+  --font-mono: var(--font-jetbrains-mono), 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, Monaco, monospace;
 
   --max-width: 1160px;
   --header-height: 54px;
