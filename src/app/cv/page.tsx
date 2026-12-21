@@ -17,7 +17,7 @@ function DynamicCvContent() {
   const topProjects = useMemo(() => sortProjectsByLens(PROJECTS, lens).slice(0, 5), [lens]);
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg-canvas)', padding: '24px 16px 64px' }}>
+    <div style={{ minHeight: '100vh', padding: '24px 16px 64px' }}>
       <div
         className="container no-print"
         style={{
@@ -82,7 +82,7 @@ function DynamicCvContent() {
       >
         <header style={{ borderBottom: '2px solid #111827', paddingBottom: 14, marginBottom: 18 }}>
           <h1 style={{ margin: 0, fontSize: '1.85rem', letterSpacing: '-0.03em' }}>{PROFILE.fullName}</h1>
-          <div style={{ fontWeight: 600, color: '#0071e3', fontSize: '0.95rem', marginTop: 2 }}>
+          <div style={{ fontWeight: 600, color: '#047857', fontSize: '0.95rem', marginTop: 2 }}>
             {LENS_COPY[lens].kicker[locale]}
           </div>
           <div style={{ fontSize: '0.82rem', color: '#374151', marginTop: 8, display: 'flex', flexWrap: 'wrap', gap: 12 }}>
@@ -99,14 +99,14 @@ function DynamicCvContent() {
         </header>
 
         <section style={{ marginBottom: 18 }}>
-          <h2 style={{ fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#0071e3', margin: '0 0 6px' }}>
+          <h2 style={{ fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#047857', margin: '0 0 6px' }}>
             {locale === 'es' ? 'Perfil Profesional' : 'Professional Summary'}
           </h2>
           <p style={{ margin: 0, fontSize: '0.88rem', color: '#1f2937' }}>{LENS_COPY[lens].cvSummary[locale]}</p>
         </section>
 
         <section style={{ marginBottom: 18 }}>
-          <h2 style={{ fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#0071e3', margin: '0 0 8px' }}>
+          <h2 style={{ fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#047857', margin: '0 0 8px' }}>
             {locale === 'es' ? 'Proyectos Clave Seleccionados' : 'Selected Engineering Projects'}
           </h2>
           <div style={{ display: 'grid', gap: 10 }}>
@@ -126,7 +126,7 @@ function DynamicCvContent() {
         </section>
 
         <section style={{ marginBottom: 18 }}>
-          <h2 style={{ fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#0071e3', margin: '0 0 8px' }}>
+          <h2 style={{ fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#047857', margin: '0 0 8px' }}>
             {locale === 'es' ? 'Experiencia' : 'Experience'}
           </h2>
           <div style={{ display: 'grid', gap: 10 }}>
@@ -151,7 +151,7 @@ function DynamicCvContent() {
         </section>
 
         <section>
-          <h2 style={{ fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#0071e3', margin: '0 0 6px' }}>
+          <h2 style={{ fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#047857', margin: '0 0 6px' }}>
             {locale === 'es' ? 'Educación & Idiomas' : 'Education & Languages'}
           </h2>
           {EDUCATION.map((edu) => (

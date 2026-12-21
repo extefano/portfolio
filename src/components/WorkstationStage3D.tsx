@@ -226,6 +226,7 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
         <div className="studio-header">
           <div>
             <p className="eyebrow">
+              <span className="live-pulse-dot" aria-hidden="true" />
               {locale === 'es' ? 'Estudio 3D Interactivo · UI/UX Real en Vivo' : 'Interactive 3D Studio · Live Real UI/UX'}
             </p>
             <h2 className="section-title">
@@ -236,7 +237,7 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
           </div>
 
           <div className="wheel-hint-pill">
-            <Mouse size={15} style={{ color: 'var(--accent-blue)' }} />
+            <Mouse size={15} style={{ color: 'var(--accent-emerald)' }} />
             <span>
               {locale === 'es'
                 ? 'Flechas, swipe o Shift+rueda para cambiar de PC · Clic para Fullscreen'
@@ -451,7 +452,7 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
                             }}
                           >
                             <span className="screen-zoom-badge">
-                              <Maximize2 size={12} style={{ color: 'var(--accent-blue)' }} />
+                              <Maximize2 size={12} style={{ color: 'var(--accent-emerald)' }} />
                               {locale === 'es' ? 'Clic para usar en pantalla completa' : 'Click to use fullscreen'}
                             </span>
                           </div>
@@ -507,7 +508,14 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
                             flexWrap: 'wrap',
                           }}
                         >
-                          <span style={{ fontSize: '0.8rem', color: 'var(--accent-blue)', fontWeight: 600 }}>
+                          <span
+                            className={isCenter ? 'btn btn-primary btn-sm' : undefined}
+                            style={
+                              isCenter
+                                ? { minHeight: 30, padding: '0 13px', fontSize: '0.75rem' }
+                                : { fontSize: '0.8rem', color: 'var(--accent-emerald)', fontWeight: 600 }
+                            }
+                          >
                             {isCenter
                               ? isIframeKind(project.demoMode.kind)
                                 ? locale === 'es'

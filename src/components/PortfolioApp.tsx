@@ -14,18 +14,20 @@ import {
   Linkedin,
   Lock,
   Mail,
-  MapPin,
   Moon,
   Play,
   Sun,
 } from 'lucide-react';
-import { HERO_METRICS, LENS_COPY, PROFILE } from '@/data/profile';
+import { LENS_COPY, PROFILE } from '@/data/profile';
 import { PROJECTS } from '@/data/projects';
 import type { FocusLens, Locale, ProjectRecord, TechCategory, ThemeMode } from '@/data/types';
 import { filterProjects, normalizeLens } from '@/lib/format';
 import { EngineeringMethodology } from './EngineeringMethodology';
 import { ExperienceSection } from './ExperienceSection';
+import { HeroArchitectureDemo } from './HeroArchitectureDemo';
 import { LiveLabModal } from './LiveLabModal';
+import { ProfileCardSection } from './ProfileCardSection';
+import { ProjectCardDiagram, getProjectAccentKind } from './ProjectCardDiagram';
 import { WorkstationStage3D } from './WorkstationStage3D';
 
 const LENSES: FocusLens[] = ['all', 'cloud', 'fintech', 'ai'];
@@ -147,8 +149,11 @@ export function PortfolioApp() {
           background: 'var(--bg-canvas)',
         }}
       >
-        <div className="surface-card" style={{ maxWidth: 460, padding: 28, textAlign: 'center', display: 'grid', gap: 12 }}>
-          <p className="eyebrow" style={{ margin: 0 }}>
+        <div
+          className="surface-card"
+          style={{ maxWidth: 460, padding: 28, textAlign: 'center', display: 'grid', gap: 12 }}
+        >
+          <p className="eyebrow" style={{ margin: 0, justifyContent: 'center' }}>
             {locale === 'es' ? 'Protección anti-recursión' : 'Anti-recursion guard'}
           </p>
           <h1 style={{ margin: 0, fontSize: '1.25rem' }}>
@@ -184,15 +189,19 @@ export function PortfolioApp() {
 
   return (
     <div>
-      {/* Sticky Header */}
-      <header className="site-header">
-        <div className="container header-inner">
+      {/* Floating Glassmorphic Pill Header */}
+      <header className="site-header-float">
+        <div className="site-header-pill">
           <a href="#top" className="brand-mark">
             <span className="brand-monogram">EZ</span>
             <span>{PROFILE.fullName}</span>
           </a>
 
-          <nav className="nav-links" aria-label={locale === 'es' ? 'Navegación principal' : 'Main navigation'}>
+          <nav
+            className="nav-links"
+            aria-label={locale === 'es' ? 'Navegación principal' : 'Main navigation'}
+          >
+            <a href="#about">{locale === 'es' ? 'Sobre mí' : 'About'}</a>
             <a href="#studio-3d">{locale === 'es' ? 'Estudio 3D' : '3D Studio'}</a>
             <a href="#projects">{locale === 'es' ? 'Casos y Demos' : 'Cases & Demos'}</a>
             <a href="#methodology">{locale === 'es' ? 'CI/CD y Calidad' : 'CI/CD & Quality'}</a>
@@ -209,7 +218,9 @@ export function PortfolioApp() {
               type="button"
               className="btn btn-ghost btn-sm"
               onClick={() => setLocale((l) => (l === 'es' ? 'en' : 'es'))}
-              aria-label={locale === 'es' ? 'Cambiar idioma a inglés' : 'Switch language to Spanish'}
+              aria-label={
+                locale === 'es' ? 'Cambiar idioma a inglés' : 'Switch language to Spanish'
+              }
             >
               <Globe size={14} />
               {locale.toUpperCase()}
@@ -218,7 +229,9 @@ export function PortfolioApp() {
               type="button"
               className="btn btn-ghost btn-sm"
               onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-              aria-label={locale === 'es' ? 'Cambiar tema claro u oscuro' : 'Toggle light or dark theme'}
+              aria-label={
+                locale === 'es' ? 'Cambiar tema claro u oscuro' : 'Toggle light or dark theme'
+              }
             >
               {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
             </button>
@@ -226,9 +239,9 @@ export function PortfolioApp() {
         </div>
       </header>
 
-      {/* Shareable Role Focus Lens Bar */}
-      <div className="lens-bar-wrap">
-        <div className="container lens-bar">
+      {/* Compact Shareable Role Focus Lens Strip */}
+      <div className="container lens-bar-wrap">
+        <div className="lens-bar">
           <div
             className="lens-group"
             role="group"
@@ -262,7 +275,7 @@ export function PortfolioApp() {
       </div>
 
       <main id="top">
-        {/* Hero */}
+        {/* Hero with Live Architecture Showcase */}
         <section className="hero-section">
           <div className="container hero-grid">
             <div>
@@ -284,73 +297,14 @@ export function PortfolioApp() {
                   {locale === 'es' ? 'Contactar' : 'Contact'}
                 </a>
               </div>
-
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
-                <Link href="/demos/olist-aws" className="tag tag-blue">
-                  Olist AWS (Lambda · S3 · OIDC/SSM) →
-                </Link>
-                <a href="https://github.com/extefano/AnalyXer" target="_blank" rel="noreferrer" className="tag">
-                  AnalyXer (Claude Code Headless) →
-                </a>
-                <a href="https://github.com/extefano/MCP-Infostat" target="_blank" rel="noreferrer" className="tag">
-                  MCP-Infostat & Jamovi (Python/Docker) →
-                </a>
-              </div>
-
-              <div className="hero-meta-row">
-                <span className="hero-meta-item">
-                  <MapPin size={14} />
-                  {PROFILE.location}
-                </span>
-                <span className="hero-meta-item">
-                  <Globe size={14} />
-                  {PROFILE.englishLevel}
-                </span>
-                <a href={PROFILE.githubUrl} target="_blank" rel="noreferrer" className="hero-meta-item">
-                  <Github size={14} />
-                  github.com/extefano
-                </a>
-                <a href={PROFILE.linkedinUrl} target="_blank" rel="noreferrer" className="hero-meta-item">
-                  <Linkedin size={14} />
-                  in/estefanozappa
-                </a>
-              </div>
             </div>
 
-            <aside
-              className="hero-side-card"
-              aria-label={locale === 'es' ? 'Resumen técnico verificable' : 'Verified engineering summary'}
-            >
-              <h2 className="hero-side-title">
-                {locale === 'es' ? 'Señales verificables de ingeniería' : 'Verified Engineering Signals'}
-              </h2>
-              <div className="metric-list">
-                {HERO_METRICS.map((metric) => (
-                  <div key={metric.value} className="metric-box">
-                    <div className="metric-value">{metric.value}</div>
-                    <div className="metric-label">{metric.label[locale]}</div>
-                  </div>
-                ))}
-              </div>
-              <div className="stack-strip">
-                {[
-                  'AWS Lambda/S3/SSM',
-                  'Docker & Linux',
-                  'PostgreSQL / PostGIS',
-                  'Next.js 15 / React 19',
-                  'TypeScript (Strict)',
-                  'GitHub Actions CI',
-                  'Python & MCP',
-                  'Claude Code & TDD',
-                ].map((tech) => (
-                  <span key={tech} className="tag">
-                    {tech}
-                  </span>
-                ))}
-              </div>
-            </aside>
+            <HeroArchitectureDemo locale={locale} lens={lens} />
           </div>
         </section>
+
+        {/* Simplified Glassmorphic Profile Card ("Sobre mí" — 3 Key Facts + Top Case CTA) */}
+        <ProfileCardSection locale={locale} lens={lens} />
 
         {/* Interactive 3D Hardware Workstation Stage */}
         <WorkstationStage3D
@@ -365,7 +319,9 @@ export function PortfolioApp() {
             <div className="section-header">
               <div>
                 <p className="eyebrow">
-                  {locale === 'es' ? 'Casos de Ingeniería & Live Lab' : 'Engineering Cases & Live Lab'}
+                  {locale === 'es'
+                    ? 'Casos de Ingeniería & Live Lab'
+                    : 'Engineering Cases & Live Lab'}
                 </p>
                 <h2 className="section-title">
                   {locale === 'es'
@@ -384,7 +340,9 @@ export function PortfolioApp() {
               <div
                 className="filter-tabs"
                 role="group"
-                aria-label={locale === 'es' ? 'Filtrar proyectos por categoría' : 'Filter projects by category'}
+                aria-label={
+                  locale === 'es' ? 'Filtrar proyectos por categoría' : 'Filter projects by category'
+                }
               >
                 {CATEGORY_TABS.map((tab) => (
                   <button
@@ -415,8 +373,8 @@ export function PortfolioApp() {
 
             {flagshipProjects.length > 0 && (
               <>
-                <div style={{ marginBottom: 14 }}>
-                  <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700 }}>
+                <div style={{ marginBottom: 16 }}>
+                  <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 750 }}>
                     {locale === 'es'
                       ? `Casos Principales (${flagshipProjects.length})`
                       : `Flagship Engineering Cases (${flagshipProjects.length})`}
@@ -427,78 +385,124 @@ export function PortfolioApp() {
                       : 'Problem → technical decision → verifiable production or open-source outcome.'}
                   </p>
                 </div>
+
                 <div className="projects-grid">
-                  {flagshipProjects.map((project) => (
-                    <article key={project.id} className="project-card">
-                      <div className="project-card-top">
-                        <div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 6 }}>
-                            <span className="tag mono">{project.year}</span>
-                            <span className="tag tag-emerald">
-                              {locale === 'es' ? 'Caso Guiado · 2 min' : 'Guided Case · 2 min'}
-                            </span>
-                            {project.isPrivateRepo && (
-                              <span className="tag tag-amber">
-                                <Lock size={11} />
-                                {locale === 'es' ? 'Código privado · Demo verificable' : 'Private code · Verifiable demo'}
+                  {flagshipProjects.map((project) => {
+                    const accentKind = getProjectAccentKind(project);
+                    const categoryTagClass =
+                      accentKind === 'cloud'
+                        ? 'tag-teal'
+                        : accentKind === 'fintech'
+                          ? 'tag-amber'
+                          : 'tag-emerald';
+
+                    return (
+                      <article key={project.id} className="project-card" data-accent={accentKind}>
+                        <ProjectCardDiagram project={project} />
+
+                        <div className="project-card-body">
+                          <div className="project-card-top">
+                            <div>
+                              <div
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: 6,
+                                  flexWrap: 'wrap',
+                                  marginBottom: 8,
+                                }}
+                              >
+                                <span className="tag mono">{project.year}</span>
+                                <span className={`tag ${categoryTagClass}`}>
+                                  {locale === 'es' ? 'Caso Guiado · 2 min' : 'Guided Case · 2 min'}
+                                </span>
+                                {project.isPrivateRepo ? (
+                                  <span className="tag tag-amber">
+                                    <Lock size={11} />
+                                    {locale === 'es'
+                                      ? 'Código privado · Demo verificable'
+                                      : 'Private code · Verifiable demo'}
+                                  </span>
+                                ) : (
+                                  project.repoUrl && (
+                                    <span className="tag">
+                                      {locale === 'es' ? 'Código abierto' : 'Open source'}
+                                    </span>
+                                  )
+                                )}
+                              </div>
+                              <h3 className="project-title">
+                                {locale === 'en' && project.titleEn ? project.titleEn : project.title}
+                              </h3>
+                              <p className="project-subtitle">{project.subtitle[locale]}</p>
+                            </div>
+                          </div>
+
+                          <p className="project-summary">{project.problemAndImpact[locale]}</p>
+
+                          <div className="project-role-box">
+                            <strong style={{ color: 'var(--ink-primary)' }}>
+                              {locale === 'es' ? 'Decisión y aporte: ' : 'Decision & role: '}
+                            </strong>
+                            {project.myRole[locale]}
+                          </div>
+
+                          <div className="project-metrics">
+                            {project.metrics.map((m) => (
+                              <div key={m.label.es} className="project-metric-item">
+                                <span className="project-metric-val">{m.value}</span>
+                                <span className="project-metric-lbl">{m.label[locale]}</span>
+                              </div>
+                            ))}
+                          </div>
+
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+                            {project.stack.slice(0, 4).map((tech) => (
+                              <span key={tech} className="tag" style={{ fontSize: '0.7rem' }}>
+                                {tech}
+                              </span>
+                            ))}
+                            {project.stack.length > 4 && (
+                              <span className="tag mono" style={{ fontSize: '0.69rem' }}>
+                                +{project.stack.length - 4}
                               </span>
                             )}
                           </div>
-                          <h3 className="project-title">
-                            {locale === 'en' && project.titleEn ? project.titleEn : project.title}
-                          </h3>
-                          <p className="project-subtitle">{project.subtitle[locale]}</p>
-                        </div>
-                      </div>
 
-                      <p className="project-summary">{project.problemAndImpact[locale]}</p>
+                          <div className="project-actions">
+                            <Link
+                              href={`/projects/${project.slug}`}
+                              className="btn btn-primary btn-sm"
+                            >
+                              <FileText size={13} />
+                              {locale === 'es' ? 'Leer caso guiado' : 'Read guided case'}
+                            </Link>
 
-                      <div className="project-role-box">
-                        <strong>{locale === 'es' ? 'Decisión y aporte: ' : 'Decision & role: '}</strong>
-                        {project.myRole[locale]}
-                      </div>
+                            <button
+                              type="button"
+                              className="btn btn-secondary btn-sm"
+                              onClick={() => setActiveProject(project)}
+                            >
+                              <Play size={13} />
+                              Live Lab
+                            </button>
 
-                      <div className="project-metrics">
-                        {project.metrics.map((m) => (
-                          <div key={m.label.es} className="project-metric-item">
-                            <span className="project-metric-val">{m.value}</span>
-                            <span className="project-metric-lbl">{m.label[locale]}</span>
+                            {project.repoUrl && (
+                              <a
+                                href={project.repoUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="btn btn-ghost btn-sm"
+                              >
+                                <Github size={13} />
+                                Repo
+                              </a>
+                            )}
                           </div>
-                        ))}
-                      </div>
-
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                        {project.stack.map((tech) => (
-                          <span key={tech} className="tag">
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-
-                      <div className="project-actions">
-                        <Link href={`/projects/${project.slug}`} className="btn btn-primary btn-sm">
-                          <FileText size={13} />
-                          {locale === 'es' ? 'Leer caso guiado' : 'Read guided case'}
-                        </Link>
-
-                        <button
-                          type="button"
-                          className="btn btn-secondary btn-sm"
-                          onClick={() => setActiveProject(project)}
-                        >
-                          <Play size={13} />
-                          {locale === 'es' ? 'Live Lab' : 'Live Lab'}
-                        </button>
-
-                        {project.repoUrl && (
-                          <a href={project.repoUrl} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
-                            <Github size={13} />
-                            Repo
-                          </a>
-                        )}
-                      </div>
-                    </article>
-                  ))}
+                        </div>
+                      </article>
+                    );
+                  })}
                 </div>
               </>
             )}
@@ -526,39 +530,78 @@ export function PortfolioApp() {
                       ? `Otros proyectos, utilidades operativas y demos académicas (${otherProjects.length})`
                       : `Other projects, operational tools & academic demos (${otherProjects.length})`}
                   </span>
-                  <span className="tag">
+                  <span className="tag tag-emerald">
                     {locale === 'es' ? 'Ver tabla completa' : 'Toggle table'}
                   </span>
                 </summary>
 
-                <p style={{ margin: '8px 0 14px', fontSize: '0.84rem', color: 'var(--ink-secondary)' }}>
+                <p
+                  style={{
+                    margin: '8px 0 14px',
+                    fontSize: '0.84rem',
+                    color: 'var(--ink-secondary)',
+                  }}
+                >
                   {locale === 'es'
                     ? 'Incluye herramientas de infraestructura sanitizadas, proyectos universitarios en equipo y utilidades web. Hacé clic en "Demo" para probarlos.'
                     : 'Includes sanitized infrastructure tools, team university projects, and web utilities. Click "Demo" to inspect.'}
                 </p>
 
                 <div style={{ overflowX: 'auto' }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem', minWidth: 620 }}>
+                  <table
+                    style={{
+                      width: '100%',
+                      borderCollapse: 'collapse',
+                      fontSize: '0.84rem',
+                      minWidth: 620,
+                    }}
+                  >
                     <thead>
-                      <tr style={{ borderBottom: '1px solid var(--border-strong)', textAlign: 'left', color: 'var(--ink-muted)' }}>
-                        <th style={{ padding: '10px 8px' }}>{locale === 'es' ? 'Proyecto' : 'Project'}</th>
+                      <tr
+                        style={{
+                          borderBottom: '1px solid var(--border-strong)',
+                          textAlign: 'left',
+                          color: 'var(--ink-muted)',
+                        }}
+                      >
+                        <th style={{ padding: '10px 8px' }}>
+                          {locale === 'es' ? 'Proyecto' : 'Project'}
+                        </th>
                         <th style={{ padding: '10px 8px' }}>{locale === 'es' ? 'Año' : 'Year'}</th>
                         <th style={{ padding: '10px 8px' }}>Stack</th>
-                        <th style={{ padding: '10px 8px', textAlign: 'right' }}>{locale === 'es' ? 'Acciones' : 'Actions'}</th>
+                        <th style={{ padding: '10px 8px', textAlign: 'right' }}>
+                          {locale === 'es' ? 'Acciones' : 'Actions'}
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
                       {otherProjects.map((project) => (
-                        <tr key={project.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                        <tr
+                          key={project.id}
+                          style={{ borderBottom: '1px solid var(--border-subtle)' }}
+                        >
                           <td style={{ padding: '12px 8px' }}>
                             <div style={{ fontWeight: 600 }}>
                               {locale === 'en' && project.titleEn ? project.titleEn : project.title}
                             </div>
-                            <div style={{ fontSize: '0.78rem', color: 'var(--ink-secondary)', marginTop: 2 }}>
+                            <div
+                              style={{
+                                fontSize: '0.78rem',
+                                color: 'var(--ink-secondary)',
+                                marginTop: 2,
+                              }}
+                            >
                               {project.subtitle[locale]}
                             </div>
                           </td>
-                          <td className="mono" style={{ padding: '12px 8px', whiteSpace: 'nowrap', color: 'var(--ink-muted)' }}>
+                          <td
+                            className="mono"
+                            style={{
+                              padding: '12px 8px',
+                              whiteSpace: 'nowrap',
+                              color: 'var(--ink-muted)',
+                            }}
+                          >
                             {project.year}
                           </td>
                           <td style={{ padding: '12px 8px' }}>
@@ -570,7 +613,9 @@ export function PortfolioApp() {
                               ))}
                             </div>
                           </td>
-                          <td style={{ padding: '12px 8px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                          <td
+                            style={{ padding: '12px 8px', textAlign: 'right', whiteSpace: 'nowrap' }}
+                          >
                             <div style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
                               <button
                                 type="button"
@@ -581,7 +626,12 @@ export function PortfolioApp() {
                                 Demo
                               </button>
                               {project.repoUrl && (
-                                <a href={project.repoUrl} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
+                                <a
+                                  href={project.repoUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="btn btn-ghost btn-sm"
+                                >
                                   <Github size={12} />
                                   Repo
                                 </a>
@@ -604,43 +654,70 @@ export function PortfolioApp() {
         {/* Experience & Education */}
         <ExperienceSection locale={locale} lens={lens} />
 
-        {/* Direct Contact */}
-        <section id="contact" className="section">
+        {/* Highlighted Forest-Emerald Contact Closing Block */}
+        <section id="contact" className="section" style={{ borderBottom: 'none' }}>
           <div className="container">
-            <div className="surface-card" style={{ padding: '32px' }}>
-              <p className="eyebrow">{locale === 'es' ? 'Disponibilidad inmediata · UTC-3' : 'Available Immediately · UTC-3'}</p>
-              <h2 className="section-title" style={{ marginBottom: 10 }}>
-                {locale === 'es'
-                  ? '¿Buscás un perfil práctico en Frontend Next.js/TS, AWS Cloud o Backend/MCP?'
-                  : 'Looking for hands-on Next.js/TS, AWS Cloud, or Backend/MCP engineering?'}
-              </h2>
-              <p className="section-subtitle" style={{ marginBottom: 22 }}>
-                {locale === 'es'
-                  ? 'Disponible para sumar horas dedicadas, revisar código con criterio y entregar soluciones confiables desde la primera semana.'
-                  : 'Ready to ramp fast, review code with rigor, and ship reliable systems from week one.'}
-              </p>
+            <div className="contact-highlight-card">
+              <div className="contact-highlight-inner">
+                <p className="contact-eyebrow">
+                  <span className="live-pulse-dot" aria-hidden="true" />
+                  {locale === 'es'
+                    ? 'Disponibilidad inmediata · UTC-3'
+                    : 'Available Immediately · UTC-3'}
+                </p>
+                <h2 className="contact-title">
+                  {locale === 'es'
+                    ? '¿Buscás un perfil práctico en Frontend Next.js/TS, AWS Cloud o Backend/MCP?'
+                    : 'Looking for hands-on Next.js/TS, AWS Cloud, or Backend/MCP engineering?'}
+                </h2>
+                <p className="contact-subtitle">
+                  {locale === 'es'
+                    ? 'Disponible para sumar horas dedicadas, revisar código con criterio y entregar soluciones confiables desde la primera semana.'
+                    : 'Ready to ramp fast, review code with rigor, and ship reliable systems from week one.'}
+                </p>
 
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-                <a href={`mailto:${PROFILE.email}`} className="btn btn-primary">
-                  <Mail size={15} />
-                  {PROFILE.email}
-                </a>
-                <button type="button" className="btn btn-secondary" onClick={handleCopyEmail}>
-                  {copiedEmail ? <Check size={15} /> : <Copy size={15} />}
-                  {copiedEmail ? (locale === 'es' ? 'Email copiado' : 'Email copied') : locale === 'es' ? 'Copiar email' : 'Copy email'}
-                </button>
-                <a href={PROFILE.linkedinUrl} target="_blank" rel="noreferrer" className="btn btn-secondary">
-                  <Linkedin size={15} />
-                  LinkedIn
-                </a>
-                <a href={PROFILE.githubUrl} target="_blank" rel="noreferrer" className="btn btn-secondary">
-                  <Github size={15} />
-                  GitHub
-                </a>
-                <a href="/Estefano-Zappa-CV.pdf" download className="btn btn-secondary">
-                  <Download size={15} />
-                  {locale === 'es' ? 'Descargar CV (PDF)' : 'Download CV (PDF)'}
-                </a>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                  <a href={`mailto:${PROFILE.email}`} className="btn btn-contact-primary">
+                    <Mail size={15} />
+                    {PROFILE.email}
+                  </a>
+                  <button type="button" className="btn btn-contact-glass" onClick={handleCopyEmail}>
+                    {copiedEmail ? <Check size={15} /> : <Copy size={15} />}
+                    {copiedEmail
+                      ? locale === 'es'
+                        ? 'Email copiado'
+                        : 'Email copied'
+                      : locale === 'es'
+                        ? 'Copiar email'
+                        : 'Copy email'}
+                  </button>
+                  <a
+                    href={PROFILE.linkedinUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn btn-contact-glass"
+                  >
+                    <Linkedin size={15} />
+                    LinkedIn
+                  </a>
+                  <a
+                    href={PROFILE.githubUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn btn-contact-glass"
+                  >
+                    <Github size={15} />
+                    GitHub
+                  </a>
+                  <a
+                    href="/Estefano-Zappa-CV.pdf"
+                    download
+                    className="btn btn-contact-glass"
+                  >
+                    <Download size={15} />
+                    {locale === 'es' ? 'Descargar CV (PDF)' : 'Download CV (PDF)'}
+                  </a>
+                </div>
               </div>
             </div>
           </div>
@@ -653,12 +730,18 @@ export function PortfolioApp() {
             © {new Date().getFullYear()} {PROFILE.fullName} · {PROFILE.location}
           </span>
           <span className="mono" style={{ fontSize: '0.78rem' }}>
-            {locale === 'es' ? 'Constancia, método y organización.' : 'Consistency, method, and engineering clarity.'}
+            {locale === 'es'
+              ? 'Constancia, método y organización.'
+              : 'Consistency, method, and engineering clarity.'}
           </span>
         </div>
       </footer>
 
-      <LiveLabModal project={activeProject} locale={locale} onClose={() => setActiveProject(null)} />
+      <LiveLabModal
+        project={activeProject}
+        locale={locale}
+        onClose={() => setActiveProject(null)}
+      />
     </div>
   );
 }

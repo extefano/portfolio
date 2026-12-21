@@ -70,6 +70,8 @@ export interface EducationItem {
 export interface QualityGate {
   id: string;
   name: string;
+  scope?: LocalizedText;
+  badge?: 'PASS' | 'VERIFIED';
   command: string;
   purpose: LocalizedText;
 }

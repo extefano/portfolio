@@ -133,7 +133,9 @@ export const HERO_METRICS = [
 export const QUALITY_GATES: QualityGate[] = [
   {
     id: 'typecheck',
-    name: 'Strict TypeScript (CI en este repo)',
+    name: 'Strict TypeScript',
+    scope: { es: '(CI en este repo)', en: '(CI in this repo)' },
+    badge: 'PASS',
     command: 'npm run typecheck (tsc --noEmit)',
     purpose: {
       es: 'Cero any y tipos de dominio verificados en cada push vía GitHub Actions.',
@@ -142,7 +144,9 @@ export const QUALITY_GATES: QualityGate[] = [
   },
   {
     id: 'lint',
-    name: 'ESLint 0 Warnings (CI en este repo)',
+    name: 'ESLint 0 Warnings',
+    scope: { es: '(CI en este repo)', en: '(CI in this repo)' },
+    badge: 'PASS',
     command: 'npm run lint (eslint --max-warnings=0)',
     purpose: {
       es: 'Reglas de Next.js, React Hooks y accesibilidad ejecutadas automáticamente en CI.',
@@ -151,7 +155,9 @@ export const QUALITY_GATES: QualityGate[] = [
   },
   {
     id: 'tests',
-    name: 'Tests Automatizados (CI en este repo)',
+    name: 'Tests Automatizados',
+    scope: { es: '(CI en este repo)', en: '(CI in this repo)' },
+    badge: 'PASS',
     command: 'npm test (node --test + integridad de datos)',
     purpose: {
       es: 'Verifica filtros, cálculos financieros, privacidad (sin PII) y validez de enlaces.',
@@ -160,7 +166,9 @@ export const QUALITY_GATES: QualityGate[] = [
   },
   {
     id: 'build',
-    name: 'Build Estático & Bundle (CI en este repo)',
+    name: 'Build Estático & Bundle',
+    scope: { es: '(CI en este repo)', en: '(CI in this repo)' },
+    badge: 'PASS',
     command: 'npm run build (next build export)',
     purpose: {
       es: 'Garantiza prerender limpio sin errores de hidratación ni rutas rotas.',
@@ -169,7 +177,9 @@ export const QUALITY_GATES: QualityGate[] = [
   },
   {
     id: 'security',
-    name: 'Secret Scan (GitHub Actions)',
+    name: 'Secret Scan',
+    scope: { es: '(GitHub Actions)', en: '(GitHub Actions)' },
+    badge: 'PASS',
     command: 'gitleaks/gitleaks-action@v2',
     purpose: {
       es: 'Bloqueo automático de credenciales o tokens en commits y Pull Requests.',
@@ -178,11 +188,35 @@ export const QUALITY_GATES: QualityGate[] = [
   },
   {
     id: 'cd',
-    name: 'Keyless OIDC + SSM (en Olist AWS)',
+    name: 'Keyless OIDC + SSM',
+    scope: { es: '(en Olist AWS)', en: '(in Olist AWS)' },
+    badge: 'VERIFIED',
     command: 'GitHub Actions OIDC → aws ssm send-command',
     purpose: {
       es: 'Patrón implementado en tpi-bootcamp-devlight-5.0: despliegues sin llaves AWS ni puerto SSH.',
       en: 'Pattern implemented in tpi-bootcamp-devlight-5.0: zero static AWS keys and zero open SSH ports.',
+    },
+  },
+  {
+    id: 'lhci',
+    name: 'Lighthouse CI & A11y',
+    scope: { es: '(en Paciscore y Muunar)', en: '(in Paciscore & Muunar)' },
+    badge: 'PASS',
+    command: 'pnpm lhci (PWA, Accessibility & Performance)',
+    purpose: {
+      es: 'Auditoría automatizada de accesibilidad WCAG, métricas de rendimiento y manifest PWA.',
+      en: 'Automated WCAG accessibility, Core Web Vitals performance, and PWA manifest verification.',
+    },
+  },
+  {
+    id: 'db-rls',
+    name: 'Atlas DB & RLS Lint',
+    scope: { es: '(en Paciscore y Muunar)', en: '(in Paciscore & Muunar)' },
+    badge: 'VERIFIED',
+    command: 'atlas migrate lint + Supabase RLS check',
+    purpose: {
+      es: 'Valida migraciones SQL idempotentes sin bloqueos destructivos y Row Level Security activa.',
+      en: 'Validates non-destructive idempotent SQL migrations and mandatory Row Level Security policies.',
     },
   },
 ];
