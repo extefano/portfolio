@@ -23,7 +23,7 @@ import {
 import { LENS_COPY, PROFILE } from '@/data/profile';
 import { PROJECTS } from '@/data/projects';
 import type { FocusLens, Locale, ProjectRecord, TechCategory, ThemeMode } from '@/data/types';
-import { filterProjects, normalizeLens } from '@/lib/format';
+import { filterProjects } from '@/lib/format';
 import { computeArriveDelayMs } from '@/lib/motion';
 import { AmbientWarpCanvas } from './AmbientWarpCanvas';
 import { EngineeringMethodology } from './EngineeringMethodology';
@@ -51,7 +51,7 @@ const CATEGORY_TABS: Array<{ id: TechCategory; es: string; en: string }> = [
   { id: 'product-web', es: 'Producto & Web Apps', en: 'Product & Web Apps' },
 ];
 
-const LENSES: FocusLens[] = ['all', 'cloud', 'fintech', 'ai'];
+const DEFAULT_LENS: FocusLens = 'all';
 
 export function PortfolioApp() {
   const router = useRouter();
@@ -62,9 +62,6 @@ export function PortfolioApp() {
   const otherBodyRef = useRef<HTMLDivElement | null>(null);
   const detailsAnimRef = useRef<Animation | null>(null);
 
-  const [lens, setLens] = useState<FocusLens>(normalizeLens(searchParams.get('focus')));
-  const [copiedLink, setCopiedLink] = useState(false);
-  const [copyLinkError, setCopyLinkError] = useState(false);
   const [locale, setLocale] = useState<Locale>(searchParams.get('lang') === 'en' ? 'en' : 'es');
   const [theme, setTheme] = useState<ThemeMode>('light');
   const [category, setCategory] = useState<TechCategory>('all');
@@ -130,10 +127,6 @@ export function PortfolioApp() {
     }
   }, [locale]);
 
-  useEffect(() => {
-    setLens(normalizeLens(searchParams.get('focus')));
-  }, [searchParams]);
-
   // Entrance cascade estilo arrive.rs (ytm-rs): revela inmediatamente lo visible o al filtrar
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -141,7 +134,7 @@ export function PortfolioApp() {
     const items = Array.from(document.querySelectorAll<HTMLElement>('[data-arrive]'));
     if (items.length === 0) return;
 
-    const filterActive = category !== 'all' || query.trim().length > 0 || lens !== 'all';
+    const filterActive = category !== 'all' || query.trim().length > 0;
     if (reduced || filterActive || !('IntersectionObserver' in window)) {
       items.forEach((el) => el.classList.add('is-in'));
       return;
@@ -171,7 +164,7 @@ export function PortfolioApp() {
     });
 
     return () => observer.disconnect();
-  }, [lens, category, query]);
+  }, [category, query]);
 
   const handleToggleLocale = () => {
     const nextLocale: Locale = locale === 'es' ? 'en' : 'es';
@@ -184,41 +177,6 @@ export function PortfolioApp() {
     }
     const qs = params.toString();
     router.replace(qs ? `/?${qs}` : '/', { scroll: false });
-  };
-
-  const handleSelectLens = (nextLens: FocusLens) => {
-    setLens(nextLens);
-    const params = new URLSearchParams(searchParams.toString());
-    if (nextLens === 'all') {
-      params.delete('focus');
-    } else {
-      params.set('focus', nextLens);
-    }
-    const qs = params.toString();
-    router.replace(qs ? `/?${qs}` : '/', { scroll: false });
-  };
-
-  const handleCopyFocusedUrl = async () => {
-    try {
-      const url = new URL(window.location.href);
-      if (lens === 'all') {
-        url.searchParams.delete('focus');
-      } else {
-        url.searchParams.set('focus', lens);
-      }
-      if (locale === 'en') {
-        url.searchParams.set('lang', 'en');
-      } else {
-        url.searchParams.delete('lang');
-      }
-      await navigator.clipboard.writeText(url.toString());
-      setCopyLinkError(false);
-      setCopiedLink(true);
-      window.setTimeout(() => setCopiedLink(false), 2200);
-    } catch {
-      setCopyLinkError(true);
-      window.setTimeout(() => setCopyLinkError(false), 2600);
-    }
   };
 
   const handleCopyEmail = async () => {
@@ -234,8 +192,8 @@ export function PortfolioApp() {
   };
 
   const visibleProjects = useMemo(
-    () => filterProjects(PROJECTS, lens, category, query),
-    [lens, category, query],
+    () => filterProjects(PROJECTS, DEFAULT_LENS, category, query),
+    [category, query],
   );
 
   const flagshipProjects = useMemo(
@@ -299,9 +257,9 @@ export function PortfolioApp() {
 
   const isOtherExpanded = otherOpen;
 
-  const lensCopy = LENS_COPY[lens];
-  const cvHref = `/cv?focus=${lens}&lang=${locale}`;
-  const projectHrefSuffix = `?focus=${lens}&lang=${locale}`;
+  const lensCopy = LENS_COPY[DEFAULT_LENS];
+  const cvHref = `/cv?lang=${locale}`;
+  const projectHrefSuffix = `?lang=${locale}`;
 
   if (isInsideFrame) {
     return (
@@ -405,45 +363,6 @@ export function PortfolioApp() {
         </div>
       </header>
 
-      {/* Compact Shareable Role Focus Lens Strip */}
-      <div className="container lens-bar-wrap">
-        <div className="lens-bar">
-          <div
-            className="lens-group"
-            role="group"
-            aria-label={locale === 'es' ? 'Filtrar por enfoque de rol' : 'Filter by role focus'}
-          >
-            <span className="lens-label">{locale === 'es' ? 'Enfoque:' : 'Focus:'}</span>
-            {LENSES.map((item) => (
-              <button
-                key={item}
-                type="button"
-                aria-pressed={lens === item}
-                className={`lens-pill ${lens === item ? 'active' : ''}`}
-                onClick={() => handleSelectLens(item)}
-              >
-                {LENS_COPY[item].label[locale]}
-              </button>
-            ))}
-          </div>
-
-          <button type="button" className="btn btn-ghost btn-sm" onClick={handleCopyFocusedUrl}>
-            {copiedLink ? <Check size={13} /> : <Copy size={13} />}
-            {copiedLink
-              ? locale === 'es'
-                ? 'Link copiado'
-                : 'Link copied'
-              : copyLinkError
-                ? locale === 'es'
-                  ? 'No se pudo copiar'
-                  : 'Copy failed'
-                : locale === 'es'
-                  ? 'Copiar link con este enfoque'
-                  : 'Copy focused link'}
-          </button>
-        </div>
-      </div>
-
       <main id="top">
         {/* Hero with Live Architecture Showcase */}
         <section className="hero-section">
@@ -460,7 +379,7 @@ export function PortfolioApp() {
                 </a>
                 <Link href={cvHref} className="btn btn-secondary">
                   <FileText size={15} />
-                  {locale === 'es' ? 'Ver CV por rol' : 'Role-Tailored CV'}
+                  {locale === 'es' ? 'Ver CV' : 'View CV'}
                 </Link>
                 <a href="#contact" className="btn btn-secondary">
                   <Mail size={15} />
@@ -469,15 +388,15 @@ export function PortfolioApp() {
               </div>
             </div>
 
-            <HeroArchitectureDemo locale={locale} lens={lens} />
+            <HeroArchitectureDemo locale={locale} lens={DEFAULT_LENS} />
           </div>
         </section>
 
         {/* Simplified Glassmorphic Profile Card ("Sobre mí" — 3 Key Facts + Top Case CTA) */}
-        <ProfileCardSection locale={locale} lens={lens} />
+        <ProfileCardSection locale={locale} lens={DEFAULT_LENS} />
 
         {/* Experience & Education ("Trayectoria" arriba junto a Sobre mí) */}
-        <ExperienceSection locale={locale} lens={lens} />
+        <ExperienceSection locale={locale} lens={DEFAULT_LENS} />
 
         {/* Interactive 3D Hardware Workstation Stage */}
         <WorkstationStage3D
@@ -560,8 +479,8 @@ export function PortfolioApp() {
                 </p>
                 <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--ink-secondary)' }}>
                   {locale === 'es'
-                    ? 'Probá limpiar la búsqueda o cambiar la categoría/enfoque.'
-                    : 'Try clearing the search query or switching category/focus.'}
+                    ? 'Probá limpiar la búsqueda o cambiar la categoría.'
+                    : 'Try clearing the search query or switching category.'}
                 </p>
                 <button
                   type="button"
@@ -569,7 +488,6 @@ export function PortfolioApp() {
                   onClick={() => {
                     setQuery('');
                     setCategory('all');
-                    if (lens !== 'all') handleSelectLens('all');
                   }}
                 >
                   <RotateCcw size={13} />

@@ -50,16 +50,30 @@ export function ProjectCardDiagram({ project, locale = 'es' }: ProjectCardDiagra
   const nodeBorder = 'var(--diagram-node-border)';
   const ink = 'var(--diagram-ink)';
   const inkMuted = 'var(--diagram-ink-muted)';
-  const strokeLine = 'var(--diagram-line)';
   const solidInk = '#ffffff';
+
+  const beamColor =
+    accent === 'cloud' ? '#0f766e' : accent === 'ai' ? '#10b981' : '#e14968';
 
   if (project.id === 'olist-aws-cloud') {
     return (
       <div className="project-arch-banner" aria-hidden="true">
         <svg viewBox="0 0 320 96" width="100%" height="96">
-          <line x1="64" y1="48" x2="96" y2="48" stroke={strokeLine} strokeWidth="1.5" strokeDasharray="3 3" />
-          <path d="M 150 48 L 174 24 M 150 48 L 174 48 M 150 48 L 174 72" stroke={strokeLine} strokeWidth="1.4" fill="none" />
-          <path d="M 224 24 L 246 48 M 224 48 L 246 48 M 224 72 L 246 48" stroke={strokeLine} strokeWidth="1.4" fill="none" />
+          <path d="M 64 48 L 96 48" className="arch-beam-track" />
+          <path d="M 150 48 L 174 24" className="arch-beam-track" />
+          <path d="M 150 48 L 174 48" className="arch-beam-track" />
+          <path d="M 150 48 L 174 72" className="arch-beam-track" />
+          <path d="M 224 24 L 246 48" className="arch-beam-track" />
+          <path d="M 224 48 L 246 48" className="arch-beam-track" />
+          <path d="M 224 72 L 246 48" className="arch-beam-track" />
+
+          <path d="M 64 48 L 96 48" pathLength="1000" stroke={beamColor} className="arch-beam-pulse" style={{ ['--beam-color' as string]: beamColor, ['--beam-dur' as string]: '2.4s', ['--beam-delay' as string]: '0s' }} />
+          <path d="M 150 48 L 174 24" pathLength="1000" stroke={beamColor} className="arch-beam-pulse" style={{ ['--beam-color' as string]: beamColor, ['--beam-dur' as string]: '2.6s', ['--beam-delay' as string]: '0.35s' }} />
+          <path d="M 150 48 L 174 48" pathLength="1000" stroke={beamColor} className="arch-beam-pulse" style={{ ['--beam-color' as string]: beamColor, ['--beam-dur' as string]: '2.6s', ['--beam-delay' as string]: '0.6s' }} />
+          <path d="M 150 48 L 174 72" pathLength="1000" stroke={beamColor} className="arch-beam-pulse" style={{ ['--beam-color' as string]: beamColor, ['--beam-dur' as string]: '2.6s', ['--beam-delay' as string]: '0.85s' }} />
+          <path d="M 224 24 L 246 48" pathLength="1000" stroke={beamColor} className="arch-beam-pulse" style={{ ['--beam-color' as string]: beamColor, ['--beam-dur' as string]: '2.6s', ['--beam-delay' as string]: '1.1s' }} />
+          <path d="M 224 48 L 246 48" pathLength="1000" stroke={beamColor} className="arch-beam-pulse" style={{ ['--beam-color' as string]: beamColor, ['--beam-dur' as string]: '2.6s', ['--beam-delay' as string]: '1.35s' }} />
+          <path d="M 224 72 L 246 48" pathLength="1000" stroke={beamColor} className="arch-beam-pulse" style={{ ['--beam-color' as string]: beamColor, ['--beam-dur' as string]: '2.6s', ['--beam-delay' as string]: '1.6s' }} />
 
           <rect x="10" y="31" width="54" height="34" rx="8" fill={nodeBg} stroke={nodeBorder} />
           <text x="37" y="46" textAnchor="middle" fontSize="8.8" fontWeight="700" fill={ink}>Supabase</text>
@@ -90,9 +104,17 @@ export function ProjectCardDiagram({ project, locale = 'es' }: ProjectCardDiagra
     return (
       <div className="project-arch-banner" aria-hidden="true">
         <svg viewBox="0 0 320 96" width="100%" height="96">
-          <line x1="66" y1="48" x2="94" y2="48" stroke={strokeLine} strokeWidth="1.5" />
-          <path d="M 148 48 C 164 48, 164 26, 178 26 M 148 48 C 164 48, 164 70, 178 70" stroke={strokeLine} strokeWidth="1.4" fill="none" />
-          <path d="M 234 26 C 246 26, 246 48, 256 48 M 234 70 C 246 70, 246 48, 256 48" stroke={strokeLine} strokeWidth="1.4" fill="none" />
+          <path d="M 66 48 L 94 48" className="arch-beam-track" />
+          <path d="M 148 48 C 164 48, 164 26, 178 26" className="arch-beam-track" />
+          <path d="M 148 48 C 164 48, 164 70, 178 70" className="arch-beam-track" />
+          <path d="M 234 26 C 246 26, 246 48, 256 48" className="arch-beam-track" />
+          <path d="M 234 70 C 246 70, 246 48, 256 48" className="arch-beam-track" />
+
+          <path d="M 66 48 L 94 48" pathLength="1000" stroke={beamColor} className="arch-beam-pulse" style={{ ['--beam-color' as string]: beamColor, ['--beam-dur' as string]: '2.4s', ['--beam-delay' as string]: '0s' }} />
+          <path d="M 148 48 C 164 48, 164 26, 178 26" pathLength="1000" stroke={beamColor} className="arch-beam-pulse" style={{ ['--beam-color' as string]: beamColor, ['--beam-dur' as string]: '2.6s', ['--beam-delay' as string]: '0.45s' }} />
+          <path d="M 148 48 C 164 48, 164 70, 178 70" pathLength="1000" stroke={beamColor} className="arch-beam-pulse" style={{ ['--beam-color' as string]: beamColor, ['--beam-dur' as string]: '2.6s', ['--beam-delay' as string]: '0.75s' }} />
+          <path d="M 234 26 C 246 26, 246 48, 256 48" pathLength="1000" stroke={beamColor} className="arch-beam-pulse" style={{ ['--beam-color' as string]: beamColor, ['--beam-dur' as string]: '2.6s', ['--beam-delay' as string]: '1.15s' }} />
+          <path d="M 234 70 C 246 70, 246 48, 256 48" pathLength="1000" stroke={beamColor} className="arch-beam-pulse" style={{ ['--beam-color' as string]: beamColor, ['--beam-dur' as string]: '2.6s', ['--beam-delay' as string]: '1.45s' }} />
 
           <rect x="10" y="30" width="56" height="36" rx="8" fill={nodeBg} stroke={nodeBorder} />
           <text x="38" y="46" textAnchor="middle" fontSize="8.6" fontWeight="700" fill={ink}>GitHub PR</text>
@@ -124,11 +146,17 @@ export function ProjectCardDiagram({ project, locale = 'es' }: ProjectCardDiagra
     return (
       <div className="project-arch-banner" aria-hidden="true">
         <svg viewBox="0 0 320 96" width="100%" height="96">
-          <line x1="66" y1="48" x2="100" y2="48" stroke={strokeLine} strokeWidth="1.5" strokeDasharray="3 3" />
-          <line x1="164" y1="48" x2="196" y2="30" stroke={strokeLine} strokeWidth="1.4" />
-          <line x1="164" y1="48" x2="196" y2="66" stroke={strokeLine} strokeWidth="1.4" />
-          <line x1="252" y1="30" x2="270" y2="48" stroke={strokeLine} strokeWidth="1.4" />
-          <line x1="252" y1="66" x2="270" y2="48" stroke={strokeLine} strokeWidth="1.4" />
+          <path d="M 66 48 L 100 48" className="arch-beam-track" />
+          <path d="M 164 48 L 196 30" className="arch-beam-track" />
+          <path d="M 164 48 L 196 66" className="arch-beam-track" />
+          <path d="M 252 30 L 270 48" className="arch-beam-track" />
+          <path d="M 252 66 L 270 48" className="arch-beam-track" />
+
+          <path d="M 66 48 L 100 48" pathLength="1000" stroke={beamColor} className="arch-beam-pulse" style={{ ['--beam-color' as string]: beamColor, ['--beam-dur' as string]: '2.5s', ['--beam-delay' as string]: '0.2s' }} />
+          <path d="M 164 48 L 196 30" pathLength="1000" stroke={beamColor} className="arch-beam-pulse" style={{ ['--beam-color' as string]: beamColor, ['--beam-dur' as string]: '2.6s', ['--beam-delay' as string]: '0.65s' }} />
+          <path d="M 164 48 L 196 66" pathLength="1000" stroke={beamColor} className="arch-beam-pulse" style={{ ['--beam-color' as string]: beamColor, ['--beam-dur' as string]: '2.6s', ['--beam-delay' as string]: '0.95s' }} />
+          <path d="M 252 30 L 270 48" pathLength="1000" stroke={beamColor} className="arch-beam-pulse" style={{ ['--beam-color' as string]: beamColor, ['--beam-dur' as string]: '2.6s', ['--beam-delay' as string]: '1.35s' }} />
+          <path d="M 252 66 L 270 48" pathLength="1000" stroke={beamColor} className="arch-beam-pulse" style={{ ['--beam-color' as string]: beamColor, ['--beam-dur' as string]: '2.6s', ['--beam-delay' as string]: '1.65s' }} />
 
           <rect x="10" y="30" width="56" height="36" rx="8" fill={nodeBg} stroke={nodeBorder} />
           <text x="38" y="46" textAnchor="middle" fontSize="8.6" fontWeight="700" fill={ink}>
@@ -160,14 +188,19 @@ export function ProjectCardDiagram({ project, locale = 'es' }: ProjectCardDiagra
     return (
       <div className="project-arch-banner" aria-hidden="true">
         <svg viewBox="0 0 320 96" width="100%" height="96">
-          <path d="M 52 30 C 52 14, 248 14, 272 24" fill="none" stroke={strokeLine} strokeWidth="1.3" strokeDasharray="3 3" />
+          <path d="M 52 30 C 52 14, 248 14, 272 24" className="arch-beam-track" />
+          <path d="M 66 54 L 96 54" className="arch-beam-track" />
+          <path d="M 160 54 L 188 54" className="arch-beam-track" />
+          <path d="M 244 54 L 264 54" className="arch-beam-track" />
+
+          <path d="M 52 30 C 52 14, 248 14, 272 24" pathLength="1000" stroke={beamColor} className="arch-beam-pulse arch-beam-pulse--return" style={{ ['--beam-color' as string]: beamColor, ['--beam-dur' as string]: '4.0s', ['--beam-delay' as string]: '0.5s' }} />
+          <path d="M 66 54 L 96 54" pathLength="1000" stroke={beamColor} className="arch-beam-pulse" style={{ ['--beam-color' as string]: beamColor, ['--beam-dur' as string]: '2.4s', ['--beam-delay' as string]: '0s' }} />
+          <path d="M 160 54 L 188 54" pathLength="1000" stroke={beamColor} className="arch-beam-pulse" style={{ ['--beam-color' as string]: beamColor, ['--beam-dur' as string]: '2.4s', ['--beam-delay' as string]: '0.55s' }} />
+          <path d="M 244 54 L 264 54" pathLength="1000" stroke={beamColor} className="arch-beam-pulse" style={{ ['--beam-color' as string]: beamColor, ['--beam-dur' as string]: '2.4s', ['--beam-delay' as string]: '1.1s' }} />
+
           <text x="164" y="17" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fontWeight="700" fill={inkAccent}>
             PWA + APK Android
           </text>
-
-          <line x1="66" y1="54" x2="96" y2="54" stroke={strokeLine} strokeWidth="1.5" />
-          <line x1="160" y1="54" x2="188" y2="54" stroke={strokeLine} strokeWidth="1.5" />
-          <line x1="244" y1="54" x2="264" y2="54" stroke={strokeLine} strokeWidth="1.5" />
 
           <rect x="12" y="36" width="54" height="36" rx="8" fill={nodeBg} stroke={nodeBorder} />
           <text x="39" y="52" textAnchor="middle" fontSize="8.4" fontWeight="700" fill={ink}>
@@ -195,10 +228,15 @@ export function ProjectCardDiagram({ project, locale = 'es' }: ProjectCardDiagra
   return (
     <div className="project-arch-banner" aria-hidden="true">
       <svg viewBox="0 0 320 96" width="100%" height="96">
-        <line x1="68" y1="48" x2="96" y2="48" stroke={strokeLine} strokeWidth="1.5" />
-        <line x1="162" y1="48" x2="190" y2="48" stroke={strokeLine} strokeWidth="1.5" />
-        <line x1="248" y1="48" x2="266" y2="32" stroke={strokeLine} strokeWidth="1.4" />
-        <line x1="248" y1="48" x2="266" y2="64" stroke={strokeLine} strokeWidth="1.4" />
+        <path d="M 68 48 L 96 48" className="arch-beam-track" />
+        <path d="M 162 48 L 190 48" className="arch-beam-track" />
+        <path d="M 248 48 L 266 32" className="arch-beam-track" />
+        <path d="M 248 48 L 266 64" className="arch-beam-track" />
+
+        <path d="M 68 48 L 96 48" pathLength="1000" stroke={beamColor} className="arch-beam-pulse" style={{ ['--beam-color' as string]: beamColor, ['--beam-dur' as string]: '2.5s', ['--beam-delay' as string]: '0.1s' }} />
+        <path d="M 162 48 L 190 48" pathLength="1000" stroke={beamColor} className="arch-beam-pulse" style={{ ['--beam-color' as string]: beamColor, ['--beam-dur' as string]: '2.5s', ['--beam-delay' as string]: '0.65s' }} />
+        <path d="M 248 48 L 266 32" pathLength="1000" stroke={beamColor} className="arch-beam-pulse" style={{ ['--beam-color' as string]: beamColor, ['--beam-dur' as string]: '2.5s', ['--beam-delay' as string]: '1.2s' }} />
+        <path d="M 248 48 L 266 64" pathLength="1000" stroke={beamColor} className="arch-beam-pulse" style={{ ['--beam-color' as string]: beamColor, ['--beam-dur' as string]: '2.5s', ['--beam-delay' as string]: '1.5s' }} />
 
         <rect x="12" y="30" width="56" height="36" rx="8" fill={nodeBg} stroke={nodeBorder} />
         <text x="40" y="46" textAnchor="middle" fontSize="8.4" fontWeight="700" fill={ink}>

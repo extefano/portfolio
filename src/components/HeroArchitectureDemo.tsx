@@ -143,7 +143,7 @@ export function HeroArchitectureDemo({ locale, lens }: HeroArchitectureDemoProps
         {/* Desktop SVG diagram with ytm-rs / aerimusic.app Bézier Animated Beams */}
         <svg
           className="hero-arch-svg"
-          viewBox="0 0 540 162"
+          viewBox="0 0 560 162"
           width="100%"
           role="group"
           aria-label={
@@ -170,35 +170,35 @@ export function HeroArchitectureDemo({ locale, lens }: HeroArchitectureDemoProps
 
           {/* Cubic Bézier base tracks (aerimusic.app animated-beam style) */}
           <path
-            d="M 154 72 C 175 72, 175 56, 196 56"
+            d="M 148 72 C 178 72, 178 58, 208 58"
             className="arch-beam-track"
           />
           <path
-            d="M 344 56 C 365 56, 365 72, 386 72"
+            d="M 352 58 C 382 58, 382 72, 412 72"
             className="arch-beam-track"
           />
           <path
-            d="M 462 118 C 462 148, 78 148, 78 118"
+            d="M 484 118 C 484 148, 76 148, 76 118"
             className="arch-beam-track"
           />
 
           {/* Glowing traveling beam pulses */}
           <path
-            d="M 154 72 C 175 72, 175 56, 196 56"
+            d="M 148 72 C 178 72, 178 58, 208 58"
             pathLength="1000"
             stroke="url(#hero-beam-grad-1)"
             className="arch-beam-pulse"
             style={{ ['--beam-color' as string]: '#10b981', ['--beam-dur' as string]: '2.8s', ['--beam-delay' as string]: '0s' }}
           />
           <path
-            d="M 344 56 C 365 56, 365 72, 386 72"
+            d="M 352 58 C 382 58, 382 72, 412 72"
             pathLength="1000"
             stroke="url(#hero-beam-grad-2)"
             className="arch-beam-pulse"
             style={{ ['--beam-color' as string]: '#e14968', ['--beam-dur' as string]: '2.8s', ['--beam-delay' as string]: '0.85s' }}
           />
           <path
-            d="M 462 118 C 462 148, 78 148, 78 118"
+            d="M 484 118 C 484 148, 76 148, 76 118"
             pathLength="1000"
             stroke="url(#hero-beam-return)"
             className="arch-beam-pulse arch-beam-pulse--return"
@@ -206,7 +206,7 @@ export function HeroArchitectureDemo({ locale, lens }: HeroArchitectureDemoProps
           />
 
           <rect
-            x="184"
+            x="194"
             y="132"
             width="172"
             height="20"
@@ -215,7 +215,7 @@ export function HeroArchitectureDemo({ locale, lens }: HeroArchitectureDemoProps
             stroke="var(--border-subtle)"
           />
           <text
-            x="270"
+            x="280"
             y="145"
             textAnchor="middle"
             fontSize="9.2"
@@ -225,27 +225,45 @@ export function HeroArchitectureDemo({ locale, lens }: HeroArchitectureDemoProps
             {locale === 'es' ? 'CI/CD · 8 controles de calidad' : 'CI/CD · 8 Quality Gates'}
           </text>
 
+          <rect
+            x="151"
+            y="34"
+            width="54"
+            height="15"
+            rx="7.5"
+            fill="var(--bg-surface)"
+            stroke="var(--border-subtle)"
+          />
           <text
-            x="175"
-            y="45"
+            x="178"
+            y="44.2"
             textAnchor="middle"
-            fontSize="8.5"
+            fontSize="7.4"
             fontFamily="var(--font-mono)"
             fontWeight="600"
             fill="var(--accent-emerald-ink)"
           >
-            OIDC / MCP
+            OIDC/MCP
           </text>
+          <rect
+            x="355"
+            y="34"
+            width="54"
+            height="15"
+            rx="7.5"
+            fill="var(--bg-surface)"
+            stroke="var(--border-subtle)"
+          />
           <text
-            x="365"
-            y="45"
+            x="382"
+            y="44.2"
             textAnchor="middle"
-            fontSize="8.5"
+            fontSize="7.4"
             fontFamily="var(--font-mono)"
             fontWeight="600"
             fill="var(--accent-teal-ink)"
           >
-            REST / RLS
+            REST/RLS
           </text>
 
           {/* Node 1: Agents & MCP */}
@@ -259,27 +277,27 @@ export function HeroArchitectureDemo({ locale, lens }: HeroArchitectureDemoProps
             className="hero-svg-node"
           >
             <rect
-              x="6"
+              x="4"
               y="20"
-              width="148"
+              width="144"
               height="98"
               rx="14"
               fill={activeLayerId === 'agents' ? 'var(--accent-emerald-soft)' : 'var(--diagram-node-bg)'}
               stroke={activeLayerId === 'agents' ? 'var(--accent-emerald-vivid)' : pulseStep === 0 ? 'rgba(16,185,129,0.55)' : 'var(--diagram-node-border)'}
               strokeWidth={activeLayerId === 'agents' ? '2' : '1.2'}
             />
-            <circle cx="26" cy="40" r="10" fill="var(--accent-emerald-soft)" />
-            <circle cx="26" cy="40" r="4" fill="var(--accent-emerald-vivid)" />
-            <text x="42" y="43" fontSize="9.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent-emerald-ink)">
+            <circle cx="24" cy="40" r="10" fill="var(--accent-emerald-soft)" />
+            <circle cx="24" cy="40" r="4" fill="var(--accent-emerald-vivid)" />
+            <text x="40" y="43" fontSize="9" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent-emerald-ink)">
               MCP &amp; CLAUDE
             </text>
-            <text x="18" y="68" fontSize="12" fontWeight="700" fill="var(--diagram-ink)">
+            <text x="16" y="68" fontSize="11.6" fontWeight="700" fill="var(--diagram-ink)">
               {locale === 'es' ? 'Agentes & Sandbox' : 'Agents & Sandbox'}
             </text>
-            <text x="18" y="86" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--ink-secondary)">
+            <text x="16" y="86" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--ink-secondary)">
               Docker · stdio · SDD
             </text>
-            <text x="18" y="103" fontSize="8.8" fill="var(--diagram-ink-muted)">
+            <text x="16" y="103" fontSize="8.6" fill="var(--diagram-ink-muted)">
               AnalyXer · InfoStat/R
             </text>
           </g>
@@ -295,27 +313,27 @@ export function HeroArchitectureDemo({ locale, lens }: HeroArchitectureDemoProps
             className="hero-svg-node"
           >
             <rect
-              x="196"
+              x="208"
               y="14"
-              width="148"
+              width="144"
               height="104"
               rx="14"
               fill={activeLayerId === 'cloud' ? 'var(--accent-teal-soft)' : 'var(--diagram-node-bg)'}
               stroke={activeLayerId === 'cloud' ? 'var(--accent-teal)' : pulseStep === 1 ? 'rgba(15,118,110,0.55)' : 'var(--diagram-node-border)'}
               strokeWidth={activeLayerId === 'cloud' ? '2' : '1.2'}
             />
-            <circle cx="216" cy="36" r="10" fill="var(--accent-teal-soft)" />
-            <circle cx="216" cy="36" r="4" fill="var(--accent-teal)" />
-            <text x="232" y="39" fontSize="9.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent-teal-ink)">
+            <circle cx="228" cy="36" r="10" fill="var(--accent-teal-soft)" />
+            <circle cx="228" cy="36" r="4" fill="var(--accent-teal)" />
+            <text x="244" y="39" fontSize="9" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent-teal-ink)">
               AWS CLOUD
             </text>
-            <text x="208" y="64" fontSize="12" fontWeight="700" fill="var(--diagram-ink)">
+            <text x="220" y="64" fontSize="11.6" fontWeight="700" fill="var(--diagram-ink)">
               Lambda · S3 · DW
             </text>
-            <text x="208" y="83" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--ink-secondary)">
+            <text x="220" y="83" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--ink-secondary)">
               SSM · PG16 · Bedrock
             </text>
-            <text x="208" y="102" fontSize="8.8" fill="var(--diagram-ink-muted)">
+            <text x="220" y="102" fontSize="8.6" fill="var(--diagram-ink-muted)">
               {locale === 'es' ? '1.55M+ filas · 0 SSH' : '1.55M+ rows · 0 SSH'}
             </text>
           </g>
@@ -331,27 +349,27 @@ export function HeroArchitectureDemo({ locale, lens }: HeroArchitectureDemoProps
             className="hero-svg-node"
           >
             <rect
-              x="386"
+              x="412"
               y="20"
-              width="148"
+              width="144"
               height="98"
               rx="14"
               fill={activeLayerId === 'product' ? 'var(--accent-watermelon-soft)' : 'var(--diagram-node-bg)'}
               stroke={activeLayerId === 'product' ? 'var(--accent-watermelon-vivid)' : pulseStep === 2 ? 'rgba(225,73,104,0.55)' : 'var(--diagram-node-border)'}
               strokeWidth={activeLayerId === 'product' ? '2' : '1.2'}
             />
-            <circle cx="406" cy="40" r="10" fill="var(--accent-watermelon-soft)" />
-            <circle cx="406" cy="40" r="4" fill="var(--accent-watermelon-vivid)" />
-            <text x="422" y="43" fontSize="9.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent-watermelon-ink)">
+            <circle cx="432" cy="40" r="10" fill="var(--accent-watermelon-soft)" />
+            <circle cx="432" cy="40" r="4" fill="var(--accent-watermelon-vivid)" />
+            <text x="448" y="43" fontSize="9" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent-watermelon-ink)">
               WEB &amp; FINTECH
             </text>
-            <text x="398" y="68" fontSize="12" fontWeight="700" fill="var(--diagram-ink)">
+            <text x="424" y="68" fontSize="11.6" fontWeight="700" fill="var(--diagram-ink)">
               Next.js · Strict TS
             </text>
-            <text x="398" y="86" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--ink-secondary)">
+            <text x="424" y="86" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--ink-secondary)">
               RLS · USDC · PWA
             </text>
-            <text x="398" y="103" fontSize="8.8" fill="var(--diagram-ink-muted)">
+            <text x="424" y="103" fontSize="8.6" fill="var(--diagram-ink-muted)">
               Muunar · Paciscore
             </text>
           </g>
