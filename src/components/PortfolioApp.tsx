@@ -134,18 +134,20 @@ export function PortfolioApp() {
     setLens(normalizeLens(searchParams.get('focus')));
   }, [searchParams]);
 
-  // Entrance cascade estilo arrive.rs (ytm-rs): IntersectionObserver con ease-out-quint
+  // Entrance cascade estilo arrive.rs (ytm-rs): revela inmediatamente lo visible o al filtrar
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const items = Array.from(document.querySelectorAll<HTMLElement>('[data-arrive]'));
     if (items.length === 0) return;
 
-    if (reduced || !('IntersectionObserver' in window)) {
+    const filterActive = category !== 'all' || query.trim().length > 0 || lens !== 'all';
+    if (reduced || filterActive || !('IntersectionObserver' in window)) {
       items.forEach((el) => el.classList.add('is-in'));
       return;
     }
 
+    const vh = window.innerHeight || 900;
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -155,11 +157,15 @@ export function PortfolioApp() {
           }
         });
       },
-      { rootMargin: '0px 0px -6% 0px', threshold: 0.05 },
+      { rootMargin: '120px 0px 120px 0px', threshold: 0 },
     );
 
     items.forEach((el) => {
-      if (!el.classList.contains('is-in')) {
+      if (el.classList.contains('is-in')) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.top < vh + 120) {
+        el.classList.add('is-in');
+      } else {
         observer.observe(el);
       }
     });
@@ -227,7 +233,32 @@ export function PortfolioApp() {
     }
   };
 
-  // Acordeón suave bidireccional con Web Animations API (patrón site/main.js de aerimusic.app)
+  const visibleProjects = useMemo(
+    () => filterProjects(PROJECTS, lens, category, query),
+    [lens, category, query],
+  );
+
+  const flagshipProjects = useMemo(
+    () => visibleProjects.filter((p) => FLAGSHIP_IDS.has(p.id)),
+    [visibleProjects],
+  );
+  const otherProjects = useMemo(
+    () => visibleProjects.filter((p) => !FLAGSHIP_IDS.has(p.id)),
+    [visibleProjects],
+  );
+
+  const shouldForceOtherOpen = flagshipProjects.length === 0 || Boolean(query.trim());
+
+  // Abre automáticamente la tabla cuando una búsqueda o filtro solo devuelve "Otros proyectos"
+  useEffect(() => {
+    if (!shouldForceOtherOpen) return;
+    setOtherOpen(true);
+    if (otherDetailsRef.current) {
+      otherDetailsRef.current.open = true;
+    }
+  }, [shouldForceOtherOpen]);
+
+  // Acordeón suave bidireccional con Web Animations API (mantiene details.open hasta onfinish al cerrar)
   const handleToggleOtherProjects = (e: React.MouseEvent<HTMLElement>) => {
     e.preventDefault();
     const details = otherDetailsRef.current;
@@ -245,40 +276,28 @@ export function PortfolioApp() {
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced || typeof body.animate !== 'function') {
-      if (!nextOpen) details.open = false;
+      details.open = nextOpen;
       return;
     }
 
     const targetHeight = nextOpen ? body.scrollHeight : 0;
     const anim = body.animate(
-      [{ height: `${fromHeight}px`, opacity: nextOpen ? 0.6 : 1 }, { height: `${targetHeight}px`, opacity: nextOpen ? 1 : 0.4 }],
+      [
+        { height: `${fromHeight}px`, opacity: nextOpen ? 0.65 : 1 },
+        { height: `${targetHeight}px`, opacity: nextOpen ? 1 : 0.35 },
+      ],
       { duration: 340, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
     );
     detailsAnimRef.current = anim;
     anim.onfinish = () => {
       detailsAnimRef.current = null;
-      if (!nextOpen) {
+      if (!nextOpen && details) {
         details.open = false;
       }
     };
   };
 
-  const visibleProjects = useMemo(
-    () => filterProjects(PROJECTS, lens, category, query),
-    [lens, category, query],
-  );
-
-  const flagshipProjects = useMemo(
-    () => visibleProjects.filter((p) => FLAGSHIP_IDS.has(p.id)),
-    [visibleProjects],
-  );
-  const otherProjects = useMemo(
-    () => visibleProjects.filter((p) => !FLAGSHIP_IDS.has(p.id)),
-    [visibleProjects],
-  );
-
-  const shouldForceOtherOpen = flagshipProjects.length === 0 || Boolean(query.trim());
-  const isOtherExpanded = otherOpen || shouldForceOtherOpen;
+  const isOtherExpanded = otherOpen;
 
   const lensCopy = LENS_COPY[lens];
   const cvHref = `/cv?focus=${lens}&lang=${locale}`;
@@ -735,11 +754,10 @@ export function PortfolioApp() {
                 ref={otherDetailsRef}
                 className="surface-card other-projects-details"
                 style={{ marginTop: flagshipProjects.length > 0 ? 32 : 0 }}
-                open={isOtherExpanded}
               >
                 <summary
                   className="other-projects-summary"
-                  onClick={shouldForceOtherOpen ? undefined : handleToggleOtherProjects}
+                  onClick={handleToggleOtherProjects}
                 >
                   <span>
                     {locale === 'es'

@@ -112,9 +112,9 @@ export const PROJECT_CASES: ProjectCase[] = [
       { name: 'Amazon Bedrock (Nova 2 Lite)', area: 'ia' },
     ],
     tryIt: [
-      { es: 'Abrí la pestaña "Diagrama Animado" y hacé clic en "Simular ejecución ELT" para ver el flujo completo.', en: 'Open the "Animated Diagram" tab and click "Simulate ELT run" to watch the full flow.' },
-      { es: 'Revisá los 3 planos de la pestaña "Presentación" (Cloud, Medallion y CI/CD Keyless).', en: 'Browse the 3 architecture slides in the "Presentation" tab (Cloud, Medallion, Keyless CI/CD).' },
-      { es: 'Inspeccioná los extractos reales de Lambda, OIDC+SSM y Caddyfile en "Código AWS Real".', en: 'Inspect the real Lambda, OIDC+SSM, and Caddyfile snippets in "Real AWS Code".' },
+      { es: 'Abrí la pestaña "Arquitectura" o "Simulador" y hacé clic en "Simular ejecución ELT" para ver el flujo completo.', en: 'Open the "Arquitectura" or "Simulador" tab and click "Simular ELT" to watch the full flow.' },
+      { es: 'Revisá los 3 planos de la pestaña "Planos (3)" (Cloud, Medallion y CI/CD Keyless).', en: 'Browse the 3 architecture slides in the "Planos (3)" tab (Cloud, Medallion, Keyless CI/CD).' },
+      { es: 'Inspeccioná los extractos reales de Lambda, OIDC+SSM y Caddyfile en la pestaña "Código".', en: 'Inspect the real Lambda, OIDC+SSM, and Caddyfile snippets in the "Código" tab.' },
     ],
   },
   {

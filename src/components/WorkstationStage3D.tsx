@@ -343,14 +343,13 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
               theme === 'dark' && project.preview.dark ? project.preview.dark : project.preview.light;
             const displayTitle = locale === 'en' && project.titleEn ? project.titleEn : project.title;
 
-            const translateX = offset * 470;
-            const translateZ = isCenter ? 45 : -Math.abs(offset) * 195;
+            const translateX = offset * 485;
             const scale = isCenter ? 1 : Math.abs(offset) === 1 ? 0.76 : 0.58;
             const opacity = isCenter ? 1 : Math.abs(offset) === 1 ? 0.65 : 0.26;
             const zIndex = 20 - Math.abs(offset) * 5;
             const slotTransform = isCenter
-              ? `translateX(0px) translateZ(${translateZ}px) rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg)) scale(1)`
-              : `translateX(${translateX}px) translateZ(${translateZ}px) rotateY(${offset > 0 ? -36 : 36}deg) scale(${scale})`;
+              ? `perspective(1500px) translateX(0px) rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg)) scale(1)`
+              : `perspective(1500px) translateX(${translateX}px) rotateY(${offset > 0 ? -34 : 34}deg) scale(${scale})`;
 
             const urlBarText = project.liveUrl ?? `ssh://extefano@${project.slug}.local`;
 
@@ -369,7 +368,7 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
                 }
                 className={`stage-3d-slot chassis-${hw.chassis} ${!isCenter ? 'is-neighbor' : ''} ${isExpandedNow ? 'is-fullscreen' : ''}`}
                 data-cursor={!isCenter ? 'pill' : undefined}
-                data-cursor-label={!isCenter ? (locale === 'es' ? 'Abrir' : 'Open') : undefined}
+                data-cursor-label={!isCenter ? (locale === 'es' ? 'Enfocar' : 'Focus') : undefined}
                 style={
                   isExpandedNow
                     ? undefined
@@ -412,48 +411,67 @@ export const WorkstationStage3D = memo(function WorkstationStage3D({
 
                   <div className="device-screen-glass">
                     <div className="screen-chrome-bar">
-                      <span className="traffic-lights">
-                        <button
-                          type="button"
-                          className="tl-btn tl-red"
-                          aria-label={
-                            isExpandedNow
-                              ? locale === 'es'
-                                ? 'Salir de pantalla completa'
-                                : 'Exit fullscreen'
-                              : locale === 'es'
-                                ? 'Restaurar vista'
-                                : 'Reset view'
-                          }
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            closeFullscreen();
-                          }}
-                        />
-                        <button
-                          type="button"
-                          className="tl-btn tl-yellow"
-                          aria-label={locale === 'es' ? 'Minimizar' : 'Minimize'}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            closeFullscreen();
-                          }}
-                        />
-                        <button
-                          type="button"
-                          className="tl-btn tl-green"
-                          aria-label={locale === 'es' ? 'Alternar pantalla completa' : 'Toggle fullscreen'}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (!isCenter) return;
-                            if (isExpandedNow) {
-                              closeFullscreen();
-                            } else {
-                              openFullscreen(project);
+                      {isCenter ? (
+                        <span className="traffic-lights">
+                          <button
+                            type="button"
+                            className="tl-btn tl-red"
+                            aria-label={
+                              isExpandedNow
+                                ? locale === 'es'
+                                  ? 'Salir de pantalla completa'
+                                  : 'Exit fullscreen'
+                                : locale === 'es'
+                                  ? 'Restaurar vista'
+                                  : 'Reset view'
                             }
-                          }}
-                        />
-                      </span>
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              closeFullscreen();
+                            }}
+                          />
+                          <button
+                            type="button"
+                            className="tl-btn tl-yellow"
+                            aria-label={
+                              isExpandedNow
+                                ? locale === 'es'
+                                  ? 'Minimizar pantalla completa'
+                                  : 'Minimize fullscreen'
+                                : locale === 'es'
+                                  ? 'Abrir ficha técnica'
+                                  : 'Open project info'
+                            }
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (isExpandedNow) {
+                                closeFullscreen();
+                              } else {
+                                onExpandLiveLab(project);
+                              }
+                            }}
+                          />
+                          <button
+                            type="button"
+                            className="tl-btn tl-green"
+                            aria-label={locale === 'es' ? 'Alternar pantalla completa' : 'Toggle fullscreen'}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (isExpandedNow) {
+                                closeFullscreen();
+                              } else {
+                                openFullscreen(project);
+                              }
+                            }}
+                          />
+                        </span>
+                      ) : (
+                        <span className="traffic-lights" aria-hidden="true">
+                          <span className="tl-dot tl-red" />
+                          <span className="tl-dot tl-yellow" />
+                          <span className="tl-dot tl-green" />
+                        </span>
+                      )}
 
                       <span className="screen-url-pill">{urlBarText}</span>
 

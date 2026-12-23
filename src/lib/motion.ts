@@ -61,19 +61,18 @@ export function computeArriveDelayMs(index: number, stepMs = 55, maxSeq = 8): nu
 }
 
 /**
- * Extrae el primer valor numérico de una métrica corta (ej: "1.55M+", "0",
- * "8 en <60s") para animarlo con resorte sin perder prefijos ni sufijos.
- * Devuelve null para valores puramente textuales ("Zero any", "Headless JSON").
+ * Extrae un valor numérico al inicio de una métrica corta (ej: "1.55M+",
+ * "$0.50 USD", "100% RLS", "8 en <60s") para animarlo con resorte.
+ * Devuelve null para valores textuales o nombres de versión ("Bedrock Nova 2", "Zero any").
  */
 export function parseMetricNumber(raw: string): ParsedMetric | null {
-  const match = raw.match(/^([^0-9-]*)(\d+(?:\.\d+)?)(.*)$/);
+  if (raw.includes('/') || raw.includes(':')) return null;
+  const match = raw.match(/^([$~+<>]*\s*)(\d+(?:\.\d+)?)(.*)$/);
   if (!match) return null;
   const prefix = match[1] ?? '';
   const numStr = match[2] ?? '';
   const suffix = match[3] ?? '';
   if (!numStr) return null;
-  // Evita animar años aislados o strings con formato compuesto tipo "15/02" o "24/7"
-  if (raw.includes('/') || raw.includes(':')) return null;
   const target = Number.parseFloat(numStr);
   if (!Number.isFinite(target)) return null;
   const dotIdx = numStr.indexOf('.');

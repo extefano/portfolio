@@ -44,6 +44,11 @@ test('parseMetricNumber and formatMetricValue preserve decimals, prefixes and su
   assert.deepEqual(m2, { prefix: '', target: 8, decimals: 0, suffix: ' en <60s' });
   assert.equal(formatMetricValue(m2, 7.6), '8 en <60s');
 
+  const m3 = parseMetricNumber('$0.50 USD');
+  assert.deepEqual(m3, { prefix: '$', target: 0.5, decimals: 2, suffix: ' USD' });
+  assert.equal(formatMetricValue(m3, 0.5), '$0.50 USD');
+
+  assert.equal(parseMetricNumber('Bedrock Nova 2'), null);
   assert.equal(parseMetricNumber('Zero any'), null);
   assert.equal(parseMetricNumber('24/7'), null);
 });

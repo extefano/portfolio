@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatMetricValue, parseMetricNumber, stepSpring } from '@/lib/motion';
 
 interface SpringMetricProps {
@@ -14,7 +14,7 @@ interface SpringMetricProps {
  */
 export function SpringMetric({ value, className }: SpringMetricProps) {
   const ref = useRef<HTMLSpanElement | null>(null);
-  const parsed = parseMetricNumber(value);
+  const parsed = useMemo(() => parseMetricNumber(value), [value]);
   const [display, setDisplay] = useState<string>(value);
   const hasAnimatedRef = useRef(false);
 
@@ -31,22 +31,28 @@ export function SpringMetric({ value, className }: SpringMetricProps) {
     if (parsed.target === 0) return;
 
     let rafId = 0;
+    let cancelled = false;
+
     const startSpring = () => {
-      if (hasAnimatedRef.current) return;
+      if (hasAnimatedRef.current || cancelled) return;
       hasAnimatedRef.current = true;
       let state = { value: 0, velocity: 0 };
       let last = performance.now();
+
       const tick = (now: number) => {
+        if (cancelled) return;
         const dt = (now - last) / 1000;
         last = now;
-        state = stepSpring(state, { stiffness: 110, damping: 20, target: parsed.target }, dt);
+        state = stepSpring(state, { stiffness: 120, damping: 20, target: parsed.target }, dt);
         setDisplay(formatMetricValue(parsed, state.value));
-        if (Math.abs(state.value - parsed.target) > 0.02 || Math.abs(state.velocity) > 0.02) {
+        const tolerance = Math.max(0.005, parsed.target * 0.005);
+        if (Math.abs(state.value - parsed.target) > tolerance || Math.abs(state.velocity) > tolerance) {
           rafId = window.requestAnimationFrame(tick);
         } else {
           setDisplay(value);
         }
       };
+
       rafId = window.requestAnimationFrame(tick);
     };
 
@@ -61,11 +67,12 @@ export function SpringMetric({ value, className }: SpringMetricProps) {
           observer.disconnect();
         }
       },
-      { threshold: 0.5 },
+      { threshold: 0.1 },
     );
 
     observer.observe(el);
     return () => {
+      cancelled = true;
       observer.disconnect();
       if (rafId) window.cancelAnimationFrame(rafId);
     };

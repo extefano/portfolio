@@ -366,6 +366,12 @@ summary:focus-visible,
 /* ==========================================================================
    Section Rhythm & Editorial Slate-Navy Typography
    ========================================================================== */
+.section,
+.studio-section,
+.about-section {
+  scroll-margin-top: 84px;
+}
+
 .section {
   padding: 76px 0 84px;
   border-bottom: 1px solid var(--border-subtle);
